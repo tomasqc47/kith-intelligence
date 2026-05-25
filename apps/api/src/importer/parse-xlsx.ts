@@ -42,8 +42,8 @@ export function parseXlsx(buffer: Buffer): {
   // easier to handle downstream.
   const rows = XLSX.utils.sheet_to_json<RawAssetRow>(sheet, {
     defval: '',
-    raw: false, // return formatted strings, not raw numbers for dates
-    range: 3,
+    raw: true , // return formatted strings, not raw numbers for dates
+    range: 2,
   })
 
   console.log(`Parsed ${rows.length} rows from sheet "${sheetName}"`)
@@ -78,4 +78,27 @@ export function safeNumber(value: unknown): number | undefined {
 export function safeBoolean(value: unknown): boolean {
   const str = String(value).trim().toUpperCase()
   return ['TRUE', 'SIM', 'YES', '1', 'S'].includes(str)
+}
+
+export function safeDate(value: unknown): Date | undefined {
+  if (value === null || value === undefined || value === '') return undefined
+
+  // JS Date objects (SheetJS cellDates:true)
+  if (value instanceof Date) {
+    if (isNaN(value.getTime())) return undefined
+    return value
+  }
+
+  // Excel date serial (numeric) — days since Dec 30 1899
+  if (typeof value === 'number') {
+    if (value < 1 || value > 73050) return undefined   // 73050 ≈ year 2100
+    const d = new Date(Date.UTC(1899, 11, 30) + value * 86400000)
+    return isNaN(d.getTime()) ? undefined : d
+  }
+
+  // String fallback
+  const str = String(value).trim()
+  if (!str) return undefined
+  const d = new Date(str)
+  return isNaN(d.getTime()) ? undefined : d
 }

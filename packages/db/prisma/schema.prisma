@@ -57,17 +57,44 @@ enum BillingStatus {
   WAIVED
 }
 
+enum CondoPaymentStatus {
+  SCHEDULED
+  PAID
+  OVERDUE
+  WAIVED
+}
+
+enum AssetDocumentType {
+  CRP
+  CPR
+  CPU
+  TECHNICAL_SHEET
+  FINAL_DRAWINGS
+  TOPOGRAPHIC_PLAN
+  LOCATION_PLAN
+  USE_PERMIT
+  EXEMPTION_LU
+  SUBDIVISION_LICENSE
+  PIP
+  ENERGY_CERTIFICATE
+  CONDO_ATAS
+}
+
+enum LeaseDocumentType {
+  LEASE_CONTRACT
+  BUDGET_ESTIMATES
+  OCCURRENCES
+  NOTIFICATIONS
+}
+
 // ─── LOOKUP TABLE ─────────────────────────────────────────────────────────────
 
-// Open-ended asset classifications — adding a new class is a data change,
-// not a schema change. Matches the asset_classes table in the SQL.
 model AssetClass {
-  code        String  @id
-  namePt      String  @map("name_pt")
-  nameEn      String  @map("name_en")
-  description String?
+  code   String  @id
+  namePt String  @map("name_pt")
+  nameEn String  @map("name_en")
 
-  assets      Asset[]
+  assets Asset[]
 
   @@map("asset_classes")
 }
@@ -75,54 +102,73 @@ model AssetClass {
 // ─── DIMENSION TABLES ─────────────────────────────────────────────────────────
 
 model Owner {
-  ownerId    BigInt   @id @default(autoincrement()) @map("owner_id")
-  code       String   @unique                        // e.g. '1440'
-  name       String                                  // 'EMERGE – MERE DEVELOPERS SA'
-  createdAt  DateTime @default(now()) @map("created_at")
-  updatedAt  DateTime @updatedAt      @map("updated_at")
+  ownerId   BigInt   @id @default(autoincrement()) @map("owner_id")
+  code      String   @unique
+  name      String
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt      @map("updated_at")
 
-  assets       Asset[]
-  developments Development[]
+  assetOwners AssetOwner[]
 
   @@map("owners")
 }
 
 model CostCenter {
   costCenterId BigInt   @id @default(autoincrement()) @map("cost_center_id")
-  code         String   @unique                        // e.g. '40207'
-  name         String                                  // 'Edifício Mota Galiza'
-  annualBudget Decimal? @db.Decimal(14, 2)             @map("annual_budget")
-  createdAt    DateTime @default(now())                @map("created_at")
-  updatedAt    DateTime @updatedAt                     @map("updated_at")
+  code         String   @unique
+  name         String
+  annualBudget Decimal? @db.Decimal(14, 2) @map("annual_budget")
+  createdAt    DateTime @default(now())    @map("created_at")
+  updatedAt    DateTime @updatedAt         @map("updated_at")
 
   assets Asset[]
 
   @@map("cost_centers")
 }
 
+// Pure grouping / location entity — no owner FK.
+// Ownership is always tracked at the asset level via asset_owners.
 model Development {
   developmentId BigInt   @id @default(autoincrement()) @map("development_id")
-  name          String   @unique                        // 'Edifício - Mota Galiza'
-  ownerId       BigInt?                                 @map("owner_id")
-  latitude      Float?
-  longitude     Float?
-  googleMapsUrl String?                                 @map("google_maps_url")
-  createdAt     DateTime @default(now())                @map("created_at")
-  updatedAt     DateTime @updatedAt                     @map("updated_at")
+  name          String   @unique
+  streetAddress String?  @map("street_address")
+  subRegion1    String?  @map("sub_region_1")  // municipality
+  subRegion2    String?  @map("sub_region_2")  // parish (freguesia)
+  region        String?
+  country       String   @default("PT")
+  createdAt     DateTime @default(now()) @map("created_at")
+  updatedAt     DateTime @updatedAt      @map("updated_at")
 
-  owner  Owner?  @relation(fields: [ownerId], references: [ownerId], onUpdate: Cascade)
   assets Asset[]
 
   @@map("developments")
 }
 
+// Condominium management entity.
+// Static contact info lives here; per-asset financial terms live on CondoAsset.
+model Condominium {
+  condoId   BigInt   @id @default(autoincrement()) @map("condo_id")
+  name      String
+  nif       String?  @unique
+  email     String?
+  phone     String?
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt      @map("updated_at")
+
+  condoAssets   CondoAsset[]
+  condoPayments CondoPayment[]
+
+  @@map("condominiums")
+}
+
 model Tenant {
   tenantId    BigInt   @id @default(autoincrement()) @map("tenant_id")
-  name        String
-  sapClientId String?  @unique                       @map("sap_client_id")
-  notes       String?
-  createdAt   DateTime @default(now())               @map("created_at")
-  updatedAt   DateTime @updatedAt                    @map("updated_at")
+  name        String   
+  sapClientId String?  @unique @map("sap_client_id")
+  email       String?
+  phone       String?
+  createdAt   DateTime @default(now()) @map("created_at")
+  updatedAt   DateTime @updatedAt      @map("updated_at")
 
   leases Lease[]
 
@@ -132,102 +178,128 @@ model Tenant {
 // ─── CORE FACT: ASSETS ────────────────────────────────────────────────────────
 
 model Asset {
-  assetId        BigInt      @id @default(autoincrement()) @map("asset_id")
-  moaiCode       String      @unique                       @map("moai_code")  // e.g. 'EME.ARR.40'
+  assetId        BigInt       @id @default(autoincrement()) @map("asset_id")
+  moaiCode       String       @unique                       @map("moai_code")
 
   // Classification
-  assetClassCode String      @map("asset_class_code")
+  assetClassCode String       @map("asset_class_code")
   propertyType   PropertyType @map("property_type")
-  state          AssetState  @default(VACANT)
+  propertyUse    String?      @map("property_use")
+  state          AssetState   @default(VACANT)
+  strategy       String?
 
-  // Ownership / org
-  ownerId        BigInt      @map("owner_id")
-  costCenterId   BigInt?     @map("cost_center_id")
-  developmentId  BigInt?     @map("development_id")
+  // Org
+  costCenterId  BigInt? @map("cost_center_id")
+  developmentId BigInt? @map("development_id")
 
   // Location within development
-  lot            String?
-  floor          String?     // TEXT — values like 'R/C', '-1', '-3'
+  lot   String?
+  floor String? // TEXT — values like 'R/C', '-1', '-3'
 
-  // Address
-  streetAddress  String?     @map("street_address")
-  postalCode     String?     @map("postal_code")
-  country        String      @default("PT")              // ISO 3166-1 alpha-2
-  region         String?
-  subRegion1     String?     @map("sub_region_1")        // municipality
-  subRegion2     String?     @map("sub_region_2")        // parish (freguesia)
-  latitude       Float?
-  longitude      Float?
-  // geo_point is a GENERATED column in Postgres — Prisma manages it as unsupported.
-  // It is created by the raw SQL migration below; Prisma ignores it at the model level.
-  googleMapsUrl  String?     @map("google_maps_url")
+  // Address (asset-level overrides; country/region/sub_regions inherit from development)
+  streetAddress String? @map("street_address")
+  postalCode    String? @map("postal_code")
+  latitude      Float?
+  longitude     Float?
+  // geo_point is a GENERATED column in Postgres — created by raw SQL migration.
+  googleMapsUrl String? @map("google_maps_url")
 
-  // Physical
-  grossFloorAreaSqm Decimal? @db.Decimal(12, 2)          @map("gross_floor_area_sqm")
+  // Physical areas (m²)
+  grossFloorAreaSqm  Decimal? @db.Decimal(12, 2) @map("gross_floor_area_sqm")
+  landAreaSqm        Decimal? @db.Decimal(12, 2) @map("land_area_sqm")
+  coveredAreaSqm     Decimal? @db.Decimal(12, 2) @map("covered_area_sqm")
+  uncoveredAreaSqm   Decimal? @db.Decimal(12, 2) @map("uncovered_area_sqm")
+  footprintAreaSqm   Decimal? @db.Decimal(12, 2) @map("footprint_area_sqm")
+  netAreaSqm         Decimal? @db.Decimal(12, 2) @map("net_area_sqm")
+  constructionYear   Int?     @map("construction_year")
+
+  // Operational flags
+  okToSell Boolean? @map("ok_to_sell")
 
   // Tax / official
-  propertyTaxRecord  String?  @map("property_tax_record") // Caderneta predial
-  taxableValue       Decimal? @db.Decimal(14, 2)          @map("taxable_value")
-  annualImiValue     Decimal? @db.Decimal(14, 2)          @map("annual_imi_value")
-  imiTaxRate         Decimal? @db.Decimal(6, 4)           @map("imi_tax_rate")
-  imiInstallments    Int?                                  @map("imi_installments")
+  propertyTaxRecord    String?  @map("property_tax_record")
+  previousTaxRegNumber String?  @map("previous_tax_reg_number")
+  taxableValue         Decimal? @db.Decimal(14, 2) @map("taxable_value")
+  annualImiValue       Decimal? @db.Decimal(14, 2) @map("annual_imi_value")
+  imiTaxRate           Decimal? @db.Decimal(6, 4)  @map("imi_tax_rate")
+  imiInstallments      Int?     @map("imi_installments")
 
   // Financial
   bookValue      Decimal? @db.Decimal(14, 2) @map("book_value")
+  // Latest appraisal shortcut — full history in asset_appraisals
+  appraisalValue Decimal? @db.Decimal(14, 2) @map("appraisal_value")
+  appraisalDate  DateTime? @map("appraisal_date")
   sellingPrice   Decimal? @db.Decimal(14, 2) @map("selling_price")
   impairments    Decimal? @db.Decimal(14, 2)
+  currency       String   @default("EUR")
 
   // Operational costs
+  // monthly_condo_cost = what we (owner) actually pay to the condo each month.
+  // The condo's breakdown of that charge lives on condo_assets.
   monthlyCondoCost      Decimal? @db.Decimal(12, 2) @map("monthly_condo_cost")
   annualInsurance       Decimal? @db.Decimal(12, 2) @map("annual_insurance")
   annualMaintenanceCost Decimal? @db.Decimal(12, 2) @map("annual_maintenance_cost")
 
-  // Free-form
-  propertyUse  String? @map("property_use")
-  description  String?
-  observations String?
-
   // Misc
   financingGuarantee Boolean @default(false) @map("financing_guarantee")
-  currency           String  @default("EUR")
+  description        String?
+  observations       String?
 
   createdAt DateTime @default(now()) @map("created_at")
   updatedAt DateTime @updatedAt      @map("updated_at")
 
   // Relations
-  assetClass         AssetClass          @relation(fields: [assetClassCode], references: [code], onUpdate: Cascade)
-  owner              Owner               @relation(fields: [ownerId], references: [ownerId], onUpdate: Cascade)
-  costCenter         CostCenter?         @relation(fields: [costCenterId], references: [costCenterId], onUpdate: Cascade)
-  development        Development?        @relation(fields: [developmentId], references: [developmentId], onUpdate: Cascade)
-  appraisals         AssetAppraisal[]
-  energyCertificate  EnergyCertificate?
-  leaseAssets        LeaseAsset[]
-  rentBillings       RentBilling[]
+  assetClass        AssetClass         @relation(fields: [assetClassCode], references: [code], onUpdate: Cascade)
+  costCenter        CostCenter?        @relation(fields: [costCenterId], references: [costCenterId], onUpdate: Cascade)
+  development       Development?       @relation(fields: [developmentId], references: [developmentId], onUpdate: Cascade)
+  assetOwners       AssetOwner[]
+  appraisals        AssetAppraisal[]
+  energyCertificate EnergyCertificate?
+  documents         AssetDocument[]
+  amenities         AssetAmenity?
+  condoAssets       CondoAsset[]
+  condoPayments     CondoPayment[]
+  leaseAssets       LeaseAsset[]
+  rentBillings      RentBilling[]
 
-  // Indexes (Prisma generates btree by default)
-  @@index([ownerId])
   @@index([costCenterId])
   @@index([developmentId])
   @@index([assetClassCode])
   @@index([state])
   @@index([propertyType])
-  @@index([region, subRegion1, subRegion2])
   @@index([postalCode])
 
   @@map("assets")
 }
 
-// ─── PER-ASSET HISTORY / DETAILS ──────────────────────────────────────────────
+// ─── ASSET OWNERSHIP ──────────────────────────────────────────────────────────
+
+// Junction: one asset can have multiple owners with individual percentages.
+model AssetOwner {
+  assetId             BigInt   @map("asset_id")
+  ownerId             BigInt   @map("owner_id")
+  ownershipPercentage Decimal? @db.Decimal(5, 2) @map("ownership_percentage")
+  createdAt           DateTime @default(now())   @map("created_at")
+  updatedAt           DateTime @updatedAt        @map("updated_at")
+
+  asset Asset @relation(fields: [assetId], references: [assetId], onDelete: Cascade)
+  owner Owner @relation(fields: [ownerId], references: [ownerId], onDelete: Restrict)
+
+  @@id([assetId, ownerId])
+  @@index([ownerId])
+  @@map("asset_owners")
+}
+
+// ─── ASSET DETAIL TABLES ──────────────────────────────────────────────────────
 
 model AssetAppraisal {
-  appraisalId    BigInt   @id @default(autoincrement()) @map("appraisal_id")
-  assetId        BigInt                                 @map("asset_id")
-  appraisedValue Decimal  @db.Decimal(14, 2)           @map("appraised_value")
-  appraisalYear  Int                                    @map("appraisal_year")
-  appraisalDate  DateTime?                              @map("appraisal_date")
+  appraisalId    BigInt    @id @default(autoincrement()) @map("appraisal_id")
+  assetId        BigInt                                  @map("asset_id")
+  appraisedValue Decimal   @db.Decimal(14, 2)           @map("appraised_value")
+  appraisalYear  Int       @map("appraisal_year")
+  appraisalDate  DateTime? @map("appraisal_date")
   appraiser      String?
-  notes          String?
-  createdAt      DateTime @default(now())               @map("created_at")
+  createdAt      DateTime  @default(now())               @map("created_at")
 
   asset Asset @relation(fields: [assetId], references: [assetId], onDelete: Cascade)
 
@@ -239,59 +311,165 @@ model AssetAppraisal {
 model EnergyCertificate {
   certificateId BigInt      @id @default(autoincrement()) @map("certificate_id")
   assetId       BigInt      @unique                       @map("asset_id")
-  reference     String                                    // e.g. 'SCE215646933'
+  reference     String
   class         EnergyClass
-  validUntil    DateTime                                  @map("valid_until")
-  issuedOn      DateTime?                                 @map("issued_on")
-  createdAt     DateTime    @default(now())               @map("created_at")
-  updatedAt     DateTime    @updatedAt                    @map("updated_at")
+  validUntil    DateTime    @map("valid_until")
+  issuedOn      DateTime?   @map("issued_on")
+  createdAt     DateTime    @default(now()) @map("created_at")
+  updatedAt     DateTime    @updatedAt      @map("updated_at")
 
   asset Asset @relation(fields: [assetId], references: [assetId], onDelete: Cascade)
 
   @@map("energy_certificates")
 }
 
+// One row per document type per asset.
+model AssetDocument {
+  documentId  BigInt            @id @default(autoincrement()) @map("document_id")
+  assetId     BigInt            @map("asset_id")
+  docType     AssetDocumentType @map("doc_type")
+  isAvailable Boolean           @default(false) @map("is_available")
+  fileUrl     String?           @map("file_url")
+  notes       String?
+  createdAt   DateTime          @default(now()) @map("created_at")
+  updatedAt   DateTime          @updatedAt      @map("updated_at")
+
+  asset Asset @relation(fields: [assetId], references: [assetId], onDelete: Cascade)
+
+  @@unique([assetId, docType])
+  @@index([assetId])
+  @@map("asset_documents")
+}
+
+// 1:1 with asset — all amenity and equipment flags.
+model AssetAmenity {
+  assetId            BigInt   @id @map("asset_id")
+  balcony            Boolean  @default(false)
+  office             Boolean  @default(false)
+  laundry            Boolean  @default(false)
+  terrace            Boolean  @default(false)
+  garage             Boolean  @default(false)
+  parkingSpot        Boolean  @default(false) @map("parking_spot")
+  suites             Int?
+  condoRoom          Boolean  @default(false) @map("condo_room")
+  waterHeater        Boolean  @default(false) @map("water_heater")
+  solarPanels        Boolean  @default(false) @map("solar_panels")
+  autoGate           Boolean  @default(false) @map("auto_gate")
+  heatPump           Boolean  @default(false) @map("heat_pump")
+  wallbox            Boolean  @default(false)
+  centralHeating     Boolean  @default(false) @map("central_heating")
+  airConditioning    Boolean  @default(false) @map("air_conditioning")
+  equippedKitchen    Boolean  @default(false) @map("equipped_kitchen")
+  doorman            Boolean  @default(false)
+  cctv               Boolean  @default(false)
+  homeAutomation     Boolean  @default(false) @map("home_automation")
+  createdAt          DateTime @default(now()) @map("created_at")
+  updatedAt          DateTime @updatedAt      @map("updated_at")
+
+  asset Asset @relation(fields: [assetId], references: [assetId], onDelete: Cascade)
+
+  @@map("asset_amenities")
+}
+
+// ─── CONDOMINIUM ──────────────────────────────────────────────────────────────
+
+// Junction: per-asset financial terms agreed with the condominium.
+// quota + reserve_fund_monthly + total_monthly_fee can differ per asset
+// even within the same condominium.
+model CondoAsset {
+  condoId              BigInt   @map("condo_id")
+  assetId              BigInt   @map("asset_id")
+  quota                Decimal? @db.Decimal(12, 2)
+  reserveFundMonthly   Decimal? @db.Decimal(12, 2) @map("reserve_fund_monthly")
+  totalMonthlyFee      Decimal? @db.Decimal(12, 2) @map("total_monthly_fee")
+  currency             String   @default("EUR")
+  createdAt            DateTime @default(now())    @map("created_at")
+  updatedAt            DateTime @updatedAt         @map("updated_at")
+
+  condominium Condominium @relation(fields: [condoId], references: [condoId], onDelete: Cascade)
+  asset       Asset       @relation(fields: [assetId], references: [assetId], onDelete: Restrict)
+
+  @@id([condoId, assetId])
+  @@index([assetId])
+  @@map("condo_assets")
+}
+
+// Monthly payment log from us (owner) to the condominium, per asset.
+model CondoPayment {
+  paymentId  BigInt             @id @default(autoincrement()) @map("payment_id")
+  condoId    BigInt             @map("condo_id")
+  assetId    BigInt             @map("asset_id")
+  paymentMonth DateTime         @map("payment_month") // always 1st of month
+  amountDue  Decimal            @db.Decimal(12, 2) @map("amount_due")
+  amountPaid Decimal            @default(0) @db.Decimal(12, 2) @map("amount_paid")
+  status     CondoPaymentStatus @default(SCHEDULED)
+  paidOn     DateTime?          @map("paid_on")
+  createdAt  DateTime           @default(now()) @map("created_at")
+  updatedAt  DateTime           @updatedAt      @map("updated_at")
+
+  condominium Condominium @relation(fields: [condoId], references: [condoId], onDelete: Restrict)
+  asset       Asset       @relation(fields: [assetId], references: [assetId], onDelete: Restrict)
+
+  @@unique([condoId, assetId, paymentMonth])
+  @@index([condoId, paymentMonth(sort: Desc)])
+  @@index([assetId, paymentMonth(sort: Desc)])
+  @@map("condo_payments")
+}
+
 // ─── LEASES ───────────────────────────────────────────────────────────────────
 
 model Lease {
   leaseId           BigInt        @id @default(autoincrement()) @map("lease_id")
-  contractCode      String?                                     @map("contract_code") // 'A38', 'L19'
-  tenantId          BigInt                                      @map("tenant_id")
-
-  leaseStart        DateTime                                    @map("lease_start")
-  leaseEnd          DateTime?                                   @map("lease_end")     // NULL = open-ended
-  termType          LeaseTermType                               @map("term_type")
-  initialTermMonths Int?                                        @map("initial_term_months")
-  renewalTermMonths Int?                                        @map("renewal_term_months")
-  breakTermMonths   Int?                                        @map("break_term_months")
-  termsDescription  String?                                     @map("terms_description")
-
-  depositAmount     Decimal?  @db.Decimal(12, 2)               @map("deposit_amount")
+  contractCode      String?       @map("contract_code")
+  tenantId          BigInt        @map("tenant_id")
+  leaseStart        DateTime      @map("lease_start")
+  leaseEnd          DateTime?     @map("lease_end")
+  termType          LeaseTermType @map("term_type")
+  initialTermMonths Int?          @map("initial_term_months")
+  renewalTermMonths Int?          @map("renewal_term_months")
+  breakTermMonths   Int?          @map("break_term_months")
+  termsDescription  String?       @map("terms_description")
+  depositAmount     Decimal?      @db.Decimal(12, 2) @map("deposit_amount")
   notes             String?
+  createdAt         DateTime      @default(now()) @map("created_at")
+  updatedAt         DateTime      @updatedAt      @map("updated_at")
 
-  createdAt         DateTime  @default(now())                   @map("created_at")
-  updatedAt         DateTime  @updatedAt                        @map("updated_at")
-
-  tenant      Tenant       @relation(fields: [tenantId], references: [tenantId], onUpdate: Cascade)
+  tenant      Tenant          @relation(fields: [tenantId], references: [tenantId], onUpdate: Cascade)
   leaseAssets LeaseAsset[]
+  documents   LeaseDocument[]
 
   @@unique([tenantId, contractCode, leaseStart])
   @@index([tenantId])
-
   @@map("leases")
 }
 
-// Junction table: one lease can cover multiple assets.
-// The composite PK (leaseId, assetId) is the business key.
-model LeaseAsset {
-  leaseId      BigInt  @map("lease_id")
-  assetId      BigInt  @map("asset_id")
-  monthlyRent  Decimal @db.Decimal(12, 2) @map("monthly_rent")
-  rentCurrency String  @default("EUR")    @map("rent_currency")
-  notes        String?
+// One row per document type per lease.
+model LeaseDocument {
+  documentId  BigInt            @id @default(autoincrement()) @map("document_id")
+  leaseId     BigInt            @map("lease_id")
+  docType     LeaseDocumentType @map("doc_type")
+  isAvailable Boolean           @default(false) @map("is_available")
+  fileUrl     String?           @map("file_url")
+  notes       String?
+  createdAt   DateTime          @default(now()) @map("created_at")
+  updatedAt   DateTime          @updatedAt      @map("updated_at")
 
-  createdAt DateTime @default(now()) @map("created_at")
-  updatedAt DateTime @updatedAt      @map("updated_at")
+  lease Lease @relation(fields: [leaseId], references: [leaseId], onDelete: Cascade)
+
+  @@unique([leaseId, docType])
+  @@index([leaseId])
+  @@map("lease_documents")
+}
+
+// Junction: one lease can cover multiple assets.
+model LeaseAsset {
+  leaseId      BigInt   @map("lease_id")
+  assetId      BigInt   @map("asset_id")
+  baseRent     Decimal  @db.Decimal(12, 2) @map("base_rent")
+  rentCurrency String   @default("EUR")    @map("rent_currency")
+  notes        String?
+  createdAt    DateTime @default(now())    @map("created_at")
+  updatedAt    DateTime @updatedAt         @map("updated_at")
 
   lease        Lease         @relation(fields: [leaseId], references: [leaseId], onDelete: Cascade)
   asset        Asset         @relation(fields: [assetId], references: [assetId], onDelete: Restrict)
@@ -304,29 +482,25 @@ model LeaseAsset {
 
 // ─── MONTHLY RENT BILLING LOG ─────────────────────────────────────────────────
 
-// One row per (lease_asset, calendar month).
-// Replaces the wide month columns from the source spreadsheet.
 model RentBilling {
-  billingId        BigInt        @id @default(autoincrement()) @map("billing_id")
-  leaseId          BigInt                                      @map("lease_id")
-  assetId          BigInt                                      @map("asset_id")
-  // Always the first day of the month for normalised aggregation.
-  billingMonthYear DateTime                                    @map("billing_month_year")
-  amountDue        Decimal       @db.Decimal(12, 2)           @map("amount_due")
-  amountPaid       Decimal       @default(0) @db.Decimal(12, 2) @map("amount_paid")
-  currency         String        @default("EUR")
-  status           BillingStatus @default(SCHEDULED)
-  paidOn           DateTime?                                   @map("paid_on")
-  notes            String?
-
-  createdAt DateTime @default(now()) @map("created_at")
-  updatedAt DateTime @updatedAt      @map("updated_at")
+  billingId    BigInt        @id @default(autoincrement()) @map("billing_id")
+  leaseId      BigInt        @map("lease_id")
+  assetId      BigInt        @map("asset_id")
+  billingMonth DateTime      @map("billing_month") // always 1st of month
+  amountDue    Decimal       @db.Decimal(12, 2)    @map("amount_due")
+  amountPaid   Decimal       @default(0) @db.Decimal(12, 2) @map("amount_paid")
+  currency     String        @default("EUR")
+  status       BillingStatus @default(SCHEDULED)
+  paidOn       DateTime?     @map("paid_on")
+  notes        String?
+  createdAt    DateTime      @default(now()) @map("created_at")
+  updatedAt    DateTime      @updatedAt      @map("updated_at")
 
   leaseAsset LeaseAsset @relation(fields: [leaseId, assetId], references: [leaseId, assetId], onDelete: Cascade)
   asset      Asset      @relation(fields: [assetId], references: [assetId])
 
-  @@unique([leaseId, assetId, billingMonthYear])
-  @@index([assetId, billingMonthYear(sort: Desc)])
-  @@index([leaseId, billingMonthYear(sort: Desc)])
+  @@unique([leaseId, assetId, billingMonth])
+  @@index([assetId, billingMonth(sort: Desc)])
+  @@index([leaseId, billingMonth(sort: Desc)])
   @@map("rent_billings")
 }

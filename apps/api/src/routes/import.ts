@@ -6,6 +6,25 @@ import type { ImportResult } from '../importer/types.js'
 
 export const importRouter = new Hono()
 
+const emptySummary = (): ImportResult['summary'] => ({
+  ownersProcessed:            0,
+  costCentersProcessed:       0,
+  developmentsProcessed:      0,
+  condominiumsProcessed:      0,
+  assetsProcessed:            0,
+  assetOwnersProcessed:       0,
+  appraisalsProcessed:        0,
+  energyCertificatesProcessed: 0,
+  assetDocumentsProcessed:    0,
+  assetAmenitiesProcessed:    0,
+  tenantsProcessed:           0,
+  leasesProcessed:            0,
+  leaseAssetsProcessed:       0,
+  leaseDocumentsProcessed:    0,
+  rentBillingsProcessed:      0,
+  rowsSkipped:                0,
+})
+
 // ─── POST /import/xlsx ────────────────────────────────────────────────────────
 // Receives a multipart form upload with a field named 'file'.
 // Parses, maps, and imports the xlsx into the database.
@@ -21,32 +40,20 @@ importRouter.post('/xlsx', async (c) => {
   const file = body['file']
 
   // Validate that something was actually sent
-  if (!file) {
-    return c.json<ImportResult>({
-      success: false,
-      summary: {
-        ownersProcessed: 0,
-        costCentersProcessed: 0,
-        developmentsProcessed: 0,
-        assetsProcessed: 0,
-        rowsSkipped: 0,
-      },
-      errors: [{ row: 0, reason: 'No file received. Make sure the form field is named "file".' }],
-      durationMs: 0,
-    }, 400)
+if (!file) {
+  return c.json<ImportResult>({
+    success: false,
+    summary: emptySummary(),
+    errors: [{ row: 0, reason: 'No file received. Make sure the form field is named "file".' }],
+    durationMs: 0,
+  }, 400)
   }
 
   // Validate it's actually a File object, not a plain string
   if (!(file instanceof File)) {
     return c.json<ImportResult>({
       success: false,
-      summary: {
-        ownersProcessed: 0,
-        costCentersProcessed: 0,
-        developmentsProcessed: 0,
-        assetsProcessed: 0,
-        rowsSkipped: 0,
-      },
+summary: emptySummary(),
       errors: [{ row: 0, reason: 'Invalid upload. Expected a file.' }],
       durationMs: 0,
     }, 400)
@@ -57,13 +64,7 @@ importRouter.post('/xlsx', async (c) => {
   if (!fileName.endsWith('.xlsx') && !fileName.endsWith('.xls')) {
     return c.json<ImportResult>({
       success: false,
-      summary: {
-        ownersProcessed: 0,
-        costCentersProcessed: 0,
-        developmentsProcessed: 0,
-        assetsProcessed: 0,
-        rowsSkipped: 0,
-      },
+    summary: emptySummary(),
       errors: [{ row: 0, reason: `Invalid file type "${file.name}". Only .xlsx and .xls files are accepted.` }],
       durationMs: 0,
     }, 400)
@@ -87,13 +88,7 @@ importRouter.post('/xlsx', async (c) => {
   } catch (err) {
     return c.json<ImportResult>({
       success: false,
-      summary: {
-        ownersProcessed: 0,
-        costCentersProcessed: 0,
-        developmentsProcessed: 0,
-        assetsProcessed: 0,
-        rowsSkipped: 0,
-      },
+      summary: emptySummary(),
       errors: [{
         row: 0,
         reason: `Failed to read xlsx file: ${err instanceof Error ? err.message : String(err)}`,
@@ -106,13 +101,7 @@ importRouter.post('/xlsx', async (c) => {
   if (rows.length === 0) {
     return c.json<ImportResult>({
       success: false,
-      summary: {
-        ownersProcessed: 0,
-        costCentersProcessed: 0,
-        developmentsProcessed: 0,
-        assetsProcessed: 0,
-        rowsSkipped: 0,
-      },
+    summary: emptySummary(),
       errors: [{ row: 0, reason: `Sheet "${sheetName}" is empty.` }],
       durationMs: Date.now() - startTime,
     }, 422)
@@ -120,19 +109,20 @@ importRouter.post('/xlsx', async (c) => {
 
   // ── 4. MAP ─────────────────────────────────────────────────────────────────
   // Transform raw rows into clean Prisma-ready shapes.
-  const { owners, costCenters, developments, assets, errors, skipped } = mapRows(rows)
-
+const {
+  owners, costCenters, developments, condominiums,
+  assets, assetOwners,
+  appraisals, energyCertificates, assetDocuments, assetAmenities,
+  condoAssets,
+  tenants, leases, leaseAssets, rentBillings,
+  errors, skipped,
+} = mapRows(rows)
+ 
   // If every single row failed mapping, stop here — nothing to import
   if (assets.length === 0) {
     return c.json<ImportResult>({
       success: false,
-      summary: {
-        ownersProcessed: 0,
-        costCentersProcessed: 0,
-        developmentsProcessed: 0,
-        assetsProcessed: 0,
-        rowsSkipped: skipped,
-      },
+     summary: { ...emptySummary(), rowsSkipped: skipped },
       errors,
       durationMs: Date.now() - startTime,
     }, 422)
@@ -141,18 +131,17 @@ importRouter.post('/xlsx', async (c) => {
   // ── 5. IMPORT TO DATABASE ──────────────────────────────────────────────────
   let dbResult
   try {
-    dbResult = await importToDb({ owners, costCenters, developments, assets })
-  } catch (err) {
+dbResult = await importToDb({
+  owners, costCenters, developments, condominiums,
+  assets, assetOwners,
+  appraisals, energyCertificates, assetDocuments, assetAmenities,
+  condoAssets,
+  tenants, leases, leaseAssets, rentBillings,
+})  } catch (err) {
     // Database write failed — return 500 with the error
     return c.json<ImportResult>({
       success: false,
-      summary: {
-        ownersProcessed: 0,
-        costCentersProcessed: 0,
-        developmentsProcessed: 0,
-        assetsProcessed: 0,
-        rowsSkipped: skipped,
-      },
+   summary: { ...emptySummary(), rowsSkipped: skipped },
       errors: [{
         row: 0,
         reason: `Database error: ${err instanceof Error ? err.message : String(err)}`,
@@ -169,16 +158,27 @@ importRouter.post('/xlsx', async (c) => {
 
   console.log(`Import completed in ${durationMs}ms — ${dbResult.assetsProcessed} assets processed, ${skipped} skipped`)
 
-  return c.json<ImportResult>({
-    success: true,
-    summary: {
-      ownersProcessed:      dbResult.ownersProcessed,
-      costCentersProcessed: dbResult.costCentersProcessed,
-      developmentsProcessed: dbResult.developmentsProcessed,
-      assetsProcessed:      dbResult.assetsProcessed,
-      rowsSkipped:          skipped,
-    },
-    errors, // rows that were skipped — empty array if everything worked
-    durationMs,
-  }, 200)
+ return c.json<ImportResult>({
+  success: true,
+  summary: {
+    ownersProcessed:             dbResult.ownersProcessed,
+    costCentersProcessed:        dbResult.costCentersProcessed,
+    developmentsProcessed:       dbResult.developmentsProcessed,
+    condominiumsProcessed:       dbResult.condominiumsProcessed,
+    assetsProcessed:             dbResult.assetsProcessed,
+    assetOwnersProcessed:        dbResult.assetOwnersProcessed,
+    appraisalsProcessed:         dbResult.appraisalsProcessed,
+    energyCertificatesProcessed: dbResult.energyCertificatesProcessed,
+    assetDocumentsProcessed:     dbResult.assetDocumentsProcessed,
+    assetAmenitiesProcessed:     dbResult.assetAmenitiesProcessed,
+    tenantsProcessed:            dbResult.tenantsProcessed,
+    leasesProcessed:             dbResult.leasesProcessed,
+    leaseAssetsProcessed:        dbResult.leaseAssetsProcessed,
+    leaseDocumentsProcessed:     dbResult.leaseDocumentsProcessed,
+    rentBillingsProcessed:       dbResult.rentBillingsProcessed,
+    rowsSkipped:                 skipped,
+  },
+  errors,
+  durationMs,
+}, 200)
 })

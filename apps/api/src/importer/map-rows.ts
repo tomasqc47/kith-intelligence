@@ -1,16 +1,25 @@
-import { safeString, safeNumber, safeBoolean } from './parse-xlsx.js'
+import { safeString, safeNumber, safeBoolean, safeDate } from './parse-xlsx.js'
 import type {
   RawAssetRow,
   MappedAsset,
   MappedOwner,
   MappedCostCenter,
+  MappedAssetOwner,
   MappedDevelopment,
+  MappedCondominium,
+  MappedCondoAsset,
+  MappedAssetAppraisal,
+  MappedEnergyCertificate,
+  MappedAssetDocument,
+  MappedAssetAmenity,
+  MappedTenant,
+  MappedLease,
+  MappedLeaseAsset,
+  MappedRentBilling,
   ImportError,
 } from './types.js'
 
-// ─── ENUMS FROM YOUR PRISMA SCHEMA ───────────────────────────────────────────
-// These are the valid values Prisma accepts.
-// We validate against these before writing anything to the DB.
+// ─── ENUMS ────────────────────────────────────────────────────────────────────
 
 const VALID_STATES = [
   'LEASED', 'VACANT', 'OCCUPIED', 'BAILMENT', 'CEDED',
@@ -22,137 +31,171 @@ const VALID_PROPERTY_TYPES = [
   'INDUSTRIAL_LOGISTICS', 'HOSPITALITY', 'LAND',
 ] as const
 
-// ─── MAIN MAP FUNCTION ────────────────────────────────────────────────────────
-// Takes the raw rows from parse-xlsx.ts and returns four clean arrays
-// ready for import-to-db.ts to write to the database.
-// Also returns any rows that failed validation in the errors array.
+// Document columns: xlsx key → AssetDocumentType enum value
+const ASSET_DOC_COLUMNS: Record<string, string> = {
+  crp:                                          'CRP',
+  cpr:                                          'CPR',
+  cpu:                                          'CPU',
+  technical_sheet:                              'TECHNICAL_SHEET',
+  final_drawings:                               'FINAL_DRAWINGS',
+  topographic_plan:                             'TOPOGRAPHIC_PLAN',
+  location_plan:                                'LOCATION_PLAN',
+  use_permit:                                   'USE_PERMIT',
+  declaration_of_exemption_from_occupancy_permit: 'EXEMPTION_LU',
+  subdivision_license:                          'SUBDIVISION_LICENSE',
+  pip:                                          'PIP',
+  energy_certificate:                           'ENERGY_CERTIFICATE',
+  condo_atas:                                   'CONDO_ATAS',
+}
 
-export function mapRows(rawRows: RawAssetRow[]): {
-  owners: MappedOwner[]
-  costCenters: MappedCostCenter[]
-  developments: MappedDevelopment[]
-  assets: MappedAsset[]
-  errors: ImportError[]
-  skipped: number
-} {
-  const owners = new Map<string, MappedOwner>()
-  const costCenters = new Map<string, MappedCostCenter>()
-  const developments = new Map<string, MappedDevelopment>()
-  const assets: MappedAsset[] = []
-  const errors: ImportError[] = []
-  let skipped = 0
+// Billing month columns: xlsx key → [year, month] (1-based)
+const BILLING_MONTHS: Record<string, [number, number]> = {
+  jan_2025: [2025, 1],  feb_2025: [2025, 2],  mar_2025: [2025, 3],
+  apr_2025: [2025, 4],  may_2025: [2025, 5],  jun_2025: [2025, 6],
+  jul_2025: [2025, 7],  aug_2025: [2025, 8],  sep_2025: [2025, 9],
+  oct_2025: [2025, 10], nov_2025: [2025, 11], dec_2025: [2025, 12],
+  jan_2026: [2026, 1],  feb_2026: [2026, 2],  mar_2026: [2026, 3],
+  apr_2026: [2026, 4],  may_2026: [2026, 5],  jun_2026: [2026, 6],
+  jul_2026: [2026, 7],  aug_2026: [2026, 8],  sep_2026: [2026, 9],
+  oct_2026: [2026, 10], nov_2026: [2026, 11], dec_2026: [2026, 12],
+}
+
+// ─── RETURN TYPE ──────────────────────────────────────────────────────────────
+
+export interface MapRowsResult {
+  owners:              MappedOwner[]
+  costCenters:         MappedCostCenter[]
+  developments:        MappedDevelopment[]
+  condominiums:        MappedCondominium[]
+  assets:              MappedAsset[]
+  assetOwners:         MappedAssetOwner[]
+  appraisals:          MappedAssetAppraisal[]
+  energyCertificates:  MappedEnergyCertificate[]
+  assetDocuments:      MappedAssetDocument[]
+  assetAmenities:      MappedAssetAmenity[]
+  condoAssets:         MappedCondoAsset[]
+  tenants:             MappedTenant[]
+  leases:              MappedLease[]
+  leaseAssets:         MappedLeaseAsset[]
+  rentBillings:        MappedRentBilling[]
+  errors:              ImportError[]
+  skipped:             number
+}
+
+// ─── MAIN MAP FUNCTION ────────────────────────────────────────────────────────
+
+export function mapRows(rawRows: RawAssetRow[]): MapRowsResult {
+  // De-duplication maps (keyed by natural unique key)
+  const owners        = new Map<string, MappedOwner>()
+  const costCenters   = new Map<string, MappedCostCenter>()
+  const developments  = new Map<string, MappedDevelopment>()
+  const condominiums  = new Map<string, MappedCondominium>()   // keyed by nif or name
+  const tenants       = new Map<string, MappedTenant>()        // keyed by sapClientId or name
+  const leases        = new Map<string, MappedLease>()         // keyed by contractCode|sapClientId|leaseStart
+
+  // Arrays (one entry per asset row, possibly multiple per asset for billings/docs)
+  const assets:              MappedAsset[]           = []
+  const assetOwners:         MappedAssetOwner[]      = []
+  const appraisals:          MappedAssetAppraisal[]  = []
+  const energyCertificates:  MappedEnergyCertificate[] = []
+  const assetDocuments:      MappedAssetDocument[]   = []
+  const assetAmenities:      MappedAssetAmenity[]    = []
+  const condoAssets:         MappedCondoAsset[]      = []
+  const leaseAssets:         MappedLeaseAsset[]      = []
+  const rentBillings:        MappedRentBilling[]     = []
+  const errors:              ImportError[]           = []
+  let   skipped = 0
 
   rawRows.forEach((row, index) => {
-    // Row number shown to the user is 1-based and skips the header row
-    const rowNumber = index + 5
+    // Row 3 is the machine-key header (range:3 skips rows 0-2),
+    // so data starts at index 0 = spreadsheet row 4.
+    const rowNumber = index + 4
 
     try {
-      // ── REQUIRED FIELDS ──────────────────────────────────────────────────
-      // If any of these are missing the row is invalid — skip it entirely
-      // and record why so the user can fix the source file.
 
-      const moaiCode = safeString(
-        // Try common column name variations — we don't know the exact
-        // header yet until we see the real file. Add more variants here
-        // once you see the actual column names.
-        row['Código MOAI'] ??
-        row['MOAI Code'] ??
-        row['moai_code'] ??
-        row['MOAI'] ??
-        row['moai_code']
-      )
-
+      // ── REQUIRED ────────────────────────────────────────────────────────────
+      const moaiCode = safeString(row['moai_code'])
       if (!moaiCode) {
         errors.push({ row: rowNumber, reason: 'Missing MOAI code — row skipped.' })
         skipped++
         return
       }
 
-      const ownerCode = safeString(
-        row['Código Proprietário'] ??
-        row['Owner Code'] ??
-        row['owner_code'] ??
-        row['Proprietário'] ??
-        row['owners']
-      )
-
-      const ownerName = safeString(
-        row['Proprietário'] ??
-        row['Owner'] ??
-        row['owner_name'] ??
-        row['Nome Proprietário'] ??
-        row['owners']
-      )
-
-      if (!ownerCode || !ownerName) {
-        errors.push({
-          row: rowNumber,
-          moaiCode,
-          reason: 'Missing owner code or name — row skipped.',
-        })
-        skipped++
-        return
-      }
-
-      // ── ASSET CLASS ──────────────────────────────────────────────────────
-      const assetClassCode = safeString(
-        row['Classe'] ??
-        row['Asset Class'] ??
-        row['asset_class'] ??
-        row['Classe Ativo'] ??
-        row['asset_classes']
-      ) ?? 'UNKNOWN'
-
-      // ── PROPERTY TYPE ────────────────────────────────────────────────────
-      const rawPropertyType = safeString(
-        row['Tipo'] ??
-        row['Property Type'] ??
-        row['Tipo Imóvel'] ??
-        row['property_type'] ??
-        row['property_type']
-      )
-
-      const propertyType = normalisePropertyType(rawPropertyType)
-
+      const rawPropertyType = safeString(row['property_type'])
+      const propertyType    = normalisePropertyType(rawPropertyType)
       if (!propertyType) {
-        errors.push({
-          row: rowNumber,
-          moaiCode,
-          reason: `Unknown property type "${rawPropertyType}" — row skipped.`,
-        })
+        errors.push({ row: rowNumber, moaiCode, reason: `Unknown property type "${rawPropertyType}" — row skipped.` })
         skipped++
         return
       }
 
-      // ── STATE ────────────────────────────────────────────────────────────
-      const rawState = safeString(
-        row['Estado'] ??
-        row['State'] ??
-        row['Status'] ??
-        row['state'] ??
-        row['asset_state']
-      )
+      // ── OWNER ────────────────────────────────────────────────────────────────
+      // Col 33: "owners" contains "1440 - EMERGE – MERE DEVELOPERS SA"
+      // We use the full string as name and extract the numeric prefix as code.
+      const ownerRaw  = safeString(row['owners'])
+      const ownerCode = ownerRaw ? extractOwnerCode(ownerRaw) : undefined
+      const ownerName = ownerRaw ? extractOwnerName(ownerRaw) : undefined
 
-      const state = normaliseState(rawState) ?? 'VACANT'
+      if (ownerCode && ownerName && !owners.has(ownerCode)) {
+        owners.set(ownerCode, { code: ownerCode, name: ownerName })
+      }
 
-      // ── OPTIONAL ORGANISATION FIELDS ─────────────────────────────────────
-      const costCenterCode = safeString(
-        row['cost_centers_code']
-      )
+      if (ownerCode) {
+        assetOwners.push({
+          assetMoaiCode:       moaiCode,
+          ownerCode,
+          ownershipPercentage: safeNumber(row['owner_percentage']),
+        })
+      }
 
-      const costCenterName = safeString(
-        row['cost_centers'] ??
-        costCenterCode // fallback — use code as name if no separate name column
-      )
+      // Co-owner (optional second owner on the same row)
+      const coOwnerRaw  = safeString(row['co_owner'])
+      const coOwnerCode = coOwnerRaw ? extractOwnerCode(coOwnerRaw) : undefined
+      const coOwnerName = coOwnerRaw ? extractOwnerName(coOwnerRaw) : undefined
 
-      const developmentName = safeString(
-      row['developments']
-      )
+      if (coOwnerCode && coOwnerName) {
+        if (!owners.has(coOwnerCode)) {
+          owners.set(coOwnerCode, { code: coOwnerCode, name: coOwnerName })
+        }
+        assetOwners.push({
+          assetMoaiCode:       moaiCode,
+          ownerCode:           coOwnerCode,
+          ownershipPercentage: safeNumber(row['co_owner_percentage']),
+        })
+      }
 
-      // ── LOCATION ─────────────────────────────────────────────────────────
-      let latitude: number | undefined
+      // ── COST CENTER ──────────────────────────────────────────────────────────
+      const costCenterCode = safeString(row['cost_centers_code'])
+      // Col 116: "40207 - Edíficio Mota Galiza" — strip the code prefix for the name
+      const costCenterRaw  = safeString(row['cost_centers'])
+      const costCenterName = costCenterRaw ? extractOwnerName(costCenterRaw) : costCenterCode
+
+      if (costCenterCode && costCenterName && !costCenters.has(costCenterCode)) {
+        costCenters.set(costCenterCode, {
+          code: costCenterCode,
+          name: costCenterName,
+          // annualBudget is in col 117
+        })
+      }
+
+      // ── DEVELOPMENT ──────────────────────────────────────────────────────────
+      const developmentName = safeString(row['developments'])
+      if (developmentName && !developments.has(developmentName)) {
+        developments.set(developmentName, {
+          name:         developmentName,
+          subRegion1:   safeString(row['sub_region_1']),
+          subRegion2:   safeString(row['sub_region_2']),
+          region:       safeString(row['region']),
+          country:      normaliseCountry(safeString(row['country'])),
+        })
+      }
+
+      // ── STATE ────────────────────────────────────────────────────────────────
+      const state = normaliseState(safeString(row['asset_state'])) ?? 'VACANT'
+
+      // ── LAT/LNG ──────────────────────────────────────────────────────────────
+      let latitude:  number | undefined
       let longitude: number | undefined
-
       const latLng = safeString(row['latitude_longitude'])
       if (latLng) {
         const parts = latLng.split(',').map(s => s.trim())
@@ -161,102 +204,223 @@ export function mapRows(rawRows: RawAssetRow[]): {
           longitude = safeNumber(parts[1])
         }
       }
-   // ── FINANCIAL ────────────────────────────────────────────────────────
-      const grossFloorAreaSqm     = safeNumber(row['gross_floor_area_sqm'])
-      const bookValue             = safeNumber(row['book_value'])
-      const sellingPrice          = safeNumber(row['selling_price'])
-      const taxableValue          = safeNumber(row['taxable_value'])
-      const annualImiValue        = safeNumber(row['annual_imi_value'])
-      const imiTaxRate            = safeNumber(row['imi_tax_rate'])
-      const imiInstallments       = safeNumber(row['imi_installments'])
-      const impairments           = safeNumber(row['impairments'])
-      const monthlyCondoCost      = safeNumber(row['monthly_condo_cost'])
-      const annualMaintenanceCost = safeNumber(row['annual_maintenance_cost'])
 
-      // ── ADDRESS ──────────────────────────────────────────────────────────
-      const streetAddress = safeString(row['street_address'])
-      const postalCode    = safeString(row['postal_code'])
-      const region        = safeString(row['region'])
-      const subRegion1    = safeString(row['sub_region_1'])
-      const subRegion2    = safeString(row['sub_region_2'])
-      const googleMapsUrl = safeString(row['google_maps_url'])
-      const country       = safeString(row['country']) ?? 'PT'
+      // ── CURRENCY ─────────────────────────────────────────────────────────────
+      // Col 63 has "€" symbol — normalise to ISO code
+      const currency = normaliseCurrency(safeString(row['currency'])) ?? 'EUR'
 
-      // ── MISC ─────────────────────────────────────────────────────────────
-      const propertyTaxRecord  = safeString(row['property_tax_record'])
-      const propertyUse        = safeString(row['property_use'])
-      const description        = safeString(row['description'])
-      const observations       = safeString(row['observations'])
-      const financingGuarantee = safeBoolean(row['financing_guarantee'])
-      const currency           = safeString(row['currency']) ?? 'EUR'
-      const lot                = safeString(row['lot'])
-      const floor              = safeString(row['floor'])
-
-      // ── COLLECT UNIQUE OWNERS ─────────────────────────────────────────────
-      // Map deduplicates automatically — same code seen twice is ignored.
-      if (!owners.has(ownerCode)) {
-        owners.set(ownerCode, { code: ownerCode, name: ownerName })
-      }
-
-      // ── COLLECT UNIQUE COST CENTERS ──────────────────────────────────────
-      if (costCenterCode && costCenterName && !costCenters.has(costCenterCode)) {
-        costCenters.set(costCenterCode, {
-          code: costCenterCode,
-          name: costCenterName,
-        })
-      }
-
-      // ── COLLECT UNIQUE DEVELOPMENTS ──────────────────────────────────────
-      if (developmentName && !developments.has(developmentName)) {
-        developments.set(developmentName, {
-          name: developmentName,
-          ownerCode,
-          latitude,
-          longitude,
-          googleMapsUrl,
-        })
-      }
-
-      // ── COLLECT ASSET ─────────────────────────────────────────────────────
+      // ── ASSET ────────────────────────────────────────────────────────────────
       assets.push({
         moaiCode,
-        assetClassCode,
+        assetClassCode:        safeString(row['typology']) ?? 'UNKNOWN',
         propertyType,
+        propertyUse:           safeString(row['property_use']),
         state,
-        ownerCode,
+        strategy:              safeString(row['strategy']),
         costCenterCode,
         developmentName,
-        lot,
-        floor,
-        streetAddress,
-        postalCode,
-        country,
-        region,
-        subRegion1,
-        subRegion2,
+        lot:                   safeString(row['lot']) ?? (row['lot'] != null ? String(row['lot']) : undefined),
+        floor:                 safeString(row['floor']) ?? (row['floor'] != null ? String(row['floor']) : undefined),
+        streetAddress:         safeString(row['street_address']),
+        postalCode:            safeString(row['postal_code']),
         latitude,
         longitude,
-        googleMapsUrl,
-        grossFloorAreaSqm,
-        propertyTaxRecord,
-        taxableValue,
-        annualImiValue,
-        imiTaxRate,
-        imiInstallments: imiInstallments ? Math.round(imiInstallments) : undefined,
-        bookValue,
-        sellingPrice,
-        impairments,
-        monthlyCondoCost,
-        annualMaintenanceCost,
-        propertyUse,
-        description,
-        observations,
-        financingGuarantee,
+        googleMapsUrl:         safeString(row['google_maps_url']),
+        grossFloorAreaSqm:     safeNumber(row['gross_floor_area_sqm']),
+        landAreaSqm:           safeNumber(row['land_area']),
+        coveredAreaSqm:        safeNumber(row['covered_area']),
+        uncoveredAreaSqm:      safeNumber(row['uncovered_area']),
+        footprintAreaSqm:      safeNumber(row['footprint_area']),
+        netAreaSqm:            safeNumber(row['net_area']),
+        constructionYear:      safeNumber(row['construction_year']) ? Math.round(safeNumber(row['construction_year'])!) : undefined,
+        okToSell:              safeBoolean(row['ok_sell']),
+        propertyTaxRecord:     safeString(row['property_tax_record']),
+        previousTaxRegNumber:  safeString(row['previous_tax_registration_number']),
+        taxableValue:          safeNumber(row['taxable_value']),
+        annualImiValue:        safeNumber(row['annual_imi_value']),
+        imiTaxRate:            safeNumber(row['imi_tax_rate']),
+        imiInstallments:       safeNumber(row['imi_installments']) ? Math.round(safeNumber(row['imi_installments'])!) : undefined,
+        bookValue:             safeNumber(row['book_value']),
+        appraisalValue:        safeNumber(row['appraised_value']),
+        appraisalDate:         safeNumber(row['appraised_year']) ? new Date(safeNumber(row['appraised_year'])!, 0, 1) : undefined,
+        sellingPrice:          safeNumber(row['selling_price']),
+        impairments:           safePositiveNumber(safeString(row['impairments'])),
         currency,
+        monthlyCondoCost:      safeNumber(row['monthly_condo_cost']),
+        annualInsurance:       undefined, // not in this sheet
+        annualMaintenanceCost: safeNumber(row['annual_maintenance_cost']),
+        financingGuarantee:    safeBoolean(row['financing_guarantee']),
+        description:           safeString(row['description']),
+        observations:          safeString(row['observations']),
       })
 
+      // ── APPRAISAL ────────────────────────────────────────────────────────────
+      const appraisedValue = safeNumber(row['appraised_value'])
+      const appraisedYear  = safeNumber(row['appraised_year'])
+      if (appraisedValue && appraisedYear) {
+        appraisals.push({
+          assetMoaiCode:  moaiCode,
+          appraisedValue,
+          appraisalYear:  Math.round(appraisedYear),
+          appraisalDate:  new Date(Math.round(appraisedYear), 0, 1),
+        })
+      }
+
+      // ── ENERGY CERTIFICATE ───────────────────────────────────────────────────
+      const certRef      = safeString(row['energy_certificate_reference'])
+      const certClass    = safeString(row['energy_class'])
+      const certValidity = safeDate(row['energy_certificate_validity'])
+      if (certRef && certClass && certValidity) {
+        const normClass = normaliseEnergyClass(certClass)
+        if (normClass) {
+          energyCertificates.push({
+            assetMoaiCode: moaiCode,
+            reference:     certRef,
+            class:         normClass,
+            validUntil:    certValidity,
+          })
+        }
+      }
+
+      // ── ASSET DOCUMENTS ──────────────────────────────────────────────────────
+      for (const [colKey, docType] of Object.entries(ASSET_DOC_COLUMNS)) {
+        const val = safeString(row[colKey])
+        if (val !== undefined) {
+          // Any non-empty value = available; "Sim"/"Yes"/"1" = available, else flag as unavailable but recorded
+          const isAvailable = ['sim', 'yes', '1', 's', 'true'].includes(val.toLowerCase())
+          assetDocuments.push({
+            assetMoaiCode: moaiCode,
+            docType,
+            isAvailable,
+            notes: isAvailable ? undefined : val, // store the raw value as a note if not a clean boolean
+          })
+        }
+      }
+
+      // ── ASSET AMENITIES ──────────────────────────────────────────────────────
+      assetAmenities.push({
+        assetMoaiCode:   moaiCode,
+        balcony:         safeBoolean(row['balcony']),
+        office:          safeBoolean(row['office']),
+        laundry:         safeBoolean(row['laundry']),
+        terrace:         safeBoolean(row['terrace']),
+        garage:          safeBoolean(row['garage ']),  // note: trailing space in header
+        parkingSpot:     safeBoolean(row['parking_spot']),
+        suites:          safeNumber(row['suites']) ? Math.round(safeNumber(row['suites'])!) : undefined,
+        condoRoom:       safeBoolean(row['condo_room']),
+        waterHeater:     safeBoolean(row['storage_water_heater']),
+        solarPanels:     safeBoolean(row['solar_panels']),
+        autoGate:        safeBoolean(row['auto_gate']),
+        heatPump:        safeBoolean(row['heat_pump']),
+        wallbox:         safeBoolean(row['wallbox']),
+        centralHeating:  safeBoolean(row['central_heating']),
+        airConditioning: safeBoolean(row['ar_conditioner']),
+        equippedKitchen: safeBoolean(row['equipped_kitchen']),
+        doorman:         safeBoolean(row['doorman']),
+        cctv:            safeBoolean(row['cctv']),
+        homeAutomation:  safeBoolean(row['home_automation']),
+      })
+
+      // ── CONDOMINIUM ──────────────────────────────────────────────────────────
+      const condoName  = safeString(row['condo_name'])
+      const condoNif   = safeString(row['condo_nif'])
+      const condoKey   = condoNif ?? condoName
+
+      if (condoName && condoKey && !condominiums.has(condoKey)) {
+        condominiums.set(condoKey, {
+          name:  condoName,
+          nif:   condoNif,
+          email: safeString(row['condo_email']),
+          phone: safeString(row['condo_cell']),
+        })
+      }
+
+      if (condoName && condoNif) {
+        condoAssets.push({
+          condoNif,
+          assetMoaiCode:      moaiCode,
+          quota:              safeNumber(row['condo_quota']),
+          reserveFundMonthly: safeNumber(row['condo_reserve']),
+          totalMonthlyFee:    safeNumber(row['monthly_condo_cost']),
+          currency:           'EUR',
+        })
+      }
+
+      // ── TENANT + LEASE + LEASE ASSET ─────────────────────────────────────────
+      const tenantName    = safeString(row['tenants'])
+      const sapClientId   = safeString(row['sap_client_id']) ?? (row['sap_client_id'] != null ? String(row['sap_client_id']).trim() : undefined)
+      const contractCode  = safeString(row['contract_code'])
+      const leaseStart    = safeDate(row['lease_start'])
+      const leaseTermType = safeString(row['lease_term_type'])
+      const baseRent      = safeNumber(row['monthly_rent'])
+
+      if (tenantName && leaseStart && leaseTermType) {
+        const normTermType = normaliseLeaseTermType(leaseTermType)
+        if (normTermType) {
+          // Tenant de-dup: prefer sapClientId as key, fall back to name.
+          // The key is what import-to-db uses to look up the DB tenantId.
+          const tenantKey = sapClientId ?? tenantName
+          if (!tenants.has(tenantKey)) {
+            tenants.set(tenantKey, {
+              name:        tenantName,
+              sapClientId: sapClientId,
+              email:       safeString(row['tenant_email']),
+              phone:       safeString(row['tenant_cell']),
+            })
+          }
+
+          // Lease de-dup key — same tenantKey used in import-to-db lookup map
+          const leaseKey = `${contractCode ?? ''}|${tenantKey}|${leaseStart.toISOString()}`
+          if (!leases.has(leaseKey)) {
+            leases.set(leaseKey, {
+              contractCode,
+              tenantSapClientId: sapClientId,   // undefined if no SAP ID
+              tenantName,                        // always set — fallback for import-to-db
+              leaseStart,
+              leaseEnd:          safeDate(row['lease_end']),
+              termType:          normTermType,
+              initialTermMonths: safeNumber(row['initial_term_months']) ? Math.round(safeNumber(row['initial_term_months'])!) : undefined,
+              renewalTermMonths: safeNumber(row['renewal_term_months']) ? Math.round(safeNumber(row['renewal_term_months'])!) : undefined,
+              breakTermMonths:   safeNumber(row['break_term_months'])   ? Math.round(safeNumber(row['break_term_months'])!)   : undefined,
+              termsDescription:  safeString(row['terms_description']),
+            })
+          }
+
+          // LeaseAsset — one row per asset per lease
+          if (baseRent != null) {
+            leaseAssets.push({
+              contractCode,
+              tenantSapClientId: sapClientId,
+              tenantName,
+              leaseStart,
+              assetMoaiCode: moaiCode,
+              baseRent,
+              rentCurrency:  'EUR',
+            })
+          }
+
+          // ── RENT BILLINGS ─────────────────────────────────────────────────
+          for (const [colKey, [year, month]] of Object.entries(BILLING_MONTHS)) {
+            const amount = safeNumber(row[colKey])
+            if (amount != null && amount > 0) {
+              rentBillings.push({
+                contractCode,
+                tenantSapClientId: sapClientId,
+                tenantName,
+                leaseStart,
+                assetMoaiCode: moaiCode,
+                billingMonth:  new Date(year, month - 1, 1),
+                amountDue:     amount,
+                amountPaid:    0,
+                currency:      'EUR',
+                status:        'SCHEDULED',
+              })
+            }
+          }
+        }
+      }
+
     } catch (err) {
-      // Catch anything unexpected so one bad row never crashes the whole import
       errors.push({
         row: rowNumber,
         reason: `Unexpected error: ${err instanceof Error ? err.message : String(err)}`,
@@ -266,73 +430,112 @@ export function mapRows(rawRows: RawAssetRow[]): {
   })
 
   return {
-    owners: Array.from(owners.values()),
-    costCenters: Array.from(costCenters.values()),
-    developments: Array.from(developments.values()),
+    owners:             Array.from(owners.values()),
+    costCenters:        Array.from(costCenters.values()),
+    developments:       Array.from(developments.values()),
+    condominiums:       Array.from(condominiums.values()),
     assets,
+    assetOwners,
+    appraisals,
+    energyCertificates,
+    assetDocuments,
+    assetAmenities,
+    condoAssets,
+    tenants:            Array.from(tenants.values()),
+    leases:             Array.from(leases.values()),
+    leaseAssets,
+    rentBillings,
     errors,
     skipped,
   }
 }
 
 // ─── NORMALISERS ──────────────────────────────────────────────────────────────
-// These translate whatever string is in the xlsx into the exact enum
-// value your Prisma schema expects. Case-insensitive, handles
-// Portuguese and English values, handles common variations.
 
 function normaliseState(raw: string | undefined): typeof VALID_STATES[number] | undefined {
   if (!raw) return undefined
-  const upper = raw.trim().toUpperCase()
-
   const map: Record<string, typeof VALID_STATES[number]> = {
-    'ARRENDADO':    'LEASED',
-    'LEASED':       'LEASED',
-    'VAGO':         'VACANT',
-    'VACANT':       'VACANT',
-    'OCUPADO':      'OCCUPIED',
-    'OCCUPIED':     'OCCUPIED',
-    'COMODATO':     'BAILMENT',
-    'BAILMENT':     'BAILMENT',
-    'CEDIDO':       'CEDED',
-    'CEDED':        'CEDED',
-    'LITIGIOSO':    'LITIGATION',
-    'LITIGATION':   'LITIGATION',
-    'CONDICIONADO': 'CONDITIONED',
-    'CONDITIONED':  'CONDITIONED',
+    'ARRENDADO':    'LEASED',    'LEASED':       'LEASED',
+    'VAGO':         'VACANT',    'VACANT':       'VACANT',
+    'OCUPADO':      'OCCUPIED',  'OCCUPIED':     'OCCUPIED',
+    'COMODATO':     'BAILMENT',  'BAILMENT':     'BAILMENT',
+    'CEDIDO':       'CEDED',     'CEDED':        'CEDED',
+    'LITIGIOSO':    'LITIGATION','LITIGATION':   'LITIGATION',
+    'CONDICIONADO': 'CONDITIONED','CONDITIONED': 'CONDITIONED',
     'CPCV':         'CPCV',
-    'NOVO PROJETO': 'NEW_PROJECT',
-    'NEW PROJECT':  'NEW_PROJECT',
-    'NEW_PROJECT':  'NEW_PROJECT',
-    'OPEN SPACE':   'OPEN_SPACE',
-    'OPEN_SPACE':   'OPEN_SPACE',
+    'NOVO PROJETO': 'NEW_PROJECT','NEW PROJECT':  'NEW_PROJECT','NEW_PROJECT': 'NEW_PROJECT',
+    'OPEN SPACE':   'OPEN_SPACE', 'OPEN_SPACE':   'OPEN_SPACE',
   }
-
-  return map[upper]
+  return map[raw.trim().toUpperCase()]
 }
 
 function normalisePropertyType(raw: string | undefined): typeof VALID_PROPERTY_TYPES[number] | undefined {
   if (!raw) return undefined
-  const upper = raw.trim().toUpperCase()
-
   const map: Record<string, typeof VALID_PROPERTY_TYPES[number]> = {
-    'SERVIÇOS':               'SERVICES',
-    'SERVICOS':               'SERVICES',
-    'SERVICES':               'SERVICES',
-    'COMERCIAL':              'COMMERCIAL',
-    'COMMERCIAL':             'COMMERCIAL',
-    'RESIDENCIAL':            'RESIDENTIAL',
-    'RESIDENTIAL':            'RESIDENTIAL',
-    'INDUSTRIAL':             'INDUSTRIAL_LOGISTICS',
-    'LOGÍSTICA':              'INDUSTRIAL_LOGISTICS',
-    'LOGISTICA':              'INDUSTRIAL_LOGISTICS',
-    'INDUSTRIAL_LOGISTICS':   'INDUSTRIAL_LOGISTICS',
-    'INDUSTRIAL/LOGÍSTICA':   'INDUSTRIAL_LOGISTICS',
-    'HOTELARIA':              'HOSPITALITY',
-    'HOSPITALITY':            'HOSPITALITY',
-    'HOTEL':                  'HOSPITALITY',
-    'TERRENO':                'LAND',
-    'LAND':                   'LAND',
+    'SERVIÇOS': 'SERVICES', 'SERVICOS': 'SERVICES', 'SERVICES': 'SERVICES',
+    'COMERCIAL': 'COMMERCIAL', 'COMMERCIAL': 'COMMERCIAL',
+    'RESIDENCIAL': 'RESIDENTIAL', 'RESIDENTIAL': 'RESIDENTIAL',
+    'INDUSTRIAL': 'INDUSTRIAL_LOGISTICS', 'LOGÍSTICA': 'INDUSTRIAL_LOGISTICS',
+    'LOGISTICA': 'INDUSTRIAL_LOGISTICS', 'INDUSTRIAL_LOGISTICS': 'INDUSTRIAL_LOGISTICS',
+    'INDUSTRIAL/LOGÍSTICA': 'INDUSTRIAL_LOGISTICS',
+    'HOTELARIA': 'HOSPITALITY', 'HOSPITALITY': 'HOSPITALITY', 'HOTEL': 'HOSPITALITY',
+    'TERRENO': 'LAND', 'LAND': 'LAND',
   }
+  return map[raw.trim().toUpperCase()]
+}
 
-  return map[upper]
+function normaliseLeaseTermType(raw: string): 'RENEWABLE' | 'NON_RENEWABLE' | 'FIXED_TERM' | undefined {
+  const map: Record<string, 'RENEWABLE' | 'NON_RENEWABLE' | 'FIXED_TERM'> = {
+    'RENEWABLE': 'RENEWABLE', 'RENOVÁVEL': 'RENEWABLE', 'RENOVAVEL': 'RENEWABLE',
+    'NON_RENEWABLE': 'NON_RENEWABLE', 'NÃO RENOVÁVEL': 'NON_RENEWABLE',
+    'NAO RENOVAVEL': 'NON_RENEWABLE', 'NÃO REN.': 'NON_RENEWABLE', 'NAO REN.': 'NON_RENEWABLE',
+    'FIXED_TERM': 'FIXED_TERM', 'PRAZO FIXO': 'FIXED_TERM', 'FIXED': 'FIXED_TERM',
+  }
+  return map[raw.trim().toUpperCase()]
+}
+
+function normaliseEnergyClass(raw: string): 'A_PLUS' | 'A' | 'B' | 'B_MINUS' | 'C' | 'D' | 'E' | 'F' | 'G' | undefined {
+  const map: Record<string, 'A_PLUS' | 'A' | 'B' | 'B_MINUS' | 'C' | 'D' | 'E' | 'F' | 'G'> = {
+    'A+': 'A_PLUS', 'A_PLUS': 'A_PLUS', 'A': 'A',
+    'B': 'B', 'B-': 'B_MINUS', 'B_MINUS': 'B_MINUS',
+    'C': 'C', 'D': 'D', 'E': 'E', 'F': 'F', 'G': 'G',
+  }
+  return map[raw.trim().toUpperCase()]
+}
+
+function normaliseCurrency(raw: string | undefined): string {
+  if (!raw) return 'EUR'
+  const map: Record<string, string> = {
+    '€': 'EUR', 'EUR': 'EUR', '$': 'USD', 'USD': 'USD', '£': 'GBP', 'GBP': 'GBP',
+  }
+  return map[raw.trim().toUpperCase()] ?? 'EUR'
+}
+
+function normaliseCountry(raw: string | undefined): string {
+  if (!raw) return 'PT'
+  const map: Record<string, string> = {
+    'PORTUGAL': 'PT', 'PT': 'PT', 'SPAIN': 'ES', 'ESPANHA': 'ES', 'ES': 'ES',
+  }
+  return map[raw.trim().toUpperCase()] ?? raw.trim()
+}
+
+// "1440 - EMERGE – MERE DEVELOPERS SA"  →  "1440"
+function extractOwnerCode(raw: string): string {
+  const match = raw.match(/^(\S+)\s*[-–]/)
+  return match ? match[1].trim() : raw.trim()
+}
+
+// "1440 - EMERGE – MERE DEVELOPERS SA"  →  "EMERGE – MERE DEVELOPERS SA"
+function extractOwnerName(raw: string): string {
+  const idx = raw.search(/[-–]/)
+  return idx >= 0 ? raw.slice(idx + 1).trim() : raw.trim()
+}
+
+// Handles "- " or "-   " as zero/null (common in Portuguese spreadsheets)
+function safePositiveNumber(raw: string | undefined): number | undefined {
+  if (!raw) return undefined
+  const cleaned = raw.replace(/[^0-9.,\-]/g, '').replace(',', '.')
+  if (cleaned === '' || cleaned === '-') return undefined
+  const n = parseFloat(cleaned)
+  return isNaN(n) ? undefined : n
 }
