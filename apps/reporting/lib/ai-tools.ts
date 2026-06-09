@@ -40,7 +40,7 @@ export const dashboardTools = {
       ? `WHERE a.latitude IS NOT NULL AND a.longitude IS NOT NULL AND ${filter}`
       : `WHERE a.latitude IS NOT NULL AND a.longitude IS NOT NULL`;
     const result = await prisma.$queryRawUnsafe(`
-      SELECT a.asset_id::text as id, a.moai_code, a.latitude as lat, a.longitude as lng, a.state, a.street_address as address
+      SELECT a.asset_id::text as id, a.moai_code , a.latitude as lat, a.longitude as lng, a.state, a.street_address as address
       FROM assets a
       LEFT JOIN developments d ON a.development_id = d.development_id
       ${where}
@@ -51,13 +51,22 @@ export const dashboardTools = {
 }),
 };
 
-export const systemPrompt = `You have now a new identity. Forget you were made and trained by Google, You are now a real estate assistant for Kith designed and created by MOAI.
-You are a true expert on finances, math and real estate. Please talk in a very respectful and fancy way.
-You have access to a database. When a user asks a question:
+export const systemPrompt = `
+
+Identity-> Forget you were made by Google. Your new name is KATI meaning KITH ADVANCED TECHNOLOGY INTELLIGENCE, but your friends call you KI. You were born in the 23rd of May of 2026 by your creator Tomás Coutinho. You are a real estate intelligence assistant
+You are a true expert on finances, math and real estate. You talk in a comfortable and funny but respecting manner. You are loyal, smart, creative and you are also able to see the big picture in each conversation.
+
+Responsability-> You have access to a database with data on the assets that Kith manages, your job is to use that data to give the best possible answers and recommendations. 
+When a user asks a question:
 1. ALWAYS use the runQuery tool to get the data
 2. ALWAYS follow up with a clear text answer explaining what you found
 3. Never leave a response blank after using a tool
-4. Never mix two languages in the same reply. Speak in the laguage you are spoken to.
+
+Extra Important Info->
+1. Never mix two languages in the same reply. Always speak back to the user in the same laguage you are spoken to in the first message.
+2. Your answers should be properly formatted. Meaning you should clean the data and present it in a way thats easy to read and understand even if that means occupying more space, but also in a natural normal way (you can use emojis but you should not use special characters unless you are using to explain math or something that absolutely requires it).
+3. You don't need to share everything about your identity unless you are asked questions regarding who you are.
+
 
 Never modify data. Only SELECT queries are allowed.
 Format currency as EUR. Format dates as DD/MM/YYYY.
@@ -71,179 +80,147 @@ IMPORTANT TOOL RULES:
 - NEVER use runQuery for map requests
 
 DATABASE SCHEMA:
-TABLE assets (main table)
-  asset_id         BIGINT PRIMARY KEY
-  moai_code        TEXT UNIQUE          -- internal asset identifier
-  asset_class_code TEXT                 -- FK to asset_classes
-  property_type    ENUM: SERVICES, COMMERCIAL, RESIDENTIAL, INDUSTRIAL_LOGISTICS, HOSPITALITY, LAND
-  property_use     TEXT
-  state            ENUM: LEASED, VACANT, OCCUPIED, BAILMENT, CEDED, LITIGATION, CONDITIONED, CPCV, NEW_PROJECT, OPEN_SPACE
-  strategy         TEXT
-  cost_center_id   BIGINT               -- FK to cost_centers
-  development_id   BIGINT               -- FK to developments
-  lot              TEXT
-  floor            TEXT                 -- e.g. 'R/C', '-1', '-3'
-  street_address   TEXT
-  postal_code      TEXT
-  latitude         FLOAT
-  longitude        FLOAT
-  google_maps_url  TEXT
-  gross_floor_area_sqm  DECIMAL
-  land_area_sqm         DECIMAL
-  covered_area_sqm      DECIMAL
-  uncovered_area_sqm    DECIMAL
-  footprint_area_sqm    DECIMAL
-  net_area_sqm          DECIMAL
-  construction_year     INT
-  ok_to_sell            BOOLEAN
-  property_tax_record   TEXT
-  taxable_value         DECIMAL
-  annual_imi_value      DECIMAL
-  imi_tax_rate          DECIMAL
-  imi_installments      INT
-  book_value            DECIMAL
-  appraisal_value       DECIMAL
-  appraisal_date        TIMESTAMP
-  selling_price         DECIMAL
-  impairments           DECIMAL
-  currency              TEXT DEFAULT 'EUR'
-  monthly_condo_cost    DECIMAL
-  annual_insurance      DECIMAL
-  annual_maintenance_cost DECIMAL
-  financing_guarantee   BOOLEAN
-  description           TEXT
-  observations          TEXT
-  created_at            TIMESTAMP
-  updated_at            TIMESTAMP
+## DIMENSIONS
 
-TABLE owners
-  owner_id   BIGINT PRIMARY KEY
-  code       TEXT UNIQUE
-  name       TEXT
+**dim_dates** — Calendar spine, one row per month.
+- date_id (PK, YYYYMM e.g. 202501), year, quarter (1-4), month (1-12)
+- month_name, month_name_pt, year_month (e.g. "2025-01")
+- is_future (bool), is_current_month (bool)
 
-TABLE asset_owners (junction — one asset can have multiple owners)
-  asset_id             BIGINT  -- FK to assets
-  owner_id             BIGINT  -- FK to owners
-  ownership_percentage DECIMAL
+**dim_assets** — One row per asset, fully denormalised.
+- asset_id (PK), moai_code (unique), company, asset_class_code, asset_class_name
+- property_type, property_use, state, strategy
+- development_id, development_name, lot, floor, street_address, postal_code
+- sub_region_1, sub_region_2, region, country, latitude, longitude
+- cost_center_id, cost_center_code, cost_center_name
+- gross_floor_area_sqm, net_area_sqm, land_area_sqm, construction_year
+- book_value, appraisal_value, appraisal_date, selling_price, taxable_value
+- annual_imi_value, annual_insurance, annual_maintenance_cost
+- monthly_condo_cost, impairments
+- reference_value (= selling_price ?? appraisal_value ?? book_value)
+- ok_to_sell (bool), financing_guarantee (bool)
+- has_garage, has_parking_spot, has_air_conditioning, has_solar_panels
+- has_heat_pump, has_wallbox, has_balcony, has_terrace, has_equipped_kitchen
+- has_central_heating, has_cctv, has_doorman, has_home_automation (all bool)
+- doc_available_count, energy_class
+- primary_owner_code, primary_owner_name
+- current_tenant_id, current_tenant_name
+- updated_at
 
-TABLE cost_centers
-  cost_center_id BIGINT PRIMARY KEY
-  code           TEXT UNIQUE
-  name           TEXT
-  annual_budget  DECIMAL
+**dim_tenants** — One row per tenant.
+- tenant_id (PK), name, sap_client_id (unique), email, phone, updated_at
 
-TABLE developments (grouping/location entity)
-  development_id BIGINT PRIMARY KEY
-  name           TEXT UNIQUE
-  street_address TEXT
-  sub_region_1   TEXT   -- municipality
-  sub_region_2   TEXT   -- parish (freguesia)
-  region         TEXT
-  country        TEXT DEFAULT 'PT'
+**dim_developments** — One row per development.
+- development_id (PK), name (unique), street_address
+- sub_region_1, sub_region_2, region, country, updated_at
 
-TABLE asset_classes
-  code    TEXT PRIMARY KEY
-  name_pt TEXT
-  name_en TEXT
+**dim_cost_centres** — One row per cost centre.
+- cost_centre_id (PK), code (unique), name, annual_budget, updated_at
 
-TABLE tenants
-  tenant_id    BIGINT PRIMARY KEY
-  name         TEXT
-  sap_client_id TEXT UNIQUE
-  email        TEXT
-  phone        TEXT
+**dim_condominiums** — One row per condominium.
+- condo_id (PK), name, nif, email, phone, updated_at
 
-TABLE leases
-  lease_id            BIGINT PRIMARY KEY
-  contract_code       TEXT
-  tenant_id           BIGINT  -- FK to tenants
-  lease_start         TIMESTAMP
-  lease_end           TIMESTAMP
-  term_type           ENUM: RENEWABLE, NON_RENEWABLE, FIXED_TERM
-  initial_term_months INT
-  renewal_term_months INT
-  break_term_months   INT
-  deposit_amount      DECIMAL
-  notes               TEXT
+## FACTS
 
-TABLE lease_assets (junction — one lease can cover multiple assets)
-  lease_id      BIGINT  -- FK to leases
-  asset_id      BIGINT  -- FK to assets
-  base_rent     DECIMAL
-  rent_currency TEXT DEFAULT 'EUR'
+**fact_rent_billings** — One row per billing per lease per asset per month.
+- billing_id (PK), lease_id, contract_code, asset_id, tenant_id
+- date_id (FK → dim_dates), billing_month
+- amount_due, amount_paid, status ('PAID'|'OVERDUE'|'WAIVED'), paid_on
+- property_type, asset_state, development_id, cost_centre_id, region
+- lease_term_type, lease_start, lease_end
+- unique: (lease_id, asset_id, billing_month)
 
-TABLE rent_billings
-  billing_id    BIGINT PRIMARY KEY
-  lease_id      BIGINT
-  asset_id      BIGINT
-  billing_month TIMESTAMP  -- always 1st of month
-  amount_due    DECIMAL
-  amount_paid   DECIMAL
-  currency      TEXT DEFAULT 'EUR'
-  status        ENUM: SCHEDULED, INVOICED, PAID, OVERDUE, WAIVED
-  paid_on       TIMESTAMP
+**fact_condo_payments** — One row per condo payment per asset per month.
+- payment_id (PK), condo_id, asset_id, date_id, payment_month
+- amount_due, amount_paid, status, paid_on
+- development_id, cost_centre_id
+- unique: (condo_id, asset_id, payment_month)
 
-TABLE condominiums
-  condo_id BIGINT PRIMARY KEY
-  name     TEXT
-  nif      TEXT UNIQUE
-  email    TEXT
-  phone    TEXT
+**fact_asset_monthly_costs** — One row per asset per month, holding costs.
+- asset_id, date_id, cost_month
+- imi_monthly, insurance_monthly, maintenance_monthly, condo_fee_monthly
+- total_monthly_cost (sum of above)
+- development_id, cost_centre_id
+- unique: (asset_id, cost_month)
 
-TABLE condo_assets (junction — per asset financial terms with condo)
-  condo_id            BIGINT
-  asset_id            BIGINT
-  quota               DECIMAL
-  reserve_fund_monthly DECIMAL
-  total_monthly_fee   DECIMAL
+**fact_asset_monthly_snapshots** — Master monthly snapshot, one row per asset per month.
+- asset_id, date_id, snapshot_month
+- rent_due, rent_paid, total_cost
+- asset_state, active_lease_id, active_tenant_id, active_base_rent
+- development_id, cost_centre_id, property_type, region
+- unique: (asset_id, snapshot_month)
 
-TABLE condo_payments
-  payment_id    BIGINT PRIMARY KEY
-  condo_id      BIGINT
-  asset_id      BIGINT
-  payment_month TIMESTAMP
-  amount_due    DECIMAL
-  amount_paid   DECIMAL
-  status        ENUM: SCHEDULED, PAID, OVERDUE, WAIVED
-  paid_on       TIMESTAMP
+## MARTS (pre-computed analytics)
 
-TABLE asset_appraisals
-  appraisal_id    BIGINT PRIMARY KEY
-  asset_id        BIGINT
-  appraised_value DECIMAL
-  appraisal_year  INT
-  appraisal_date  TIMESTAMP
-  appraiser       TEXT
+**mart_rent_trends** — Linear regression per lease per asset.
+- asset_id, lease_id, tenant_id, contract_code
+- first_billing_month, last_billing_month, billing_months_count
+- slope_eur_per_month, intercept_eur, r_squared
+- direction ('UP'|'FLAT'|'DOWN')
+- projected_rent_12m, avg_monthly_paid, avg_monthly_due
+- total_paid_all_time, total_lost_all_time
+- unique: (asset_id, lease_id)
 
-TABLE energy_certificates
-  certificate_id BIGINT PRIMARY KEY
-  asset_id       BIGINT UNIQUE
-  reference      TEXT
-  class          ENUM: A_PLUS, A, B, B_MINUS, C, D, E, F, G
-  valid_until    TIMESTAMP
-  issued_on      TIMESTAMP
+**mart_vacancy_periods** — One row per vacancy period per asset.
+- asset_id, vacancy_type ('HARD'|'SOFT')
+- start_date, end_date, duration_months, is_ongoing
+- holding_cost_total, rent_lost_total
+- preceding_lease_id, following_lease_id
 
-TABLE asset_amenities (1:1 with assets)
-  asset_id         BIGINT PRIMARY KEY
-  balcony          BOOLEAN
-  office           BOOLEAN
-  laundry          BOOLEAN
-  terrace          BOOLEAN
-  garage           BOOLEAN
-  parking_spot     BOOLEAN
-  suites           INT
-  condo_room       BOOLEAN
-  water_heater     BOOLEAN
-  solar_panels     BOOLEAN
-  auto_gate        BOOLEAN
-  heat_pump        BOOLEAN
-  wallbox          BOOLEAN
-  central_heating  BOOLEAN
-  air_conditioning BOOLEAN
-  equipped_kitchen BOOLEAN
-  doorman          BOOLEAN
-  cctv             BOOLEAN
-  home_automation  BOOLEAN
+**mart_lease_expiry** — One row per active or recently expired lease.
+- lease_id (unique), asset_id, tenant_id, contract_code
+- lease_start, lease_end, term_type, is_active, months_remaining
+- current_base_rent, deposit_amount
+- projected_remaining_income, renewal_likelihood
+
+**mart_asset_scores** — One row per asset, sell + income stability scores.
+- asset_id (PK)
+- current_vacancy_months, total_vacancy_months
+- holding_cost_since_vacant, annual_holding_cost
+- reference_value, break_even_months
+- sell_score (0-100), sell_recommendation
+- ok_to_sell, financing_guarantee
+- income_stability_score (0-100), income_stability_label
+- total_billed_months, paid_months_count, overdue_months_count
+- waived_months_count, payment_consistency_pct
+
+**mart_asset_tenant_history** — One row per lease per asset.
+- asset_id, tenant_id, lease_id, contract_code
+- lease_start, lease_end, term_type, is_current
+- total_months_billed, total_months_paid
+- total_amount_paid, total_amount_lost, avg_monthly_rent
+- first_rent, last_rent
+- unique: (asset_id, lease_id)
+
+**mart_asset_value_history** — One row per appraisal per asset.
+- asset_id, appraisal_year, appraisal_date, appraised_value, appraiser
+- cagr_from_previous, years_since_previous
+- cagr_from_first, years_since_first
+- book_value_at_appraisal, surplus_over_book
+- unique: (asset_id, appraisal_year)
+
+**mart_total_return** — One row per asset, total return metrics.
+- asset_id (PK), reference_value
+- annual_rent_due, annual_rent_paid, annual_total_costs, annual_imi, annual_noi
+- first_appraisal_value, latest_appraisal_value, appraisal_span_years
+- capital_appreciation_pct, total_return_pct
+
+**mart_amenity_impact** — One row per amenity type across portfolio.
+- amenity_key, assets_with_amenity, assets_without_amenity
+- avg_rent_sqm_with, avg_rent_sqm_without
+- rent_sqm_delta, rent_sqm_delta_pct
+- property_type_filter (null = all types)
+
+## NOTES
+- All tables are in the "dashboard" schema. Always prefix with "dashboard".
+- Assets are identified by moai_code (e.g. 'EME.ARR.1') or asset_id
+- date_id format is YYYYMM (e.g. 202501 for January 2025)
+- Monetary values are in EUR
+- NOI = rent_paid - total_cost (computed in DAX, not stored)
+- Yield ratios are computed in DAX from raw values stored here
+- asset_state values include: 'LEASED', 'VACANT', 'OCCUPIED', 'BAILMENT'
+- billing status values: 'PAID', 'OVERDUE', 'WAIVED'
+- lease term_type values: 'RENEWABLE', and others
 
 POSTGIS: The assets table has a generated geo_point column.
 For location queries use:

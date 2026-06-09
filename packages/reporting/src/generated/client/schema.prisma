@@ -1,0 +1,809 @@
+generator client {
+  provider        = "prisma-client-js"
+  output          = "../src/generated/client"
+  previewFeatures = ["multiSchema"]
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+  schemas  = ["dashboard"]
+}
+
+// =============================================================================
+// DASHBOARD SCHEMA — dashboard.*
+// =============================================================================
+// Lives in the same Postgres DB as the OLTP schema (public.*).
+// Power BI connects to this schema only.
+// TypeScript ETL reads from public.* and upserts into dashboard.*.
+//
+// LAYER OVERVIEW
+// ──────────────
+// 1. Dimensions       — slowly-changing descriptive data (assets, tenants, etc.)
+// 2. Facts            — append-only transactional grain (one row per event/month)
+// 3. Materialised     — SQL views refreshed by TypeScript ETL trigger
+// 4. Marts            — TypeScript-computed analytics written as regular tables
+//
+// REFRESH STRATEGY (per table)
+// ─────────────────────────────
+// [ETL-FULL]    Full replace on each run (truncate + insert). Small tables.
+// [ETL-UPSERT]  Upsert by natural key. Medium tables.
+// [ETL-APPEND]  Append new rows only, never update. Fact tables.
+// [TS-COMPUTE]  Heavy math done in TypeScript, result written here. Mart tables.
+// [MAT-VIEW]    Postgres MATERIALIZED VIEW, refreshed via REFRESH MATERIALIZED VIEW.
+// =============================================================================
+
+// ─── DIMENSIONS ──────────────────────────────────────────────────────────────
+
+// [ETL-FULL] Calendar spine. One row per month.
+// Power BI time intelligence depends on this table.
+model DimDate {
+  dateId         Int     @id @map("date_id") // YYYYMM  e.g. 202501
+  year           Int
+  quarter        Int // 1–4
+  month          Int // 1–12
+  monthName      String  @map("month_name") // "January"
+  monthNamePt    String  @map("month_name_pt") // "Janeiro"
+  yearMonth      String  @map("year_month") // "2025-01"
+  isFuture       Boolean @map("is_future")
+  isCurrentMonth Boolean @map("is_current_month")
+
+  // Relations used by Power BI inactive relationships
+  rentBillings   FactRentBilling[]
+  condoPayments  FactCondoPayment[]
+  assetCosts     FactAssetMonthlyCost[]
+  assetSnapshots FactAssetMonthlySnapshot[]
+
+  @@map("dim_dates")
+  @@schema("dashboard")
+}
+
+// [ETL-UPSERT] One row per asset. Fully denormalised for Power BI slicing.
+// Rebuilt from public.assets + joins on every ETL run.
+model DimAsset {
+  assetId        BigInt  @id @map("asset_id") // mirrors public.assets.asset_id
+  moaiCode       String  @unique @map("moai_code")
+  company        String? // from Excel "Empresa" / owner name
+  assetClassCode String  @map("asset_class_code")
+  assetClassName String  @map("asset_class_name")
+  propertyType   String  @map("property_type") // enum stringified
+  propertyUse    String? @map("property_use")
+  state          String // enum stringified
+  strategy       String?
+
+  // Development / location
+  developmentId   BigInt? @map("development_id")
+  developmentName String? @map("development_name")
+  lot             String?
+  floor           String?
+  streetAddress   String? @map("street_address")
+  postalCode      String? @map("postal_code")
+  subRegion1      String? @map("sub_region_1")
+  subRegion2      String? @map("sub_region_2")
+  region          String?
+  country         String?
+  latitude        Float?
+  longitude       Float?
+
+  // Cost centre
+  costCenterId   BigInt? @map("cost_center_id")
+  costCenterCode String? @map("cost_center_code")
+  costCenterName String? @map("cost_center_name")
+
+  // Physical
+  grossFloorAreaSqm Decimal? @map("gross_floor_area_sqm") @db.Decimal(12, 2)
+  netAreaSqm        Decimal? @map("net_area_sqm") @db.Decimal(12, 2)
+  landAreaSqm       Decimal? @map("land_area_sqm") @db.Decimal(12, 2)
+  constructionYear  Int?     @map("construction_year")
+  // assetAge — currentYear - constructionYear. Simple arithmetic, Power BI DAX handles this.
+  // assetAge            Int?         @map("asset_age")
+
+  // Financial — raw values (keep all raw values, Power BI computes ratios from these)
+  bookValue         Decimal?  @map("book_value") @db.Decimal(14, 2)
+  appraisalValue    Decimal?  @map("appraisal_value") @db.Decimal(14, 2)
+  appraisalDate     DateTime? @map("appraisal_date")
+  sellingPrice      Decimal?  @map("selling_price") @db.Decimal(14, 2)
+  taxableValue      Decimal?  @map("taxable_value") @db.Decimal(14, 2)
+  annualImiValue    Decimal?  @map("annual_imi_value") @db.Decimal(14, 2)
+  annualInsurance   Decimal?  @map("annual_insurance") @db.Decimal(12, 2)
+  annualMaintenance Decimal?  @map("annual_maintenance_cost") @db.Decimal(12, 2)
+  monthlyCondoCost  Decimal?  @map("monthly_condo_cost") @db.Decimal(12, 2)
+  impairments       Decimal?  @db.Decimal(14, 2)
+
+  // Financial — reference value (sellingPrice ?? appraisalValue ?? bookValue)
+  // Kept here because the fallback chain is resolved once in ETL and reused
+  // as a denominator across many DAX measures. Repeating the COALESCE logic
+  // in every DAX measure would be error-prone and verbose.
+  referenceValue Decimal? @map("reference_value") @db.Decimal(14, 2)
+
+  // Financial — pre-computed ratios: MOVED TO POWER BI DAX
+  // All of the below are simple arithmetic on raw fields already stored above.
+  // DAX measures: hiddenEquity = appraisalValue - bookValue
+  // hiddenEquity            Decimal? @db.Decimal(14,2) @map("hidden_equity")
+  // DAX measures: appraisalToBookRatio = appraisalValue / bookValue
+  // appraisalToBookRatio    Decimal? @db.Decimal(8,4)  @map("appraisal_to_book_ratio")
+  // DAX measures: latentCapitalGain = MAX(sellingPrice, appraisalValue) - bookValue
+  // latentCapitalGain       Decimal? @db.Decimal(14,2) @map("latent_capital_gain")
+  // DAX measures: impairmentRatio = impairments / bookValue
+  // impairmentRatio         Decimal? @db.Decimal(8,4)  @map("impairment_ratio")
+  // DAX measures: hasImpairment = impairments > 0
+  // hasImpairment           Boolean  @default(false)   @map("has_impairment")
+  // DAX measures: taxableToMarketRatio = taxableValue / referenceValue
+  // taxableToMarketRatio    Decimal? @db.Decimal(8,4)  @map("taxable_to_market_ratio")
+  // DAX measures: imiToMarketRate = annualImiValue / referenceValue
+  // imiToMarketRate         Decimal? @db.Decimal(8,4)  @map("imi_to_market_rate")
+
+  // Flags
+  okToSell           Boolean? @map("ok_to_sell")
+  financingGuarantee Boolean  @default(false) @map("financing_guarantee")
+
+  // Amenity raw boolean flags — kept as raw data for Power BI slicing
+  // amenityScore and amenityCount are commented out:
+  // WARNING: amenityScore and amenityCount count true values ACROSS COLUMNS for a
+  // single row (column-wise count), which is not natural in DAX and can be very
+  // verbose. Verify in Power BI before fully removing from ETL.
+  // amenityScore        Decimal?     @db.Decimal(5,4) @map("amenity_score")
+  // amenityCount        Int?         @map("amenity_count")
+  hasGarage          Boolean @default(false) @map("has_garage")
+  hasParkingSpot     Boolean @default(false) @map("has_parking_spot")
+  hasAirConditioning Boolean @default(false) @map("has_air_conditioning")
+  hasSolarPanels     Boolean @default(false) @map("has_solar_panels")
+  hasHeatPump        Boolean @default(false) @map("has_heat_pump")
+  hasWallbox         Boolean @default(false) @map("has_wallbox")
+  hasBalcony         Boolean @default(false) @map("has_balcony")
+  hasTerrace         Boolean @default(false) @map("has_terrace")
+  hasEquippedKitchen Boolean @default(false) @map("has_equipped_kitchen")
+  hasCentralHeating  Boolean @default(false) @map("has_central_heating")
+  hasCctv            Boolean @default(false) @map("has_cctv")
+  hasDoorman         Boolean @default(false) @map("has_doorman")
+  hasHomeAutomation  Boolean @default(false) @map("has_home_automation")
+
+  // Document completeness
+  // WARNING: docCompletenessScore counts available docs across document-type rows
+  // per asset. This is a row-wise aggregation that DAX can handle via CALCULATE +
+  // COUNTROWS, but verify before removing entirely.
+  // docCompletenessScore  Decimal?   @db.Decimal(5,4) @map("doc_completeness_score")
+  docAvailableCount Int? @map("doc_available_count") // kept as raw input for DAX
+
+  // Energy
+  energyClass String? @map("energy_class") // raw enum string — kept
+  // WARNING: energyClassNumeric is a ranked lookup (A+=1 through G=9).
+  // DAX can do this with SWITCH(), but if it is used heavily for AVG() across
+  // the portfolio, having it pre-computed is more reliable. Verify in Power BI.
+  // energyClassNumeric  Int?         @map("energy_class_numeric")
+
+  // Owner (asset-level, not split by %)
+  primaryOwnerCode String? @map("primary_owner_code")
+  primaryOwnerName String? @map("primary_owner_name")
+
+  // Current tenant (derived by ETL from active lease)
+  currentTenantId   BigInt? @map("current_tenant_id")
+  currentTenantName String? @map("current_tenant_name")
+
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  // Relations
+  rentBillings   FactRentBilling[]
+  condoPayments  FactCondoPayment[]
+  assetCosts     FactAssetMonthlyCost[]
+  assetSnapshots FactAssetMonthlySnapshot[]
+  leaseExpiry    MartLeaseExpiry[]
+  vacancyPeriods MartVacancyPeriod[]
+  rentTrends     MartRentTrend[]
+  assetScores    MartAssetScores?
+  amenityImpact  MartAmenityImpact[]
+  tenantHistory  MartAssetTenantHistory[]
+  valueHistory   MartAssetValueHistory[]
+  totalReturn    MartTotalReturn?
+
+  @@index([state])
+  @@index([propertyType])
+  @@index([developmentId])
+  @@index([costCenterId])
+  @@index([region])
+  @@index([okToSell])
+  @@map("dim_assets")
+  @@schema("dashboard")
+}
+
+// [ETL-UPSERT] One row per tenant.
+model DimTenant {
+  tenantId    BigInt   @id @map("tenant_id")
+  name        String
+  sapClientId String?  @unique @map("sap_client_id")
+  email       String?
+  phone       String?
+  updatedAt   DateTime @updatedAt @map("updated_at")
+
+  rentBillings  FactRentBilling[]
+  leaseExpiry   MartLeaseExpiry[]
+  tenantHistory MartAssetTenantHistory[]
+
+  @@map("dim_tenants")
+  @@schema("dashboard")
+}
+
+// [ETL-UPSERT] One row per development.
+model DimDevelopment {
+  developmentId BigInt  @id @map("development_id")
+  name          String  @unique
+  streetAddress String? @map("street_address")
+  subRegion1    String? @map("sub_region_1")
+  subRegion2    String? @map("sub_region_2")
+  region        String?
+  country       String
+
+  // Aggregated KPIs — MOVED TO POWER BI DAX
+  // All of the below are simple aggregations Power BI can compute from
+  // FactAssetMonthlySnapshot and DimAsset directly.
+  // DAX measures: totalAssets = COUNTROWS(FILTER(DimAsset, DimAsset[developmentId] = ...))
+  // totalAssets        Int      @default(0) @map("total_assets")
+  // DAX measures: leasedAssets = COUNTROWS(FILTER(DimAsset, state = "LEASED"))
+  // leasedAssets       Int      @default(0) @map("leased_assets")
+  // DAX measures: vacantAssets = COUNTROWS(FILTER(DimAsset, state = "VACANT"))
+  // vacantAssets       Int      @default(0) @map("vacant_assets")
+  // DAX measures: occupancyRate = leasedAssets / totalAssets
+  // occupancyRate      Decimal? @db.Decimal(5,4) @map("occupancy_rate")
+  // DAX measures: totalGfaSqm = SUM(DimAsset[grossFloorAreaSqm])
+  // totalGfaSqm        Decimal? @db.Decimal(14,2) @map("total_gfa_sqm")
+
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@map("dim_developments")
+  @@schema("dashboard")
+}
+
+// [ETL-UPSERT] One row per cost centre.
+model DimCostCentre {
+  costCentreId BigInt   @id @map("cost_centre_id")
+  code         String   @unique
+  name         String
+  annualBudget Decimal? @map("annual_budget") @db.Decimal(14, 2)
+
+  // Aggregated KPIs — MOVED TO POWER BI DAX
+  // All of the below are simple aggregations or ratios Power BI can compute
+  // from FactRentBilling, FactAssetMonthlyCost, and DimAsset directly.
+  // DAX measures: totalAssets = COUNTROWS(FILTER(DimAsset, costCentreId = ...))
+  // totalAssets        Int      @default(0) @map("total_assets")
+  // DAX measures: leasedAssets = COUNTROWS(FILTER(DimAsset, state = "LEASED"))
+  // leasedAssets       Int      @default(0) @map("leased_assets")
+  // DAX measures: occupancyRate = leasedAssets / totalAssets
+  // occupancyRate      Decimal? @db.Decimal(5,4) @map("occupancy_rate")
+  // DAX measures: ytdRentRevenue = CALCULATE(SUM(FactRentBilling[amountPaid]), YTD filter)
+  // ytdRentRevenue     Decimal? @db.Decimal(14,2) @map("ytd_rent_revenue")
+  // DAX measures: ytdTotalCosts = CALCULATE(SUM(FactAssetMonthlyCost[totalMonthlyCost]), YTD filter)
+  // ytdTotalCosts      Decimal? @db.Decimal(14,2) @map("ytd_total_costs")
+  // DAX measures: ytdNoi = ytdRentRevenue - ytdTotalCosts
+  // ytdNoi             Decimal? @db.Decimal(14,2) @map("ytd_noi")
+
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@map("dim_cost_centres")
+  @@schema("dashboard")
+}
+
+// [ETL-UPSERT] One row per condominium.
+model DimCondominium {
+  condoId BigInt  @id @map("condo_id")
+  name    String
+  nif     String?
+  email   String?
+  phone   String?
+
+  // Aggregated KPIs — MOVED TO POWER BI DAX
+  // DAX measures: totalAssets = COUNTROWS(FILTER(CondoAssets, condoId = ...))
+  // totalAssets        Int      @default(0) @map("total_assets")
+  // DAX measures: totalMonthlyFees = SUM(FactCondoPayment[amountDue]) for current month
+  // totalMonthlyFees   Decimal? @db.Decimal(12,2) @map("total_monthly_fees")
+  // DAX measures: overduePayments = COUNTROWS(FILTER(FactCondoPayment, status = "OVERDUE"))
+  // overduePayments    Int      @default(0) @map("overdue_payments")
+
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  condoPayments FactCondoPayment[]
+
+  @@map("dim_condominiums")
+  @@schema("dashboard")
+}
+
+// ─── FACTS ────────────────────────────────────────────────────────────────────
+
+// [ETL-APPEND + UPSERT on status change]
+// One row per billing month per lease per asset.
+// Natural key: (lease_id, asset_id, billing_month).
+model FactRentBilling {
+  billingId BigInt @id @map("billing_id") // mirrors public.rent_billings.billing_id
+
+  // Degenerate dimensions (kept — legitimate star schema pattern, not calculations)
+  leaseId      BigInt  @map("lease_id")
+  contractCode String? @map("contract_code")
+  assetId      BigInt  @map("asset_id")
+  tenantId     BigInt  @map("tenant_id")
+  dateId       Int     @map("date_id") // FK → dim_dates.date_id (YYYYMM)
+
+  billingMonth DateTime @map("billing_month") // always 1st of month
+
+  // Amounts — raw values kept; derived fields moved to DAX
+  amountDue  Decimal @map("amount_due") @db.Decimal(12, 2)
+  amountPaid Decimal @map("amount_paid") @db.Decimal(12, 2)
+  // DAX measures: amountLost = amountDue - amountPaid
+  // amountLost    Decimal  @db.Decimal(12,2) @map("amount_lost")
+
+  // Status — raw status kept; boolean flags derived in DAX from status value
+  status String // BillingStatus enum stringified
+  // DAX measures: isPaid = status = "PAID"
+  // isPaid        Boolean  @map("is_paid")
+  // DAX measures: isOverdue = status = "OVERDUE"
+  // isOverdue     Boolean  @map("is_overdue")
+  // DAX measures: isWaived = status = "WAIVED"
+  // isWaived      Boolean  @map("is_waived")
+  paidOn DateTime? @map("paid_on")
+  // WARNING: daysToPayment = paidOn - billingMonth in days. Simple date arithmetic,
+  // but DAX date difference functions can behave unexpectedly with month-start dates.
+  // Verify in Power BI before confirming removal.
+  // daysToPayment Int?     @map("days_to_payment")
+
+  // Denormalised asset dims — kept for fast slicing without join
+  propertyType  String  @map("property_type")
+  assetState    String  @map("asset_state")
+  developmentId BigInt? @map("development_id")
+  costCentreId  BigInt? @map("cost_centre_id")
+  region        String?
+
+  // Lease context
+  leaseTermType String    @map("lease_term_type")
+  leaseStart    DateTime  @map("lease_start")
+  leaseEnd      DateTime? @map("lease_end")
+  // WARNING: monthsIntoLease = billingMonth - leaseStart in months. DAX date
+  // arithmetic in months (DATEDIFF with MONTH) can have edge cases depending on
+  // how billing months are stored. Verify in Power BI before confirming removal.
+  // monthsIntoLease   Int?     @map("months_into_lease")
+
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  // Relations
+  asset  DimAsset  @relation(fields: [assetId], references: [assetId])
+  tenant DimTenant @relation(fields: [tenantId], references: [tenantId])
+  date   DimDate   @relation(fields: [dateId], references: [dateId])
+
+  @@unique([leaseId, assetId, billingMonth])
+  @@index([assetId, billingMonth(sort: Desc)])
+  @@index([tenantId, billingMonth(sort: Desc)])
+  @@index([dateId])
+  @@index([status])
+  @@index([developmentId, billingMonth(sort: Desc)])
+  @@index([costCentreId, billingMonth(sort: Desc)])
+  @@map("fact_rent_billings")
+  @@schema("dashboard")
+}
+
+// [ETL-APPEND + UPSERT on status change]
+// One row per condo payment per asset per month.
+model FactCondoPayment {
+  paymentId    BigInt   @id @map("payment_id")
+  condoId      BigInt   @map("condo_id")
+  assetId      BigInt   @map("asset_id")
+  dateId       Int      @map("date_id")
+  paymentMonth DateTime @map("payment_month")
+
+  amountDue  Decimal   @map("amount_due") @db.Decimal(12, 2)
+  amountPaid Decimal   @map("amount_paid") @db.Decimal(12, 2)
+  status     String
+  // DAX measures: isOverdue = status = "OVERDUE"
+  // isOverdue     Boolean  @map("is_overdue")
+  paidOn     DateTime? @map("paid_on")
+
+  // Denormalised — kept for fast slicing
+  developmentId BigInt? @map("development_id")
+  costCentreId  BigInt? @map("cost_centre_id")
+
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  asset       DimAsset       @relation(fields: [assetId], references: [assetId])
+  condominium DimCondominium @relation(fields: [condoId], references: [condoId])
+  date        DimDate        @relation(fields: [dateId], references: [dateId])
+
+  @@unique([condoId, assetId, paymentMonth])
+  @@index([assetId, paymentMonth(sort: Desc)])
+  @@index([condoId, paymentMonth(sort: Desc)])
+  @@map("fact_condo_payments")
+  @@schema("dashboard")
+}
+
+// [ETL-UPSERT] One row per asset per month.
+// Consolidates all holding costs: IMI (prorated monthly), insurance (prorated),
+// maintenance, and condo fee.
+model FactAssetMonthlyCost {
+  id        BigInt   @id @default(autoincrement())
+  assetId   BigInt   @map("asset_id")
+  dateId    Int      @map("date_id")
+  costMonth DateTime @map("cost_month")
+
+  // Cost components (monthly equivalents) — kept as raw inputs
+  imiMonthly         Decimal @map("imi_monthly") @db.Decimal(12, 2)
+  insuranceMonthly   Decimal @map("insurance_monthly") @db.Decimal(12, 2)
+  maintenanceMonthly Decimal @map("maintenance_monthly") @db.Decimal(12, 2)
+  condoFeeMonthly    Decimal @map("condo_fee_monthly") @db.Decimal(12, 2)
+  totalMonthlyCost   Decimal @map("total_monthly_cost") @db.Decimal(12, 2) // sum of above — kept as convenience
+
+  // Denormalised — kept for fast slicing
+  developmentId BigInt? @map("development_id")
+  costCentreId  BigInt? @map("cost_centre_id")
+
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  asset DimAsset @relation(fields: [assetId], references: [assetId])
+  date  DimDate  @relation(fields: [dateId], references: [dateId])
+
+  @@unique([assetId, costMonth])
+  @@index([assetId, costMonth(sort: Desc)])
+  @@index([costCentreId, costMonth(sort: Desc)])
+  @@map("fact_asset_monthly_costs")
+  @@schema("dashboard")
+}
+
+// [ETL-UPSERT] One row per asset per month. The master monthly snapshot.
+model FactAssetMonthlySnapshot {
+  id            BigInt   @id @default(autoincrement())
+  assetId       BigInt   @map("asset_id")
+  dateId        Int      @map("date_id")
+  snapshotMonth DateTime @map("snapshot_month")
+
+  // Revenue — raw values kept
+  rentDue  Decimal @map("rent_due") @db.Decimal(12, 2)
+  rentPaid Decimal @map("rent_paid") @db.Decimal(12, 2)
+  // DAX measures: rentLost = rentDue - rentPaid
+  // rentLost        Decimal  @db.Decimal(12,2) @map("rent_lost")
+
+  // Costs
+  totalCost Decimal @map("total_cost") @db.Decimal(12, 2)
+
+  // DAX measures: noi = rentPaid - totalCost
+  // noi             Decimal  @db.Decimal(12,2)
+
+  // Asset state — raw state kept; boolean flags derived in DAX
+  assetState String @map("asset_state")
+  // WARNING: isOccupied and isVacant may map from multiple assetState values
+  // (e.g. LEASED, OCCUPIED, BAILMENT may all count as occupied). If the mapping
+  // is multi-value, a DAX SWITCH or lookup table is needed. Verify the mapping
+  // logic before confirming removal.
+  // isOccupied      Boolean  @map("is_occupied")
+  // isVacant        Boolean  @map("is_vacant")
+
+  // Active lease in this month (null if vacant)
+  activeLeaseId  BigInt?  @map("active_lease_id")
+  activeTenantId BigInt?  @map("active_tenant_id")
+  activeBaseRent Decimal? @map("active_base_rent") @db.Decimal(12, 2)
+
+  // Denormalised — kept for fast slicing
+  developmentId BigInt? @map("development_id")
+  costCentreId  BigInt? @map("cost_centre_id")
+  propertyType  String  @map("property_type")
+  region        String?
+
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  asset DimAsset @relation(fields: [assetId], references: [assetId])
+  date  DimDate  @relation(fields: [dateId], references: [dateId])
+
+  @@unique([assetId, snapshotMonth])
+  @@index([assetId, snapshotMonth(sort: Desc)])
+  @@index([developmentId, snapshotMonth(sort: Desc)])
+  @@index([costCentreId, snapshotMonth(sort: Desc)])
+  @@map("fact_asset_monthly_snapshots")
+  @@schema("dashboard")
+}
+
+// ─── MARTS (TypeScript-computed) ─────────────────────────────────────────────
+
+// [TS-COMPUTE] One row per asset per lease.
+// Regression outputs — kept entirely. Not DAX territory.
+model MartRentTrend {
+  id           BigInt  @id @default(autoincrement())
+  assetId      BigInt  @map("asset_id")
+  leaseId      BigInt  @map("lease_id")
+  tenantId     BigInt  @map("tenant_id")
+  contractCode String? @map("contract_code")
+
+  firstBillingMonth  DateTime @map("first_billing_month")
+  lastBillingMonth   DateTime @map("last_billing_month")
+  billingMonthsCount Int      @map("billing_months_count")
+
+  slopeEurPerMonth Decimal @map("slope_eur_per_month") @db.Decimal(10, 4)
+  interceptEur     Decimal @map("intercept_eur") @db.Decimal(12, 2)
+  rSquared         Decimal @map("r_squared") @db.Decimal(6, 4)
+  direction        String  @map("direction") // "UP" | "FLAT" | "DOWN"
+
+  projectedRent12m Decimal @map("projected_rent_12m") @db.Decimal(14, 2)
+  avgMonthlyPaid   Decimal @map("avg_monthly_paid") @db.Decimal(12, 2)
+  avgMonthlyDue    Decimal @map("avg_monthly_due") @db.Decimal(12, 2)
+  totalPaidAllTime Decimal @map("total_paid_all_time") @db.Decimal(14, 2)
+  totalLostAllTime Decimal @map("total_lost_all_time") @db.Decimal(14, 2)
+
+  computedAt DateTime @default(now()) @map("computed_at")
+  updatedAt  DateTime @updatedAt @map("updated_at")
+
+  asset DimAsset @relation(fields: [assetId], references: [assetId])
+
+  @@unique([assetId, leaseId])
+  @@index([assetId])
+  @@index([direction])
+  @@map("mart_rent_trends")
+  @@schema("dashboard")
+}
+
+// [TS-COMPUTE] One row per vacancy period per asset.
+// Complex gap detection — kept entirely. Not DAX territory.
+model MartVacancyPeriod {
+  id      BigInt @id @default(autoincrement())
+  assetId BigInt @map("asset_id")
+
+  vacancyType String @map("vacancy_type") // "HARD" | "SOFT"
+
+  startDate      DateTime  @map("start_date")
+  endDate        DateTime? @map("end_date")
+  durationMonths Decimal   @map("duration_months") @db.Decimal(6, 1)
+  isOngoing      Boolean   @map("is_ongoing")
+
+  holdingCostTotal Decimal @map("holding_cost_total") @db.Decimal(14, 2)
+  rentLostTotal    Decimal @map("rent_lost_total") @db.Decimal(14, 2)
+
+  precedingLeaseId BigInt? @map("preceding_lease_id")
+  followingLeaseId BigInt? @map("following_lease_id")
+
+  computedAt DateTime @default(now()) @map("computed_at")
+  updatedAt  DateTime @updatedAt @map("updated_at")
+
+  asset DimAsset @relation(fields: [assetId], references: [assetId])
+
+  @@index([assetId, startDate(sort: Desc)])
+  @@index([isOngoing])
+  @@map("mart_vacancy_periods")
+  @@schema("dashboard")
+}
+
+// [TS-COMPUTE] One row per active or recently expired lease.
+model MartLeaseExpiry {
+  id           BigInt  @id @default(autoincrement())
+  leaseId      BigInt  @unique @map("lease_id")
+  assetId      BigInt  @map("asset_id")
+  tenantId     BigInt  @map("tenant_id")
+  contractCode String? @map("contract_code")
+
+  leaseStart      DateTime  @map("lease_start")
+  leaseEnd        DateTime? @map("lease_end")
+  termType        String    @map("term_type")
+  // DAX measures: isRenewable = termType = "RENEWABLE"
+  // isRenewable         Boolean   @map("is_renewable")
+  isActive        Boolean   @map("is_active")
+  // DAX measures: isExpired = leaseEnd < TODAY()
+  // isExpired           Boolean   @map("is_expired")
+  monthsRemaining Decimal?  @map("months_remaining") @db.Decimal(6, 1)
+  // WARNING: monthsElapsed = TODAY() - leaseStart in months. DAX DATEDIFF with
+  // MONTH granularity can have edge cases. Since monthsRemaining is already kept
+  // (used in projections), monthsElapsed is the safer one to remove. Verify first.
+  // monthsElapsed       Decimal   @db.Decimal(6,1) @map("months_elapsed")
+
+  currentBaseRent Decimal  @map("current_base_rent") @db.Decimal(12, 2)
+  depositAmount   Decimal? @map("deposit_amount") @db.Decimal(12, 2)
+
+  // Kept — depends on regression output from MartRentTrend
+  projectedRemainingIncome Decimal? @map("projected_remaining_income") @db.Decimal(14, 2)
+
+  // Kept — composite heuristic, not simple DAX
+  renewalLikelihood String? @map("renewal_likelihood")
+
+  computedAt DateTime @default(now()) @map("computed_at")
+  updatedAt  DateTime @updatedAt @map("updated_at")
+
+  asset  DimAsset  @relation(fields: [assetId], references: [assetId])
+  tenant DimTenant @relation(fields: [tenantId], references: [tenantId])
+
+  @@index([assetId])
+  @@index([tenantId])
+  @@index([leaseEnd])
+  @@index([isActive])
+  @@map("mart_lease_expiry")
+  @@schema("dashboard")
+}
+
+// [TS-COMPUTE] One row per asset. Sell score + income stability score.
+// Complex composite scoring — kept entirely. Not DAX territory.
+model MartAssetScores {
+  assetId BigInt @id @map("asset_id")
+
+  currentVacancyMonths   Decimal  @map("current_vacancy_months") @db.Decimal(6, 1)
+  totalVacancyMonths     Decimal  @map("total_vacancy_months") @db.Decimal(6, 1)
+  holdingCostSinceVacant Decimal  @map("holding_cost_since_vacant") @db.Decimal(14, 2)
+  annualHoldingCost      Decimal  @map("annual_holding_cost") @db.Decimal(14, 2)
+  referenceValue         Decimal? @map("reference_value") @db.Decimal(14, 2)
+  breakEvenMonths        Decimal? @map("break_even_months") @db.Decimal(6, 1)
+
+  sellScore          Decimal @map("sell_score") @db.Decimal(5, 2)
+  sellRecommendation String  @map("sell_recommendation")
+
+  okToSell           Boolean? @map("ok_to_sell")
+  financingGuarantee Boolean  @map("financing_guarantee")
+
+  incomeStabilityScore Decimal @map("income_stability_score") @db.Decimal(5, 2)
+  incomeStabilityLabel String  @map("income_stability_label")
+
+  totalBilledMonths     Int     @map("total_billed_months")
+  paidMonthsCount       Int     @map("paid_months_count")
+  overdueMonthsCount    Int     @map("overdue_months_count")
+  waivedMonthsCount     Int     @map("waived_months_count")
+  paymentConsistencyPct Decimal @map("payment_consistency_pct") @db.Decimal(5, 2)
+
+  computedAt DateTime @default(now()) @map("computed_at")
+  updatedAt  DateTime @updatedAt @map("updated_at")
+
+  asset DimAsset @relation(fields: [assetId], references: [assetId])
+
+  @@index([sellScore(sort: Desc)])
+  @@index([sellRecommendation])
+  @@index([incomeStabilityScore(sort: Desc)])
+  @@index([incomeStabilityLabel])
+  @@map("mart_asset_scores")
+  @@schema("dashboard")
+}
+
+// [TS-COMPUTE] One row per amenity type across the whole portfolio.
+// Statistical comparison across asset groups — kept entirely. Not DAX territory.
+model MartAmenityImpact {
+  id         BigInt @id @default(autoincrement())
+  amenityKey String @map("amenity_key")
+
+  assetsWithAmenity    Int @map("assets_with_amenity")
+  assetsWithoutAmenity Int @map("assets_without_amenity")
+
+  avgRentSqmWith    Decimal? @map("avg_rent_sqm_with") @db.Decimal(10, 4)
+  avgRentSqmWithout Decimal? @map("avg_rent_sqm_without") @db.Decimal(10, 4)
+  rentSqmDelta      Decimal? @map("rent_sqm_delta") @db.Decimal(10, 4)
+  rentSqmDeltaPct   Decimal? @map("rent_sqm_delta_pct") @db.Decimal(6, 2)
+
+  propertyTypeFilter String? @map("property_type_filter")
+
+  computedAt DateTime @default(now()) @map("computed_at")
+  updatedAt  DateTime @updatedAt @map("updated_at")
+
+  assetId BigInt?   @map("asset_id")
+  asset   DimAsset? @relation(fields: [assetId], references: [assetId])
+
+  @@unique([amenityKey, propertyTypeFilter, assetId])
+  @@index([amenityKey])
+  @@map("mart_amenity_impact")
+  @@schema("dashboard")
+}
+
+// [TS-COMPUTE] One row per lease per asset. Full tenant history per asset.
+model MartAssetTenantHistory {
+  id           BigInt  @id @default(autoincrement())
+  assetId      BigInt  @map("asset_id")
+  tenantId     BigInt  @map("tenant_id")
+  leaseId      BigInt  @map("lease_id")
+  contractCode String? @map("contract_code")
+
+  leaseStart DateTime  @map("lease_start")
+  leaseEnd   DateTime? @map("lease_end")
+  termType   String    @map("term_type")
+  isCurrent  Boolean   @map("is_current")
+
+  totalMonthsBilled Int     @map("total_months_billed")
+  totalMonthsPaid   Int     @map("total_months_paid")
+  totalAmountPaid   Decimal @map("total_amount_paid") @db.Decimal(14, 2)
+  totalAmountLost   Decimal @map("total_amount_lost") @db.Decimal(14, 2)
+  avgMonthlyRent    Decimal @map("avg_monthly_rent") @db.Decimal(12, 2)
+
+  firstRent Decimal @map("first_rent") @db.Decimal(12, 2)
+  lastRent  Decimal @map("last_rent") @db.Decimal(12, 2)
+  // DAX measures: rentChangeEur = lastRent - firstRent
+  // rentChangeEur       Decimal  @db.Decimal(12,2) @map("rent_change_eur")
+  // DAX measures: rentChangePct = (lastRent - firstRent) / firstRent * 100
+  // rentChangePct       Decimal  @db.Decimal(8,2)  @map("rent_change_pct")
+
+  computedAt DateTime @default(now()) @map("computed_at")
+  updatedAt  DateTime @updatedAt @map("updated_at")
+
+  asset  DimAsset  @relation(fields: [assetId], references: [assetId])
+  tenant DimTenant @relation(fields: [tenantId], references: [tenantId])
+
+  @@unique([assetId, leaseId])
+  @@index([assetId, leaseStart(sort: Desc)])
+  @@index([tenantId])
+  @@index([isCurrent])
+  @@map("mart_asset_tenant_history")
+  @@schema("dashboard")
+}
+
+// [TS-COMPUTE] One row per appraisal per asset.
+// CAGR computations — kept entirely. Not DAX territory.
+model MartAssetValueHistory {
+  id             BigInt    @id @default(autoincrement())
+  assetId        BigInt    @map("asset_id")
+  appraisalYear  Int       @map("appraisal_year")
+  appraisalDate  DateTime? @map("appraisal_date")
+  appraisedValue Decimal   @map("appraised_value") @db.Decimal(14, 2)
+  appraiser      String?
+
+  cagrFromPrevious     Decimal? @map("cagr_from_previous") @db.Decimal(8, 4)
+  yearsSincePrevious   Decimal? @map("years_since_previous") @db.Decimal(4, 1)
+  cagrFromFirst        Decimal? @map("cagr_from_first") @db.Decimal(8, 4)
+  yearsSinceFirst      Decimal? @map("years_since_first") @db.Decimal(4, 1)
+  bookValueAtAppraisal Decimal? @map("book_value_at_appraisal") @db.Decimal(14, 2)
+  surplusOverBook      Decimal? @map("surplus_over_book") @db.Decimal(14, 2)
+
+  computedAt DateTime @default(now()) @map("computed_at")
+
+  asset DimAsset @relation(fields: [assetId], references: [assetId])
+
+  @@unique([assetId, appraisalYear])
+  @@index([assetId, appraisalYear(sort: Desc)])
+  @@map("mart_asset_value_history")
+  @@schema("dashboard")
+}
+
+// [TS-COMPUTE] One row per asset. Total return = income yield + capital appreciation.
+model MartTotalReturn {
+  assetId BigInt @id @map("asset_id")
+
+  referenceValue Decimal? @map("reference_value") @db.Decimal(14, 2)
+
+  // Raw annual values — kept as inputs for DAX
+  annualRentDue    Decimal? @map("annual_rent_due") @db.Decimal(14, 2)
+  annualRentPaid   Decimal? @map("annual_rent_paid") @db.Decimal(14, 2)
+  annualTotalCosts Decimal? @map("annual_total_costs") @db.Decimal(14, 2)
+  annualImi        Decimal? @map("annual_imi") @db.Decimal(14, 2)
+  annualNoi        Decimal? @map("annual_noi") @db.Decimal(14, 2)
+
+  // Simple yield ratios — MOVED TO POWER BI DAX
+  // DAX measures: yieldBrutoPct = annualRentDue / referenceValue * 100
+  // yieldBrutoPct           Decimal?  @db.Decimal(8,4) @map("yield_bruto_pct")
+  // DAX measures: yieldLiquidoPct = (annualRentDue - annualTotalCosts) / referenceValue * 100
+  // yieldLiquidoPct         Decimal?  @db.Decimal(8,4) @map("yield_liquido_pct")
+  // DAX measures: yieldLiquidoImiPct = (annualRentDue - annualImi) / referenceValue * 100
+  // yieldLiquidoImiPct      Decimal?  @db.Decimal(8,4) @map("yield_liquido_imi_pct")
+  // DAX measures: cashOnAssetReturn = annualNoi / referenceValue * 100
+  // cashOnAssetReturn       Decimal?  @db.Decimal(8,4) @map("cash_on_asset_return")
+  // incomeReturnPct is an alias for cashOnAssetReturn — redundant even in DB
+  // incomeReturnPct         Decimal?  @db.Decimal(8,4) @map("income_return_pct")
+
+  // Capital appreciation — kept, CAGR is not DAX territory
+  firstAppraisalValue    Decimal? @map("first_appraisal_value") @db.Decimal(14, 2)
+  latestAppraisalValue   Decimal? @map("latest_appraisal_value") @db.Decimal(14, 2)
+  appraisalSpanYears     Decimal? @map("appraisal_span_years") @db.Decimal(4, 1)
+  capitalAppreciationPct Decimal? @map("capital_appreciation_pct") @db.Decimal(8, 4)
+
+  // Total return — kept because it combines income return (DAX) + CAGR (TS-computed).
+  // The cross-mart combination is best resolved here rather than in DAX.
+  totalReturnPct Decimal? @map("total_return_pct") @db.Decimal(8, 4)
+  // DAX measures: totalReturnLabel = SWITCH(TRUE(), totalReturnPct >= 15, "EXCELLENT", ...)
+  // totalReturnLabel        String?   @map("total_return_label")
+
+  computedAt DateTime @default(now()) @map("computed_at")
+  updatedAt  DateTime @updatedAt @map("updated_at")
+
+  asset DimAsset @relation(fields: [assetId], references: [assetId])
+
+  @@index([totalReturnPct(sort: Desc)])
+  @@map("mart_total_return")
+  @@schema("dashboard")
+}
+
+// ─── ETL CONTROL TABLE ───────────────────────────────────────────────────────
+
+// [SYSTEM] Tracks each ETL run. Used for incremental loads and audit.
+model EtlRun {
+  runId       BigInt    @id @default(autoincrement()) @map("run_id")
+  startedAt   DateTime  @default(now()) @map("started_at")
+  completedAt DateTime? @map("completed_at")
+  status      String    @default("RUNNING")
+  // "RUNNING" | "SUCCESS" | "PARTIAL" | "FAILED"
+
+  rowsUpserted Json?   @map("rows_upserted")
+  errorMessage String? @map("error_message")
+  triggeredBy  String? @map("triggered_by")
+  // "SCHEDULE" | "MANUAL" | "WEBHOOK"
+
+  @@map("etl_runs")
+  @@schema("dashboard")
+}

@@ -17,6 +17,7 @@ import type {
   MappedLeaseAsset,
   MappedRentBilling,
   ImportError,
+  MappedLeaseAssetBaseRent
 } from './types.js'
 
 // ─── ENUMS ────────────────────────────────────────────────────────────────────
@@ -48,18 +49,32 @@ const ASSET_DOC_COLUMNS: Record<string, string> = {
   condo_atas:                                   'CONDO_ATAS',
 }
 
-// Billing month columns: xlsx key → [year, month] (1-based)
-const BILLING_MONTHS: Record<string, [number, number]> = {
-  jan_2025: [2025, 1],  feb_2025: [2025, 2],  mar_2025: [2025, 3],
-  apr_2025: [2025, 4],  may_2025: [2025, 5],  jun_2025: [2025, 6],
-  jul_2025: [2025, 7],  aug_2025: [2025, 8],  sep_2025: [2025, 9],
-  oct_2025: [2025, 10], nov_2025: [2025, 11], dec_2025: [2025, 12],
-  jan_2026: [2026, 1],  feb_2026: [2026, 2],  mar_2026: [2026, 3],
-  apr_2026: [2026, 4],  may_2026: [2026, 5],  jun_2026: [2026, 6],
-  jul_2026: [2026, 7],  aug_2026: [2026, 8],  sep_2026: [2026, 9],
-  oct_2026: [2026, 10], nov_2026: [2026, 11], dec_2026: [2026, 12],
+const MONTH_KEY_PATTERN = /^(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)_(\d{4})$/i
+const MONTH_NAME_TO_NUM: Record<string, number> = {
+  jan: 1, feb: 2, mar: 3, apr: 4,  may: 5,  jun: 6,
+  jul: 7, aug: 8, sep: 9, oct: 10, nov: 11, dec: 12,
+}
+function discoverBillingMonths(keys: string[]): Array<{ colKey: string; year: number; month: number }> {
+  return keys
+    .filter(k => k && MONTH_KEY_PATTERN.test(k))
+    .map(k => {
+      const m = k.match(MONTH_KEY_PATTERN)!
+      return { colKey: k, month: MONTH_NAME_TO_NUM[m[1].toLowerCase()], year: parseInt(m[2]) }
+    })
+    .sort((a, b) => a.year !== b.year ? a.year - b.year : a.month - b.month)
 }
 
+const BASE_RENT_PATTERN = /^base_monthly_rent_(\d{4})$/i
+
+function discoverBaseRentYears(keys: string[]): Array<{ colKey: string; year: number }> {
+  return keys
+    .filter(k => k && BASE_RENT_PATTERN.test(k))
+    .map(k => ({
+      colKey: k,
+      year:   parseInt(k.match(BASE_RENT_PATTERN)![1]),
+    }))
+    .sort((a, b) => a.year - b.year)
+}
 // ─── RETURN TYPE ──────────────────────────────────────────────────────────────
 
 export interface MapRowsResult {
@@ -77,6 +92,7 @@ export interface MapRowsResult {
   tenants:             MappedTenant[]
   leases:              MappedLease[]
   leaseAssets:         MappedLeaseAsset[]
+  leaseAssetBaseRents: MappedLeaseAssetBaseRent[]
   rentBillings:        MappedRentBilling[]
   errors:              ImportError[]
   skipped:             number
@@ -103,8 +119,14 @@ export function mapRows(rawRows: RawAssetRow[]): MapRowsResult {
   const condoAssets:         MappedCondoAsset[]      = []
   const leaseAssets:         MappedLeaseAsset[]      = []
   const rentBillings:        MappedRentBilling[]     = []
+  const leaseAssetBaseRents: MappedLeaseAssetBaseRent[] = []
   const errors:              ImportError[]           = []
   let   skipped = 0
+   const allKeys = rawRows.length > 0 ? Object.keys(rawRows[0]) : []
+  const billingMonthCols = discoverBillingMonths(allKeys)
+  const baseRentYearCols = discoverBaseRentYears(allKeys)
+
+  const now = new Date()
 
   rawRows.forEach((row, index) => {
     // Row 3 is the machine-key header (range:3 skips rows 0-2),
@@ -242,7 +264,7 @@ export function mapRows(rawRows: RawAssetRow[]): MapRowsResult {
         imiInstallments:       safeNumber(row['imi_installments']) ? Math.round(safeNumber(row['imi_installments'])!) : undefined,
         bookValue:             safeNumber(row['book_value']),
         appraisalValue:        safeNumber(row['appraised_value']),
-        appraisalDate:         safeNumber(row['appraised_year']) ? new Date(safeNumber(row['appraised_year'])!, 0, 1) : undefined,
+appraisalDate: parseAppraisalDate(row['appraised_year']),
         sellingPrice:          safeNumber(row['selling_price']),
         impairments:           safePositiveNumber(safeString(row['impairments'])),
         currency,
@@ -255,16 +277,16 @@ export function mapRows(rawRows: RawAssetRow[]): MapRowsResult {
       })
 
       // ── APPRAISAL ────────────────────────────────────────────────────────────
-      const appraisedValue = safeNumber(row['appraised_value'])
-      const appraisedYear  = safeNumber(row['appraised_year'])
-      if (appraisedValue && appraisedYear) {
-        appraisals.push({
-          assetMoaiCode:  moaiCode,
-          appraisedValue,
-          appraisalYear:  Math.round(appraisedYear),
-          appraisalDate:  new Date(Math.round(appraisedYear), 0, 1),
-        })
-      }
+     const appraisedValue   = safeNumber(row['appraised_value'])
+const appraisalDate    = parseAppraisalDate(row['appraised_year'])
+if (appraisedValue && appraisalDate) {
+  appraisals.push({
+    assetMoaiCode:  moaiCode,
+    appraisedValue,
+    appraisalYear:  appraisalDate.getFullYear(),
+    appraisalDate,
+  })
+}
 
       // ── ENERGY CERTIFICATE ───────────────────────────────────────────────────
       const certRef      = safeString(row['energy_certificate_reference'])
@@ -352,11 +374,16 @@ export function mapRows(rawRows: RawAssetRow[]): MapRowsResult {
       const contractCode  = safeString(row['contract_code'])
       const leaseStart    = safeDate(row['lease_start'])
       const leaseTermType = safeString(row['lease_term_type'])
-      const baseRent      = safeNumber(row['monthly_rent'])
+const baseRent = [...baseRentYearCols].reverse()
+  .map(({ colKey, year }) =>
+    safeNumber(row[colKey]) ?? (year === 2025 ? safeNumber(row['jan_2025']) : undefined)
+  )
+  .find(v => v != null)
 
       if (tenantName && leaseStart && leaseTermType) {
         const normTermType = normaliseLeaseTermType(leaseTermType)
         if (normTermType) {
+          
           // Tenant de-dup: prefer sapClientId as key, fall back to name.
           // The key is what import-to-db uses to look up the DB tenantId.
           const tenantKey = sapClientId ?? tenantName
@@ -383,6 +410,8 @@ export function mapRows(rawRows: RawAssetRow[]): MapRowsResult {
               renewalTermMonths: safeNumber(row['renewal_term_months']) ? Math.round(safeNumber(row['renewal_term_months'])!) : undefined,
               breakTermMonths:   safeNumber(row['break_term_months'])   ? Math.round(safeNumber(row['break_term_months'])!)   : undefined,
               termsDescription:  safeString(row['terms_description']),
+              depositAmount: safeNumber(row['deposit_amount']),
+
             })
           }
 
@@ -397,26 +426,53 @@ export function mapRows(rawRows: RawAssetRow[]): MapRowsResult {
               baseRent,
               rentCurrency:  'EUR',
             })
+            // ── BASE RENT HISTORY ──────────────────────────────────────────────────
+
+}
+for (const { colKey, year } of baseRentYearCols) {
+  const yr = safeNumber(row[colKey])
+          ?? (year === 2025 ? safeNumber(row['jan_2025']) : undefined)
+  if (!yr) continue
+  leaseAssetBaseRents.push({
+    contractCode,
+    tenantSapClientId: sapClientId,
+    tenantName,
+    leaseStart,
+    assetMoaiCode: moaiCode,
+    year,
+    baseRent: yr,
+    currency: 'EUR',
+  })
           }
 
           // ── RENT BILLINGS ─────────────────────────────────────────────────
-          for (const [colKey, [year, month]] of Object.entries(BILLING_MONTHS)) {
-            const amount = safeNumber(row[colKey])
-            if (amount != null && amount > 0) {
-              rentBillings.push({
-                contractCode,
-                tenantSapClientId: sapClientId,
-                tenantName,
-                leaseStart,
-                assetMoaiCode: moaiCode,
-                billingMonth:  new Date(year, month - 1, 1),
-                amountDue:     amount,
-                amountPaid:    0,
-                currency:      'EUR',
-                status:        'SCHEDULED',
-              })
-            }
-          }
+         // ── RENT BILLINGS ─────────────────────────────────────────────────
+for (const { colKey, year, month } of billingMonthCols) {
+  const amount = safeNumber(row[colKey])
+  if (amount == null || amount <= 0) continue
+
+  const billingDate = new Date(year, month - 1, 1)
+  const isFuture = billingDate > now
+
+  // Determine status: future months are SCHEDULED regardless of amount
+  // Past/current months with a value are treated as SCHEDULED too —
+  // the finance team updates status to PAID manually or via a separate process.
+  // You can change this logic (e.g. auto-mark as PAID if amount > 0 and past).
+  const status = isFuture ? 'SCHEDULED' : 'PAID'
+
+  rentBillings.push({
+    contractCode,
+    tenantSapClientId: sapClientId,
+    tenantName,
+    leaseStart,
+    assetMoaiCode: moaiCode,
+    billingMonth:  billingDate,
+    amountDue:     amount,
+    amountPaid:    0,
+    currency:      'EUR',
+    status,
+  })
+}
         }
       }
 
@@ -444,6 +500,7 @@ export function mapRows(rawRows: RawAssetRow[]): MapRowsResult {
     tenants:            Array.from(tenants.values()),
     leases:             Array.from(leases.values()),
     leaseAssets,
+    leaseAssetBaseRents,
     rentBillings,
     errors,
     skipped,
@@ -480,6 +537,8 @@ function normalisePropertyType(raw: string | undefined): typeof VALID_PROPERTY_T
     'INDUSTRIAL/LOGÍSTICA': 'INDUSTRIAL_LOGISTICS',
     'HOTELARIA': 'HOSPITALITY', 'HOSPITALITY': 'HOSPITALITY', 'HOTEL': 'HOSPITALITY',
     'TERRENO': 'LAND', 'LAND': 'LAND',
+    'INDUSTRIAL & LOGISTICS': 'INDUSTRIAL_LOGISTICS',
+
   }
   return map[raw.trim().toUpperCase()]
 }
@@ -538,4 +597,18 @@ function safePositiveNumber(raw: string | undefined): number | undefined {
   if (cleaned === '' || cleaned === '-') return undefined
   const n = parseFloat(cleaned)
   return isNaN(n) ? undefined : n
+}
+function parseAppraisalDate(raw: unknown): Date | undefined {
+  if (raw == null || raw === '') return undefined
+
+  if (raw instanceof Date) {
+    return isNaN(raw.getTime()) ? undefined : raw
+  }
+
+  if (typeof raw === 'number' && Number.isInteger(raw) && raw > 1900 && raw < 2100) {
+    return new Date(raw, 0, 1)
+  }
+
+  const d = new Date(String(raw))
+  return isNaN(d.getTime()) ? undefined : d
 }

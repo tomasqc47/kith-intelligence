@@ -20,6 +20,7 @@ const emptySummary = (): ImportResult['summary'] => ({
   tenantsProcessed:           0,
   leasesProcessed:            0,
   leaseAssetsProcessed:       0,
+  leaseAssetBaseRentsProcessed: 0,
   leaseDocumentsProcessed:    0,
   rentBillingsProcessed:      0,
   rowsSkipped:                0,
@@ -114,10 +115,9 @@ const {
   assets, assetOwners,
   appraisals, energyCertificates, assetDocuments, assetAmenities,
   condoAssets,
-  tenants, leases, leaseAssets, rentBillings,
+  tenants, leases, leaseAssets, leaseAssetBaseRents, rentBillings,
   errors, skipped,
 } = mapRows(rows)
- 
   // If every single row failed mapping, stop here — nothing to import
   if (assets.length === 0) {
     return c.json<ImportResult>({
@@ -136,8 +136,8 @@ dbResult = await importToDb({
   assets, assetOwners,
   appraisals, energyCertificates, assetDocuments, assetAmenities,
   condoAssets,
-  tenants, leases, leaseAssets, rentBillings,
-})  } catch (err) {
+  tenants, leases, leaseAssets, leaseAssetBaseRents, rentBillings,
+}) } catch (err) {
     // Database write failed — return 500 with the error
     return c.json<ImportResult>({
       success: false,
@@ -174,6 +174,7 @@ dbResult = await importToDb({
     tenantsProcessed:            dbResult.tenantsProcessed,
     leasesProcessed:             dbResult.leasesProcessed,
     leaseAssetsProcessed:        dbResult.leaseAssetsProcessed,
+    leaseAssetBaseRentsProcessed: dbResult.leaseAssetBaseRentsProcessed,
     leaseDocumentsProcessed:     dbResult.leaseDocumentsProcessed,
     rentBillingsProcessed:       dbResult.rentBillingsProcessed,
     rowsSkipped:                 skipped,

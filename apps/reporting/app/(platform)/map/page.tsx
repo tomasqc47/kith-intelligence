@@ -2,7 +2,7 @@ import { prisma } from "@/lib/db";
 import MapClient from "./MapClient";
 
 export default async function MapPage() {
-  const assets = await prisma.asset.findMany({
+  const assets = await prisma.dimAsset.findMany({
     where: {
       latitude: { not: null },
       longitude: { not: null },

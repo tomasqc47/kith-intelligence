@@ -1,12 +1,13 @@
 generator client {
-  provider = "prisma-client-js"
+  provider        = "prisma-client-js"
+  previewFeatures = ["multiSchema"]
 }
 
 datasource db {
   provider = "postgresql"
   url      = env("DATABASE_URL")
+  schemas  = ["public"]
 }
-
 // ─── ENUMS ────────────────────────────────────────────────────────────────────
 
 enum AssetState {
@@ -20,12 +21,16 @@ enum AssetState {
   CPCV
   NEW_PROJECT
   OPEN_SPACE
+
+  @@schema("public")
 }
 
 enum LeaseTermType {
   RENEWABLE
   NON_RENEWABLE
   FIXED_TERM
+
+  @@schema("public")
 }
 
 enum PropertyType {
@@ -35,6 +40,8 @@ enum PropertyType {
   INDUSTRIAL_LOGISTICS
   HOSPITALITY
   LAND
+
+  @@schema("public")
 }
 
 enum EnergyClass {
@@ -47,6 +54,8 @@ enum EnergyClass {
   E
   F
   G
+
+  @@schema("public")
 }
 
 enum BillingStatus {
@@ -55,6 +64,8 @@ enum BillingStatus {
   PAID
   OVERDUE
   WAIVED
+
+  @@schema("public")
 }
 
 enum CondoPaymentStatus {
@@ -62,6 +73,8 @@ enum CondoPaymentStatus {
   PAID
   OVERDUE
   WAIVED
+
+  @@schema("public")
 }
 
 enum AssetDocumentType {
@@ -78,6 +91,8 @@ enum AssetDocumentType {
   PIP
   ENERGY_CERTIFICATE
   CONDO_ATAS
+
+  @@schema("public")
 }
 
 enum LeaseDocumentType {
@@ -85,6 +100,8 @@ enum LeaseDocumentType {
   BUDGET_ESTIMATES
   OCCURRENCES
   NOTIFICATIONS
+
+  @@schema("public")
 }
 
 // ─── LOOKUP TABLE ─────────────────────────────────────────────────────────────
@@ -97,6 +114,7 @@ model AssetClass {
   assets Asset[]
 
   @@map("asset_classes")
+  @@schema("public")
 }
 
 // ─── DIMENSION TABLES ─────────────────────────────────────────────────────────
@@ -111,6 +129,7 @@ model Owner {
   assetOwners AssetOwner[]
 
   @@map("owners")
+  @@schema("public")
 }
 
 model CostCenter {
@@ -124,6 +143,7 @@ model CostCenter {
   assets Asset[]
 
   @@map("cost_centers")
+  @@schema("public")
 }
 
 // Pure grouping / location entity — no owner FK.
@@ -142,6 +162,7 @@ model Development {
   assets Asset[]
 
   @@map("developments")
+  @@schema("public")
 }
 
 // Condominium management entity.
@@ -159,6 +180,7 @@ model Condominium {
   condoPayments CondoPayment[]
 
   @@map("condominiums")
+  @@schema("public")
 }
 
 model Tenant {
@@ -173,6 +195,7 @@ model Tenant {
   leases Lease[]
 
   @@map("tenants")
+  @@schema("public")
 }
 
 // ─── CORE FACT: ASSETS ────────────────────────────────────────────────────────
@@ -270,6 +293,7 @@ model Asset {
   @@index([postalCode])
 
   @@map("assets")
+  @@schema("public")
 }
 
 // ─── ASSET OWNERSHIP ──────────────────────────────────────────────────────────
@@ -288,6 +312,7 @@ model AssetOwner {
   @@id([assetId, ownerId])
   @@index([ownerId])
   @@map("asset_owners")
+  @@schema("public")
 }
 
 // ─── ASSET DETAIL TABLES ──────────────────────────────────────────────────────
@@ -306,6 +331,7 @@ model AssetAppraisal {
   @@unique([assetId, appraisalYear])
   @@index([assetId])
   @@map("asset_appraisals")
+  @@schema("public")
 }
 
 model EnergyCertificate {
@@ -321,6 +347,7 @@ model EnergyCertificate {
   asset Asset @relation(fields: [assetId], references: [assetId], onDelete: Cascade)
 
   @@map("energy_certificates")
+  @@schema("public")
 }
 
 // One row per document type per asset.
@@ -339,6 +366,7 @@ model AssetDocument {
   @@unique([assetId, docType])
   @@index([assetId])
   @@map("asset_documents")
+  @@schema("public")
 }
 
 // 1:1 with asset — all amenity and equipment flags.
@@ -369,6 +397,7 @@ model AssetAmenity {
   asset Asset @relation(fields: [assetId], references: [assetId], onDelete: Cascade)
 
   @@map("asset_amenities")
+  @@schema("public")
 }
 
 // ─── CONDOMINIUM ──────────────────────────────────────────────────────────────
@@ -392,6 +421,7 @@ model CondoAsset {
   @@id([condoId, assetId])
   @@index([assetId])
   @@map("condo_assets")
+  @@schema("public")
 }
 
 // Monthly payment log from us (owner) to the condominium, per asset.
@@ -414,6 +444,7 @@ model CondoPayment {
   @@index([condoId, paymentMonth(sort: Desc)])
   @@index([assetId, paymentMonth(sort: Desc)])
   @@map("condo_payments")
+  @@schema("public")
 }
 
 // ─── LEASES ───────────────────────────────────────────────────────────────────
@@ -441,6 +472,7 @@ model Lease {
   @@unique([tenantId, contractCode, leaseStart])
   @@index([tenantId])
   @@map("leases")
+  @@schema("public")
 }
 
 // One row per document type per lease.
@@ -459,6 +491,7 @@ model LeaseDocument {
   @@unique([leaseId, docType])
   @@index([leaseId])
   @@map("lease_documents")
+  @@schema("public")
 }
 
 // Junction: one lease can cover multiple assets.
@@ -473,11 +506,31 @@ model LeaseAsset {
 
   lease        Lease         @relation(fields: [leaseId], references: [leaseId], onDelete: Cascade)
   asset        Asset         @relation(fields: [assetId], references: [assetId], onDelete: Restrict)
+
   rentBillings RentBilling[]
+  baseRents LeaseAssetBaseRent[]
 
   @@id([leaseId, assetId])
   @@index([assetId])
   @@map("lease_assets")
+  @@schema("public")
+}
+
+model LeaseAssetBaseRent {
+  leaseId   BigInt   @map("lease_id")
+  assetId   BigInt   @map("asset_id")
+  year      Int
+  baseRent  Decimal  @db.Decimal(12, 2) @map("base_rent")
+  currency  String   @default("EUR")
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt      @map("updated_at")
+
+  leaseAsset LeaseAsset @relation(fields: [leaseId, assetId], references: [leaseId, assetId], onDelete: Cascade)
+
+  @@id([leaseId, assetId, year])
+  @@index([leaseId, assetId])
+  @@map("lease_asset_base_rents")
+  @@schema("public")
 }
 
 // ─── MONTHLY RENT BILLING LOG ─────────────────────────────────────────────────
@@ -503,4 +556,5 @@ model RentBilling {
   @@index([assetId, billingMonth(sort: Desc)])
   @@index([leaseId, billingMonth(sort: Desc)])
   @@map("rent_billings")
+  @@schema("public")
 }

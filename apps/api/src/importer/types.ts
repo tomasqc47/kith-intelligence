@@ -226,6 +226,16 @@ export interface MappedRentBilling {
   paidOn?:            Date
   notes?:             string
 }
+export interface MappedLeaseAssetBaseRent {
+  contractCode?:      string
+  tenantSapClientId?: string
+  tenantName?:        string
+  leaseStart:         Date
+  assetMoaiCode:      string
+  year:               number
+  baseRent:           number
+  currency?:          string
+}
 
 // ─── IMPORT RESULT ────────────────────────────────────────────────────────────
 // What the API returns to the UI after processing the file.
@@ -248,8 +258,10 @@ export interface ImportResult {
     leasesProcessed: number
     leaseAssetsProcessed: number
     leaseDocumentsProcessed: number
+    leaseAssetBaseRentsProcessed: number
     rentBillingsProcessed: number
     rowsSkipped: number
+
   }
   errors: ImportError[]
   durationMs: number

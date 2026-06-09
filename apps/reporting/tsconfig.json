@@ -19,7 +19,8 @@
       }
     ],
     "paths": {
-      "@/*": ["./*"]
+      "@/*": ["./*"],
+      "@kith/reporting": ["../../packages/reporting/src/index.ts"]
     }
   },
   "include": [
