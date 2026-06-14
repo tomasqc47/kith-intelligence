@@ -38,15 +38,17 @@ datasource db {
 // [ETL-FULL] Calendar spine. One row per month.
 // Power BI time intelligence depends on this table.
 model DimDate {
-  dateId         Int     @id @map("date_id") // YYYYMM  e.g. 202501
+  dateId         Int      @id @map("date_id") // YYYYMM  e.g. 202501
   year           Int
   quarter        Int // 1–4
   month          Int // 1–12
-  monthName      String  @map("month_name") // "January"
-  monthNamePt    String  @map("month_name_pt") // "Janeiro"
-  yearMonth      String  @map("year_month") // "2025-01"
-  isFuture       Boolean @map("is_future")
-  isCurrentMonth Boolean @map("is_current_month")
+  monthName      String   @map("month_name") // "January"
+  monthNamePt    String   @map("month_name_pt") // "Janeiro"
+  yearMonth      String   @map("year_month") // "2025-01"
+  monthStart     DateTime @map("month_start")
+  date           DateTime @map("date")
+  isFuture       Boolean  @map("is_future")
+  isCurrentMonth Boolean  @map("is_current_month")
 
   // Relations used by Power BI inactive relationships
   rentBillings   FactRentBilling[]

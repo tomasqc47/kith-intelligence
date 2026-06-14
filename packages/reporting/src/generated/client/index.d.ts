@@ -2782,6 +2782,8 @@ export namespace Prisma {
     monthName: string | null
     monthNamePt: string | null
     yearMonth: string | null
+    monthStart: Date | null
+    date: Date | null
     isFuture: boolean | null
     isCurrentMonth: boolean | null
   }
@@ -2794,6 +2796,8 @@ export namespace Prisma {
     monthName: string | null
     monthNamePt: string | null
     yearMonth: string | null
+    monthStart: Date | null
+    date: Date | null
     isFuture: boolean | null
     isCurrentMonth: boolean | null
   }
@@ -2806,6 +2810,8 @@ export namespace Prisma {
     monthName: number
     monthNamePt: number
     yearMonth: number
+    monthStart: number
+    date: number
     isFuture: number
     isCurrentMonth: number
     _all: number
@@ -2834,6 +2840,8 @@ export namespace Prisma {
     monthName?: true
     monthNamePt?: true
     yearMonth?: true
+    monthStart?: true
+    date?: true
     isFuture?: true
     isCurrentMonth?: true
   }
@@ -2846,6 +2854,8 @@ export namespace Prisma {
     monthName?: true
     monthNamePt?: true
     yearMonth?: true
+    monthStart?: true
+    date?: true
     isFuture?: true
     isCurrentMonth?: true
   }
@@ -2858,6 +2868,8 @@ export namespace Prisma {
     monthName?: true
     monthNamePt?: true
     yearMonth?: true
+    monthStart?: true
+    date?: true
     isFuture?: true
     isCurrentMonth?: true
     _all?: true
@@ -2957,6 +2969,8 @@ export namespace Prisma {
     monthName: string
     monthNamePt: string
     yearMonth: string
+    monthStart: Date
+    date: Date
     isFuture: boolean
     isCurrentMonth: boolean
     _count: DimDateCountAggregateOutputType | null
@@ -2988,6 +3002,8 @@ export namespace Prisma {
     monthName?: boolean
     monthNamePt?: boolean
     yearMonth?: boolean
+    monthStart?: boolean
+    date?: boolean
     isFuture?: boolean
     isCurrentMonth?: boolean
     rentBillings?: boolean | DimDate$rentBillingsArgs<ExtArgs>
@@ -3005,6 +3021,8 @@ export namespace Prisma {
     monthName?: boolean
     monthNamePt?: boolean
     yearMonth?: boolean
+    monthStart?: boolean
+    date?: boolean
     isFuture?: boolean
     isCurrentMonth?: boolean
   }, ExtArgs["result"]["dimDate"]>
@@ -3017,6 +3035,8 @@ export namespace Prisma {
     monthName?: boolean
     monthNamePt?: boolean
     yearMonth?: boolean
+    monthStart?: boolean
+    date?: boolean
     isFuture?: boolean
     isCurrentMonth?: boolean
   }, ExtArgs["result"]["dimDate"]>
@@ -3029,11 +3049,13 @@ export namespace Prisma {
     monthName?: boolean
     monthNamePt?: boolean
     yearMonth?: boolean
+    monthStart?: boolean
+    date?: boolean
     isFuture?: boolean
     isCurrentMonth?: boolean
   }
 
-  export type DimDateOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"dateId" | "year" | "quarter" | "month" | "monthName" | "monthNamePt" | "yearMonth" | "isFuture" | "isCurrentMonth", ExtArgs["result"]["dimDate"]>
+  export type DimDateOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"dateId" | "year" | "quarter" | "month" | "monthName" | "monthNamePt" | "yearMonth" | "monthStart" | "date" | "isFuture" | "isCurrentMonth", ExtArgs["result"]["dimDate"]>
   export type DimDateInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     rentBillings?: boolean | DimDate$rentBillingsArgs<ExtArgs>
     condoPayments?: boolean | DimDate$condoPaymentsArgs<ExtArgs>
@@ -3060,6 +3082,8 @@ export namespace Prisma {
       monthName: string
       monthNamePt: string
       yearMonth: string
+      monthStart: Date
+      date: Date
       isFuture: boolean
       isCurrentMonth: boolean
     }, ExtArgs["result"]["dimDate"]>
@@ -3496,6 +3520,8 @@ export namespace Prisma {
     readonly monthName: FieldRef<"DimDate", 'String'>
     readonly monthNamePt: FieldRef<"DimDate", 'String'>
     readonly yearMonth: FieldRef<"DimDate", 'String'>
+    readonly monthStart: FieldRef<"DimDate", 'DateTime'>
+    readonly date: FieldRef<"DimDate", 'DateTime'>
     readonly isFuture: FieldRef<"DimDate", 'Boolean'>
     readonly isCurrentMonth: FieldRef<"DimDate", 'Boolean'>
   }
@@ -26922,6 +26948,8 @@ export namespace Prisma {
     monthName: 'monthName',
     monthNamePt: 'monthNamePt',
     yearMonth: 'yearMonth',
+    monthStart: 'monthStart',
+    date: 'date',
     isFuture: 'isFuture',
     isCurrentMonth: 'isCurrentMonth'
   };
@@ -27390,6 +27418,20 @@ export namespace Prisma {
 
 
   /**
+   * Reference to a field of type 'DateTime'
+   */
+  export type DateTimeFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'DateTime'>
+    
+
+
+  /**
+   * Reference to a field of type 'DateTime[]'
+   */
+  export type ListDateTimeFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'DateTime[]'>
+    
+
+
+  /**
    * Reference to a field of type 'Boolean'
    */
   export type BooleanFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Boolean'>
@@ -27439,20 +27481,6 @@ export namespace Prisma {
 
 
   /**
-   * Reference to a field of type 'DateTime'
-   */
-  export type DateTimeFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'DateTime'>
-    
-
-
-  /**
-   * Reference to a field of type 'DateTime[]'
-   */
-  export type ListDateTimeFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'DateTime[]'>
-    
-
-
-  /**
    * Reference to a field of type 'Json'
    */
   export type JsonFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Json'>
@@ -27480,6 +27508,8 @@ export namespace Prisma {
     monthName?: StringFilter<"DimDate"> | string
     monthNamePt?: StringFilter<"DimDate"> | string
     yearMonth?: StringFilter<"DimDate"> | string
+    monthStart?: DateTimeFilter<"DimDate"> | Date | string
+    date?: DateTimeFilter<"DimDate"> | Date | string
     isFuture?: BoolFilter<"DimDate"> | boolean
     isCurrentMonth?: BoolFilter<"DimDate"> | boolean
     rentBillings?: FactRentBillingListRelationFilter
@@ -27496,6 +27526,8 @@ export namespace Prisma {
     monthName?: SortOrder
     monthNamePt?: SortOrder
     yearMonth?: SortOrder
+    monthStart?: SortOrder
+    date?: SortOrder
     isFuture?: SortOrder
     isCurrentMonth?: SortOrder
     rentBillings?: FactRentBillingOrderByRelationAggregateInput
@@ -27515,6 +27547,8 @@ export namespace Prisma {
     monthName?: StringFilter<"DimDate"> | string
     monthNamePt?: StringFilter<"DimDate"> | string
     yearMonth?: StringFilter<"DimDate"> | string
+    monthStart?: DateTimeFilter<"DimDate"> | Date | string
+    date?: DateTimeFilter<"DimDate"> | Date | string
     isFuture?: BoolFilter<"DimDate"> | boolean
     isCurrentMonth?: BoolFilter<"DimDate"> | boolean
     rentBillings?: FactRentBillingListRelationFilter
@@ -27531,6 +27565,8 @@ export namespace Prisma {
     monthName?: SortOrder
     monthNamePt?: SortOrder
     yearMonth?: SortOrder
+    monthStart?: SortOrder
+    date?: SortOrder
     isFuture?: SortOrder
     isCurrentMonth?: SortOrder
     _count?: DimDateCountOrderByAggregateInput
@@ -27551,6 +27587,8 @@ export namespace Prisma {
     monthName?: StringWithAggregatesFilter<"DimDate"> | string
     monthNamePt?: StringWithAggregatesFilter<"DimDate"> | string
     yearMonth?: StringWithAggregatesFilter<"DimDate"> | string
+    monthStart?: DateTimeWithAggregatesFilter<"DimDate"> | Date | string
+    date?: DateTimeWithAggregatesFilter<"DimDate"> | Date | string
     isFuture?: BoolWithAggregatesFilter<"DimDate"> | boolean
     isCurrentMonth?: BoolWithAggregatesFilter<"DimDate"> | boolean
   }
@@ -29591,6 +29629,8 @@ export namespace Prisma {
     monthName: string
     monthNamePt: string
     yearMonth: string
+    monthStart: Date | string
+    date: Date | string
     isFuture: boolean
     isCurrentMonth: boolean
     rentBillings?: FactRentBillingCreateNestedManyWithoutDateInput
@@ -29607,6 +29647,8 @@ export namespace Prisma {
     monthName: string
     monthNamePt: string
     yearMonth: string
+    monthStart: Date | string
+    date: Date | string
     isFuture: boolean
     isCurrentMonth: boolean
     rentBillings?: FactRentBillingUncheckedCreateNestedManyWithoutDateInput
@@ -29623,6 +29665,8 @@ export namespace Prisma {
     monthName?: StringFieldUpdateOperationsInput | string
     monthNamePt?: StringFieldUpdateOperationsInput | string
     yearMonth?: StringFieldUpdateOperationsInput | string
+    monthStart?: DateTimeFieldUpdateOperationsInput | Date | string
+    date?: DateTimeFieldUpdateOperationsInput | Date | string
     isFuture?: BoolFieldUpdateOperationsInput | boolean
     isCurrentMonth?: BoolFieldUpdateOperationsInput | boolean
     rentBillings?: FactRentBillingUpdateManyWithoutDateNestedInput
@@ -29639,6 +29683,8 @@ export namespace Prisma {
     monthName?: StringFieldUpdateOperationsInput | string
     monthNamePt?: StringFieldUpdateOperationsInput | string
     yearMonth?: StringFieldUpdateOperationsInput | string
+    monthStart?: DateTimeFieldUpdateOperationsInput | Date | string
+    date?: DateTimeFieldUpdateOperationsInput | Date | string
     isFuture?: BoolFieldUpdateOperationsInput | boolean
     isCurrentMonth?: BoolFieldUpdateOperationsInput | boolean
     rentBillings?: FactRentBillingUncheckedUpdateManyWithoutDateNestedInput
@@ -29655,6 +29701,8 @@ export namespace Prisma {
     monthName: string
     monthNamePt: string
     yearMonth: string
+    monthStart: Date | string
+    date: Date | string
     isFuture: boolean
     isCurrentMonth: boolean
   }
@@ -29667,6 +29715,8 @@ export namespace Prisma {
     monthName?: StringFieldUpdateOperationsInput | string
     monthNamePt?: StringFieldUpdateOperationsInput | string
     yearMonth?: StringFieldUpdateOperationsInput | string
+    monthStart?: DateTimeFieldUpdateOperationsInput | Date | string
+    date?: DateTimeFieldUpdateOperationsInput | Date | string
     isFuture?: BoolFieldUpdateOperationsInput | boolean
     isCurrentMonth?: BoolFieldUpdateOperationsInput | boolean
   }
@@ -29679,6 +29729,8 @@ export namespace Prisma {
     monthName?: StringFieldUpdateOperationsInput | string
     monthNamePt?: StringFieldUpdateOperationsInput | string
     yearMonth?: StringFieldUpdateOperationsInput | string
+    monthStart?: DateTimeFieldUpdateOperationsInput | Date | string
+    date?: DateTimeFieldUpdateOperationsInput | Date | string
     isFuture?: BoolFieldUpdateOperationsInput | boolean
     isCurrentMonth?: BoolFieldUpdateOperationsInput | boolean
   }
@@ -32077,6 +32129,17 @@ export namespace Prisma {
     not?: NestedStringFilter<$PrismaModel> | string
   }
 
+  export type DateTimeFilter<$PrismaModel = never> = {
+    equals?: Date | string | DateTimeFieldRefInput<$PrismaModel>
+    in?: Date[] | string[] | ListDateTimeFieldRefInput<$PrismaModel>
+    notIn?: Date[] | string[] | ListDateTimeFieldRefInput<$PrismaModel>
+    lt?: Date | string | DateTimeFieldRefInput<$PrismaModel>
+    lte?: Date | string | DateTimeFieldRefInput<$PrismaModel>
+    gt?: Date | string | DateTimeFieldRefInput<$PrismaModel>
+    gte?: Date | string | DateTimeFieldRefInput<$PrismaModel>
+    not?: NestedDateTimeFilter<$PrismaModel> | Date | string
+  }
+
   export type BoolFilter<$PrismaModel = never> = {
     equals?: boolean | BooleanFieldRefInput<$PrismaModel>
     not?: NestedBoolFilter<$PrismaModel> | boolean
@@ -32130,6 +32193,8 @@ export namespace Prisma {
     monthName?: SortOrder
     monthNamePt?: SortOrder
     yearMonth?: SortOrder
+    monthStart?: SortOrder
+    date?: SortOrder
     isFuture?: SortOrder
     isCurrentMonth?: SortOrder
   }
@@ -32149,6 +32214,8 @@ export namespace Prisma {
     monthName?: SortOrder
     monthNamePt?: SortOrder
     yearMonth?: SortOrder
+    monthStart?: SortOrder
+    date?: SortOrder
     isFuture?: SortOrder
     isCurrentMonth?: SortOrder
   }
@@ -32161,6 +32228,8 @@ export namespace Prisma {
     monthName?: SortOrder
     monthNamePt?: SortOrder
     yearMonth?: SortOrder
+    monthStart?: SortOrder
+    date?: SortOrder
     isFuture?: SortOrder
     isCurrentMonth?: SortOrder
   }
@@ -32204,6 +32273,20 @@ export namespace Prisma {
     _count?: NestedIntFilter<$PrismaModel>
     _min?: NestedStringFilter<$PrismaModel>
     _max?: NestedStringFilter<$PrismaModel>
+  }
+
+  export type DateTimeWithAggregatesFilter<$PrismaModel = never> = {
+    equals?: Date | string | DateTimeFieldRefInput<$PrismaModel>
+    in?: Date[] | string[] | ListDateTimeFieldRefInput<$PrismaModel>
+    notIn?: Date[] | string[] | ListDateTimeFieldRefInput<$PrismaModel>
+    lt?: Date | string | DateTimeFieldRefInput<$PrismaModel>
+    lte?: Date | string | DateTimeFieldRefInput<$PrismaModel>
+    gt?: Date | string | DateTimeFieldRefInput<$PrismaModel>
+    gte?: Date | string | DateTimeFieldRefInput<$PrismaModel>
+    not?: NestedDateTimeWithAggregatesFilter<$PrismaModel> | Date | string
+    _count?: NestedIntFilter<$PrismaModel>
+    _min?: NestedDateTimeFilter<$PrismaModel>
+    _max?: NestedDateTimeFilter<$PrismaModel>
   }
 
   export type BoolWithAggregatesFilter<$PrismaModel = never> = {
@@ -32298,17 +32381,6 @@ export namespace Prisma {
   export type BoolNullableFilter<$PrismaModel = never> = {
     equals?: boolean | BooleanFieldRefInput<$PrismaModel> | null
     not?: NestedBoolNullableFilter<$PrismaModel> | boolean | null
-  }
-
-  export type DateTimeFilter<$PrismaModel = never> = {
-    equals?: Date | string | DateTimeFieldRefInput<$PrismaModel>
-    in?: Date[] | string[] | ListDateTimeFieldRefInput<$PrismaModel>
-    notIn?: Date[] | string[] | ListDateTimeFieldRefInput<$PrismaModel>
-    lt?: Date | string | DateTimeFieldRefInput<$PrismaModel>
-    lte?: Date | string | DateTimeFieldRefInput<$PrismaModel>
-    gt?: Date | string | DateTimeFieldRefInput<$PrismaModel>
-    gte?: Date | string | DateTimeFieldRefInput<$PrismaModel>
-    not?: NestedDateTimeFilter<$PrismaModel> | Date | string
   }
 
   export type MartLeaseExpiryListRelationFilter = {
@@ -32744,20 +32816,6 @@ export namespace Prisma {
     _count?: NestedIntNullableFilter<$PrismaModel>
     _min?: NestedBoolNullableFilter<$PrismaModel>
     _max?: NestedBoolNullableFilter<$PrismaModel>
-  }
-
-  export type DateTimeWithAggregatesFilter<$PrismaModel = never> = {
-    equals?: Date | string | DateTimeFieldRefInput<$PrismaModel>
-    in?: Date[] | string[] | ListDateTimeFieldRefInput<$PrismaModel>
-    notIn?: Date[] | string[] | ListDateTimeFieldRefInput<$PrismaModel>
-    lt?: Date | string | DateTimeFieldRefInput<$PrismaModel>
-    lte?: Date | string | DateTimeFieldRefInput<$PrismaModel>
-    gt?: Date | string | DateTimeFieldRefInput<$PrismaModel>
-    gte?: Date | string | DateTimeFieldRefInput<$PrismaModel>
-    not?: NestedDateTimeWithAggregatesFilter<$PrismaModel> | Date | string
-    _count?: NestedIntFilter<$PrismaModel>
-    _min?: NestedDateTimeFilter<$PrismaModel>
-    _max?: NestedDateTimeFilter<$PrismaModel>
   }
 
   export type DimTenantCountOrderByAggregateInput = {
@@ -34130,6 +34188,10 @@ export namespace Prisma {
     set?: string
   }
 
+  export type DateTimeFieldUpdateOperationsInput = {
+    set?: Date | string
+  }
+
   export type BoolFieldUpdateOperationsInput = {
     set?: boolean
   }
@@ -34460,10 +34522,6 @@ export namespace Prisma {
 
   export type NullableBoolFieldUpdateOperationsInput = {
     set?: boolean | null
-  }
-
-  export type DateTimeFieldUpdateOperationsInput = {
-    set?: Date | string
   }
 
   export type FactRentBillingUpdateManyWithoutAssetNestedInput = {
@@ -35269,6 +35327,17 @@ export namespace Prisma {
     not?: NestedStringFilter<$PrismaModel> | string
   }
 
+  export type NestedDateTimeFilter<$PrismaModel = never> = {
+    equals?: Date | string | DateTimeFieldRefInput<$PrismaModel>
+    in?: Date[] | string[] | ListDateTimeFieldRefInput<$PrismaModel>
+    notIn?: Date[] | string[] | ListDateTimeFieldRefInput<$PrismaModel>
+    lt?: Date | string | DateTimeFieldRefInput<$PrismaModel>
+    lte?: Date | string | DateTimeFieldRefInput<$PrismaModel>
+    gt?: Date | string | DateTimeFieldRefInput<$PrismaModel>
+    gte?: Date | string | DateTimeFieldRefInput<$PrismaModel>
+    not?: NestedDateTimeFilter<$PrismaModel> | Date | string
+  }
+
   export type NestedBoolFilter<$PrismaModel = never> = {
     equals?: boolean | BooleanFieldRefInput<$PrismaModel>
     not?: NestedBoolFilter<$PrismaModel> | boolean
@@ -35316,6 +35385,20 @@ export namespace Prisma {
     _count?: NestedIntFilter<$PrismaModel>
     _min?: NestedStringFilter<$PrismaModel>
     _max?: NestedStringFilter<$PrismaModel>
+  }
+
+  export type NestedDateTimeWithAggregatesFilter<$PrismaModel = never> = {
+    equals?: Date | string | DateTimeFieldRefInput<$PrismaModel>
+    in?: Date[] | string[] | ListDateTimeFieldRefInput<$PrismaModel>
+    notIn?: Date[] | string[] | ListDateTimeFieldRefInput<$PrismaModel>
+    lt?: Date | string | DateTimeFieldRefInput<$PrismaModel>
+    lte?: Date | string | DateTimeFieldRefInput<$PrismaModel>
+    gt?: Date | string | DateTimeFieldRefInput<$PrismaModel>
+    gte?: Date | string | DateTimeFieldRefInput<$PrismaModel>
+    not?: NestedDateTimeWithAggregatesFilter<$PrismaModel> | Date | string
+    _count?: NestedIntFilter<$PrismaModel>
+    _min?: NestedDateTimeFilter<$PrismaModel>
+    _max?: NestedDateTimeFilter<$PrismaModel>
   }
 
   export type NestedBoolWithAggregatesFilter<$PrismaModel = never> = {
@@ -35409,17 +35492,6 @@ export namespace Prisma {
   export type NestedBoolNullableFilter<$PrismaModel = never> = {
     equals?: boolean | BooleanFieldRefInput<$PrismaModel> | null
     not?: NestedBoolNullableFilter<$PrismaModel> | boolean | null
-  }
-
-  export type NestedDateTimeFilter<$PrismaModel = never> = {
-    equals?: Date | string | DateTimeFieldRefInput<$PrismaModel>
-    in?: Date[] | string[] | ListDateTimeFieldRefInput<$PrismaModel>
-    notIn?: Date[] | string[] | ListDateTimeFieldRefInput<$PrismaModel>
-    lt?: Date | string | DateTimeFieldRefInput<$PrismaModel>
-    lte?: Date | string | DateTimeFieldRefInput<$PrismaModel>
-    gt?: Date | string | DateTimeFieldRefInput<$PrismaModel>
-    gte?: Date | string | DateTimeFieldRefInput<$PrismaModel>
-    not?: NestedDateTimeFilter<$PrismaModel> | Date | string
   }
 
   export type NestedBigIntWithAggregatesFilter<$PrismaModel = never> = {
@@ -35539,20 +35611,6 @@ export namespace Prisma {
     _count?: NestedIntNullableFilter<$PrismaModel>
     _min?: NestedBoolNullableFilter<$PrismaModel>
     _max?: NestedBoolNullableFilter<$PrismaModel>
-  }
-
-  export type NestedDateTimeWithAggregatesFilter<$PrismaModel = never> = {
-    equals?: Date | string | DateTimeFieldRefInput<$PrismaModel>
-    in?: Date[] | string[] | ListDateTimeFieldRefInput<$PrismaModel>
-    notIn?: Date[] | string[] | ListDateTimeFieldRefInput<$PrismaModel>
-    lt?: Date | string | DateTimeFieldRefInput<$PrismaModel>
-    lte?: Date | string | DateTimeFieldRefInput<$PrismaModel>
-    gt?: Date | string | DateTimeFieldRefInput<$PrismaModel>
-    gte?: Date | string | DateTimeFieldRefInput<$PrismaModel>
-    not?: NestedDateTimeWithAggregatesFilter<$PrismaModel> | Date | string
-    _count?: NestedIntFilter<$PrismaModel>
-    _min?: NestedDateTimeFilter<$PrismaModel>
-    _max?: NestedDateTimeFilter<$PrismaModel>
   }
 
   export type NestedDecimalFilter<$PrismaModel = never> = {
@@ -37284,6 +37342,8 @@ export namespace Prisma {
     monthName: string
     monthNamePt: string
     yearMonth: string
+    monthStart: Date | string
+    date: Date | string
     isFuture: boolean
     isCurrentMonth: boolean
     condoPayments?: FactCondoPaymentCreateNestedManyWithoutDateInput
@@ -37299,6 +37359,8 @@ export namespace Prisma {
     monthName: string
     monthNamePt: string
     yearMonth: string
+    monthStart: Date | string
+    date: Date | string
     isFuture: boolean
     isCurrentMonth: boolean
     condoPayments?: FactCondoPaymentUncheckedCreateNestedManyWithoutDateInput
@@ -37524,6 +37586,8 @@ export namespace Prisma {
     monthName?: StringFieldUpdateOperationsInput | string
     monthNamePt?: StringFieldUpdateOperationsInput | string
     yearMonth?: StringFieldUpdateOperationsInput | string
+    monthStart?: DateTimeFieldUpdateOperationsInput | Date | string
+    date?: DateTimeFieldUpdateOperationsInput | Date | string
     isFuture?: BoolFieldUpdateOperationsInput | boolean
     isCurrentMonth?: BoolFieldUpdateOperationsInput | boolean
     condoPayments?: FactCondoPaymentUpdateManyWithoutDateNestedInput
@@ -37539,6 +37603,8 @@ export namespace Prisma {
     monthName?: StringFieldUpdateOperationsInput | string
     monthNamePt?: StringFieldUpdateOperationsInput | string
     yearMonth?: StringFieldUpdateOperationsInput | string
+    monthStart?: DateTimeFieldUpdateOperationsInput | Date | string
+    date?: DateTimeFieldUpdateOperationsInput | Date | string
     isFuture?: BoolFieldUpdateOperationsInput | boolean
     isCurrentMonth?: BoolFieldUpdateOperationsInput | boolean
     condoPayments?: FactCondoPaymentUncheckedUpdateManyWithoutDateNestedInput
@@ -37732,6 +37798,8 @@ export namespace Prisma {
     monthName: string
     monthNamePt: string
     yearMonth: string
+    monthStart: Date | string
+    date: Date | string
     isFuture: boolean
     isCurrentMonth: boolean
     rentBillings?: FactRentBillingCreateNestedManyWithoutDateInput
@@ -37747,6 +37815,8 @@ export namespace Prisma {
     monthName: string
     monthNamePt: string
     yearMonth: string
+    monthStart: Date | string
+    date: Date | string
     isFuture: boolean
     isCurrentMonth: boolean
     rentBillings?: FactRentBillingUncheckedCreateNestedManyWithoutDateInput
@@ -37968,6 +38038,8 @@ export namespace Prisma {
     monthName?: StringFieldUpdateOperationsInput | string
     monthNamePt?: StringFieldUpdateOperationsInput | string
     yearMonth?: StringFieldUpdateOperationsInput | string
+    monthStart?: DateTimeFieldUpdateOperationsInput | Date | string
+    date?: DateTimeFieldUpdateOperationsInput | Date | string
     isFuture?: BoolFieldUpdateOperationsInput | boolean
     isCurrentMonth?: BoolFieldUpdateOperationsInput | boolean
     rentBillings?: FactRentBillingUpdateManyWithoutDateNestedInput
@@ -37983,6 +38055,8 @@ export namespace Prisma {
     monthName?: StringFieldUpdateOperationsInput | string
     monthNamePt?: StringFieldUpdateOperationsInput | string
     yearMonth?: StringFieldUpdateOperationsInput | string
+    monthStart?: DateTimeFieldUpdateOperationsInput | Date | string
+    date?: DateTimeFieldUpdateOperationsInput | Date | string
     isFuture?: BoolFieldUpdateOperationsInput | boolean
     isCurrentMonth?: BoolFieldUpdateOperationsInput | boolean
     rentBillings?: FactRentBillingUncheckedUpdateManyWithoutDateNestedInput
@@ -38153,6 +38227,8 @@ export namespace Prisma {
     monthName: string
     monthNamePt: string
     yearMonth: string
+    monthStart: Date | string
+    date: Date | string
     isFuture: boolean
     isCurrentMonth: boolean
     rentBillings?: FactRentBillingCreateNestedManyWithoutDateInput
@@ -38168,6 +38244,8 @@ export namespace Prisma {
     monthName: string
     monthNamePt: string
     yearMonth: string
+    monthStart: Date | string
+    date: Date | string
     isFuture: boolean
     isCurrentMonth: boolean
     rentBillings?: FactRentBillingUncheckedCreateNestedManyWithoutDateInput
@@ -38360,6 +38438,8 @@ export namespace Prisma {
     monthName?: StringFieldUpdateOperationsInput | string
     monthNamePt?: StringFieldUpdateOperationsInput | string
     yearMonth?: StringFieldUpdateOperationsInput | string
+    monthStart?: DateTimeFieldUpdateOperationsInput | Date | string
+    date?: DateTimeFieldUpdateOperationsInput | Date | string
     isFuture?: BoolFieldUpdateOperationsInput | boolean
     isCurrentMonth?: BoolFieldUpdateOperationsInput | boolean
     rentBillings?: FactRentBillingUpdateManyWithoutDateNestedInput
@@ -38375,6 +38455,8 @@ export namespace Prisma {
     monthName?: StringFieldUpdateOperationsInput | string
     monthNamePt?: StringFieldUpdateOperationsInput | string
     yearMonth?: StringFieldUpdateOperationsInput | string
+    monthStart?: DateTimeFieldUpdateOperationsInput | Date | string
+    date?: DateTimeFieldUpdateOperationsInput | Date | string
     isFuture?: BoolFieldUpdateOperationsInput | boolean
     isCurrentMonth?: BoolFieldUpdateOperationsInput | boolean
     rentBillings?: FactRentBillingUncheckedUpdateManyWithoutDateNestedInput
@@ -38545,6 +38627,8 @@ export namespace Prisma {
     monthName: string
     monthNamePt: string
     yearMonth: string
+    monthStart: Date | string
+    date: Date | string
     isFuture: boolean
     isCurrentMonth: boolean
     rentBillings?: FactRentBillingCreateNestedManyWithoutDateInput
@@ -38560,6 +38644,8 @@ export namespace Prisma {
     monthName: string
     monthNamePt: string
     yearMonth: string
+    monthStart: Date | string
+    date: Date | string
     isFuture: boolean
     isCurrentMonth: boolean
     rentBillings?: FactRentBillingUncheckedCreateNestedManyWithoutDateInput
@@ -38752,6 +38838,8 @@ export namespace Prisma {
     monthName?: StringFieldUpdateOperationsInput | string
     monthNamePt?: StringFieldUpdateOperationsInput | string
     yearMonth?: StringFieldUpdateOperationsInput | string
+    monthStart?: DateTimeFieldUpdateOperationsInput | Date | string
+    date?: DateTimeFieldUpdateOperationsInput | Date | string
     isFuture?: BoolFieldUpdateOperationsInput | boolean
     isCurrentMonth?: BoolFieldUpdateOperationsInput | boolean
     rentBillings?: FactRentBillingUpdateManyWithoutDateNestedInput
@@ -38767,6 +38855,8 @@ export namespace Prisma {
     monthName?: StringFieldUpdateOperationsInput | string
     monthNamePt?: StringFieldUpdateOperationsInput | string
     yearMonth?: StringFieldUpdateOperationsInput | string
+    monthStart?: DateTimeFieldUpdateOperationsInput | Date | string
+    date?: DateTimeFieldUpdateOperationsInput | Date | string
     isFuture?: BoolFieldUpdateOperationsInput | boolean
     isCurrentMonth?: BoolFieldUpdateOperationsInput | boolean
     rentBillings?: FactRentBillingUncheckedUpdateManyWithoutDateNestedInput

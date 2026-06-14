@@ -46,6 +46,8 @@ model DimDate {
   monthName      String   @map("month_name")           // "January"
   monthNamePt    String   @map("month_name_pt")        // "Janeiro"
   yearMonth      String   @map("year_month")           // "2025-01"
+  monthStart     DateTime @map("month_start") 
+  date           DateTime @map("date")  
   isFuture       Boolean  @map("is_future")
   isCurrentMonth Boolean  @map("is_current_month")
 

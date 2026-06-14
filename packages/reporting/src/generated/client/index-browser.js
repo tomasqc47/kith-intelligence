@@ -129,6 +129,8 @@ exports.Prisma.DimDateScalarFieldEnum = {
   monthName: 'monthName',
   monthNamePt: 'monthNamePt',
   yearMonth: 'yearMonth',
+  monthStart: 'monthStart',
+  date: 'date',
   isFuture: 'isFuture',
   isCurrentMonth: 'isCurrentMonth'
 };

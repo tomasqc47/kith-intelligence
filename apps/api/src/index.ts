@@ -3,6 +3,8 @@ import { Hono } from "hono";
 import { cors } from "hono/cors";
 import { prisma } from "@kith/db";
 import { importRouter } from "./routes/import.js";
+import { etlRouter } from "./routes/etl.js";
+
 
 void prisma;
 
@@ -19,6 +21,8 @@ app.use(
 
 app.get("/", (c) => c.json({ message: "hello world" }));
 app.route("/import", importRouter);
+app.route("/etl", etlRouter);
+
 
 const port = Number(process.env.PORT ?? 3000);
 serve({ fetch: app.fetch, port }, (info) => {

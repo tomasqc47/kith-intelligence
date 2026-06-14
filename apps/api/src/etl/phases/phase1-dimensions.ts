@@ -20,10 +20,10 @@ export async function upsertDimDates(db: DbClient): Promise<number> {
   log.info('Upserting dim_dates...')
 
   const now   = new Date()
-  const start = new Date(now.getFullYear() - 10, 0, 1)
-  const end   = new Date(now.getFullYear() + 5,  11, 1)
+  const start = new Date(Date.UTC(now.getUTCFullYear() - 10, 0, 1))
+  const end   = new Date(Date.UTC(now.getUTCFullYear() + 5, 11, 31))
 
-  const months: {
+  const days: {
     dateId:         number
     year:           number
     quarter:        number
@@ -31,6 +31,8 @@ export async function upsertDimDates(db: DbClient): Promise<number> {
     monthName:      string
     monthNamePt:    string
     yearMonth:      string
+    monthStart:     Date
+    date:           Date
     isFuture:       boolean
     isCurrentMonth: boolean
   }[] = []
@@ -40,30 +42,38 @@ export async function upsertDimDates(db: DbClient): Promise<number> {
   const monthNamesPt = ['Janeiro','Fevereiro','Março','Abril','Maio','Junho',
                         'Julho','Agosto','Setembro','Outubro','Novembro','Dezembro']
 
-  const cur = new Date(start)
+  let cur = new Date(start)
   while (cur <= end) {
-    const y = cur.getFullYear()
-    const m = cur.getMonth() + 1  // 1–12
-    months.push({
-      dateId:         y * 100 + m,
+    const y = cur.getUTCFullYear()
+    const m = cur.getUTCMonth() + 1
+    const d = cur.getUTCDate()
+    days.push({
+      dateId:         y * 10000 + m * 100 + d,
       year:           y,
       quarter:        Math.ceil(m / 3),
       month:          m,
       monthName:      monthNamesEn[m - 1],
       monthNamePt:    monthNamesPt[m - 1],
       yearMonth:      `${y}-${String(m).padStart(2, '0')}`,
+      monthStart:     new Date(Date.UTC(y, m - 1, 1)),
+      date:           new Date(Date.UTC(y, m - 1, d)),
       isFuture:       cur > now,
-      isCurrentMonth: y === now.getFullYear() && m === now.getMonth() + 1,
+      isCurrentMonth: y === now.getUTCFullYear() && m === now.getUTCMonth() + 1,
     })
-    cur.setMonth(cur.getMonth() + 1)
+    cur = new Date(Date.UTC(cur.getUTCFullYear(), cur.getUTCMonth(), cur.getUTCDate() + 1))
   }
 
   let count = 0
-  for (const row of months) {
+  for (const row of days) {
     await (db as any).dimDate.upsert({
       where:  { dateId: row.dateId },
       create: row,
-      update: { isFuture: row.isFuture, isCurrentMonth: row.isCurrentMonth },
+      update: {
+        isFuture:       row.isFuture,
+        isCurrentMonth: row.isCurrentMonth,
+        monthStart:     row.monthStart,
+        date:           row.date,
+      },
     })
     count++
   }
@@ -71,7 +81,6 @@ export async function upsertDimDates(db: DbClient): Promise<number> {
   log.info(`dim_dates: ${count} rows upserted`)
   return count
 }
-
 // ─── 1b. dim_assets ───────────────────────────────────────────────────────────
 // Joins: assets → asset_classes, developments, cost_centers,
 //        asset_owners → owners (primary owner = highest % or first),

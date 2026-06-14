@@ -34,8 +34,9 @@ export async function upsertFactRentBillings(db: DbClient): Promise<number> {
       l.contract_code,
       rb.asset_id,
       l.tenant_id,
-      (EXTRACT(YEAR FROM rb.billing_month)::int * 100
-        + EXTRACT(MONTH FROM rb.billing_month)::int)   AS date_id,
+     (EXTRACT(YEAR FROM rb.billing_month)::int * 10000
+  + EXTRACT(MONTH FROM rb.billing_month)::int * 100
+  + 1)   AS date_id,
       rb.billing_month,
       rb.amount_due,
       rb.amount_paid,
@@ -87,8 +88,9 @@ export async function upsertFactCondoPayments(db: DbClient): Promise<number> {
       cp.payment_id,
       cp.condo_id,
       cp.asset_id,
-      (EXTRACT(YEAR FROM cp.payment_month)::int * 100
-        + EXTRACT(MONTH FROM cp.payment_month)::int)   AS date_id,
+      (EXTRACT(YEAR FROM cp.payment_month)::int * 10000
+  + EXTRACT(MONTH FROM cp.payment_month)::int * 100
+  + 1)   AS date_id,
       cp.payment_month,
       cp.amount_due,
       cp.amount_paid,
@@ -167,7 +169,8 @@ export async function upsertFactAssetMonthlyCosts(db: DbClient): Promise<number>
     FROM public.assets a
     CROSS JOIN dashboard.dim_dates dd
     WHERE dd.is_future = false
-      AND (a.construction_year IS NULL OR a.construction_year <= dd.year)
+     AND EXTRACT(DAY FROM dd.date)::int = 1
+     AND (a.construction_year IS NULL OR a.construction_year <= dd.year)
 
     ON CONFLICT (asset_id, cost_month) DO UPDATE SET
       imi_monthly          = EXCLUDED.imi_monthly,
@@ -277,7 +280,8 @@ export async function upsertFactAssetMonthlySnapshots(db: DbClient): Promise<num
     ) al ON true
 
     WHERE dd.is_future = false
-      AND (a.construction_year IS NULL OR a.construction_year <= dd.year)
+     AND EXTRACT(DAY FROM dd.date)::int = 1
+     AND (a.construction_year IS NULL OR a.construction_year <= dd.year)
 
     ON CONFLICT (asset_id, snapshot_month) DO UPDATE SET
       rent_due         = EXCLUDED.rent_due,

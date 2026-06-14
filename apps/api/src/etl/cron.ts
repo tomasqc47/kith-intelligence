@@ -40,7 +40,7 @@ log.info('ETL cron job registered. Waiting for next scheduled run...')
 import http from 'http'
 import { prisma as dashboardDb } from '@kith/reporting'
 
-const PORT = process.env.ETL_PORT ? parseInt(process.env.ETL_PORT) : 3001
+const PORT = process.env.ETL_PORT ? parseInt(process.env.ETL_PORT) : 3003
 
 const server = http.createServer(async (req, res) => {
   res.setHeader('Content-Type', 'application/json')
