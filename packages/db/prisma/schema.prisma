@@ -451,7 +451,7 @@ model CondoPayment {
 
 model Lease {
   leaseId           BigInt        @id @default(autoincrement()) @map("lease_id")
-  contractCode      String?       @map("contract_code")
+  contractCode      String        @map("contract_code")
   tenantId          BigInt        @map("tenant_id")
   leaseStart        DateTime      @map("lease_start")
   leaseEnd          DateTime?     @map("lease_end")

@@ -131,10 +131,9 @@ function NeuralCore({ size = 40 }: { size?: number }) {
 }
 
 const PROMPT_CHIPS = [
-  "Which units are vacant?",
-  "Leases expiring this quarter",
-  "Overdue payments",
-  "Top assets by yield",
+  "Que ativos estão vagos??",
+  "Que rendas expiram este mês?",
+  "Ativos com maior rendimento",
 ];
 
 function StreamingText({ text }: { text: string }) {
@@ -199,7 +198,7 @@ export default function AIClient() {
             <NeuralCore size={140} />
             <p className="text-[11px] font-semibold tracking-[0.25em] text-neutral-300 uppercase -mt-1">KATI</p>
             <p className="text-[13px] text-neutral-400 text-center max-w-[260px] leading-relaxed mt-10">
-              Intelligence core synced with portfolio heartbeat.
+             Núcleo de inteligência sincronizado com o ritmo do portefólio.
             </p>
             <div className="flex flex-wrap gap-1.5 justify-center max-w-sm mt-6">
               {PROMPT_CHIPS.map((chip) => (
@@ -248,7 +247,7 @@ export default function AIClient() {
             return (
               <div key={i} className="flex items-center gap-2 text-[12px] text-green-500 italic py-2">
                 <span className="w-1.5 h-1.5 bg-green-500 rounded-full animate-pulse" />
-                Syncing with Portfolio Core...
+                A conectar com o seu portefólio...
               </div>
             );
           }
@@ -298,7 +297,7 @@ export default function AIClient() {
               value={input}
               onChange={(e) => setInput(e.target.value)}
               onKeyDown={handleKey}
-              placeholder="Ask about your portfolio…"
+              placeholder="Pergunte sobre o seu portefólio…"
               className="flex-1 bg-transparent border-none outline-none resize-none text-[14px] text-neutral-900 leading-relaxed max-h-[120px] py-1"
               rows={1}
             />

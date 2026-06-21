@@ -50,12 +50,16 @@ export async function runPhase3(db: DbClient): Promise<Record<string, number>> {
 
   let count = 0
   for (const [, rows] of groups) {
+     if (rows.length <= 6) {
+      log.info(`Skipping lease ${rows[0].leaseId}: only ${rows.length} months of data.`)
+      continue 
+    }
     const first = rows[0]
     const last  = rows[rows.length - 1]
     const ys    = rows.map(r => r.amountPaid)
     const dues  = rows.map(r => r.amountDue)
 
-    const { slope, intercept, rSquared } = linearRegression(ys)
+    const { slope, intercept, rSquared } = linearRegression(dues)
     const direction     = slopeToDirection(slope)
     const projected12m  = projectRent(intercept, slope, ys.length, 12)
     const avgMonthlyPaid = ys.reduce((a, b) => a + b, 0) / ys.length

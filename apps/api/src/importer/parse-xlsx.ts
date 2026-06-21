@@ -60,6 +60,16 @@ export function safeString(value: unknown): string | undefined {
   return String(value).trim()
 }
 
+
+
+export function safeKey(value: unknown): string {
+  if (value === null || value === undefined || value === '') return '';
+  return String(value).trim().toUpperCase();
+}
+
+
+
+
 // ─── HELPER: SAFE NUMBER ──────────────────────────────────────────────────────
 // Converts any cell value to a number or undefined.
 // Handles European number formatting (comma as decimal separator).

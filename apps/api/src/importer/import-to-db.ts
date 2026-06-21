@@ -39,6 +39,24 @@ export interface ImportToDbResult {
   rentBillingsProcessed:        number
 }
 
+async function findLeaseByIdentity(tenantId: bigint, assetId: bigint, leaseStart: Date) {
+  const connection = await prisma.leaseAsset.findFirst({
+    where: {
+      assetId,
+      lease: { tenantId, leaseStart }
+    },
+    select: { leaseId: true }
+  });
+  return connection?.leaseId;
+}
+function toUtcMidnight(date: Date): Date {
+  return new Date(Date.UTC(
+    date.getFullYear(),
+    date.getMonth(),
+    date.getDate(),
+  ));
+}
+
 export async function importToDb(data: {
   owners:               MappedOwner[]
   costCenters:          MappedCostCenter[]
@@ -375,8 +393,11 @@ export async function importToDb(data: {
   if (amenityOps.length > 0) await prisma.$transaction(amenityOps)
 
   // ── STEP 12: CONDO ASSETS ───────────────────────────────────────────────────
-  const allCondos   = await prisma.condominium.findMany({ select: { nif: true, condoId: true } })
-  const condoIdMap  = new Map(allCondos.filter(c => c.nif).map(c => [c.nif!, c.condoId]))
+  const allCondos  = await prisma.condominium.findMany({ select: { nif: true, name: true, condoId: true } })
+const condoIdMap = new Map<string, bigint>([
+  ...allCondos.filter(c => c.nif).map(c => [c.nif!, c.condoId] as [string, bigint]),
+  ...allCondos.map(c => [c.name, c.condoId] as [string, bigint]),
+])
 
   const condoAssetOps: Prisma.PrismaPromise<any>[] = []
   for (const ca of data.condoAssets ?? []) {
@@ -401,95 +422,304 @@ export async function importToDb(data: {
     )
   }
   if (condoAssetOps.length > 0) await prisma.$transaction(condoAssetOps)
+// STEP 13: TENANTS
+const tenantIdMap = new Map<string, bigint>()
 
-  // ── STEP 13: TENANTS ────────────────────────────────────────────────────────
-  // Upsert all tenants with sapClientId in one transaction
-  const tenantIdMap = new Map<string, bigint>()
+const tenantsWithSap    = (data.tenants ?? []).filter(t =>  t.sapClientId)
+const tenantsWithoutSap = (data.tenants ?? []).filter(t => !t.sapClientId)
 
-  const tenantsWithSap    = (data.tenants ?? []).filter(t =>  t.sapClientId)
-  const tenantsWithoutSap = (data.tenants ?? []).filter(t => !t.sapClientId)
+// sapClientId tenants — check by name first. If we upsert straight on
+// sapClientId, a tenant previously imported without one gets a second,
+// disconnected row instead of being enriched.
+for (const tenant of tenantsWithSap) {
+  const bySap = await prisma.tenant.findUnique({ where: { sapClientId: tenant.sapClientId! } })
+  let tenantId: bigint
 
-  const upsertedTenants = await prisma.$transaction(
-    tenantsWithSap.map(tenant =>
-      prisma.tenant.upsert({
-        where:  { sapClientId: tenant.sapClientId! },
-        update: { name: tenant.name, email: tenant.email ?? null, phone: tenant.phone ?? null },
-        create: { name: tenant.name, sapClientId: tenant.sapClientId, email: tenant.email ?? null, phone: tenant.phone ?? null },
+  if (bySap) {
+    await prisma.tenant.update({
+      where: { tenantId: bySap.tenantId },
+      data:  { name: tenant.name, email: tenant.email ?? null, phone: tenant.phone ?? null },
+    })
+    tenantId = bySap.tenantId
+  } else {
+    const byName = await prisma.tenant.findFirst({
+      where: { sapClientId: null, name: { equals: tenant.name.trim(), mode: 'insensitive' } },
+    })
+    if (byName) {
+      const updated = await prisma.tenant.update({
+        where: { tenantId: byName.tenantId },
+        data:  { sapClientId: tenant.sapClientId, email: tenant.email ?? null, phone: tenant.phone ?? null },
       })
-    )
-  )
-  for (const record of upsertedTenants) {
-    const key = record.sapClientId ?? record.name
-    tenantIdMap.set(key, record.tenantId)
-  }
-
-  // Tenants without SAP ID — sequential since they need findFirst
-  for (const tenant of tenantsWithoutSap) {
-    const existing = await prisma.tenant.findFirst({ where: { name: tenant.name }, select: { tenantId: true } })
-    let tenantId: bigint
-    if (existing) {
-      await prisma.tenant.update({ where: { tenantId: existing.tenantId }, data: { email: tenant.email ?? null, phone: tenant.phone ?? null } })
-      tenantId = existing.tenantId
+      tenantId = updated.tenantId
     } else {
-      const created = await prisma.tenant.create({ data: { name: tenant.name, email: tenant.email ?? null, phone: tenant.phone ?? null } })
+      const created = await prisma.tenant.create({
+        data: { name: tenant.name, sapClientId: tenant.sapClientId, email: tenant.email ?? null, phone: tenant.phone ?? null },
+      })
       tenantId = created.tenantId
     }
-    tenantIdMap.set(tenant.name, tenantId)
   }
+  tenantIdMap.set(tenant.sapClientId!, tenantId)
+}
 
+// Tenants without SAP ID — match by normalized name only.
+for (const tenant of tenantsWithoutSap) {
+  const normName = tenant.name.trim()
+  const existing = await prisma.tenant.findFirst({
+    where: { name: { equals: normName, mode: 'insensitive' } },
+    select: { tenantId: true },
+  })
+  let tenantId: bigint
+  if (existing) {
+    await prisma.tenant.update({ where: { tenantId: existing.tenantId }, data: { email: tenant.email ?? null, phone: tenant.phone ?? null } })
+    tenantId = existing.tenantId
+  } else {
+    const created = await prisma.tenant.create({ data: { name: tenant.name, email: tenant.email ?? null, phone: tenant.phone ?? null } })
+    tenantId = created.tenantId
+  }
+  tenantIdMap.set(normName.toUpperCase(), tenantId)
+}
   // ── STEP 14: LEASES ─────────────────────────────────────────────────────────
+  //
+  // This step has three phases:
+  //
+  //   14A — Upsert all leases exactly as declared in the spreadsheet.
+  //          AUTO-* codes get their own rows; real codes get their own rows.
+  //          No merging here — we don't know yet which AUTOs need to go away.
+  //
+  //   14B — Merge pass. After all leases exist in the DB, we look for AUTO-*
+  //          leases whose asset now belongs to a real-code lease (because the
+  //          team filled in the code this time). We move all child records
+  //          (LeaseAsset, RentBilling, LeaseAssetBaseRent) from the AUTO lease
+  //          to the real lease in one atomic transaction per asset.
+  //
+  //   14C — Zombie cleanup. Delete AUTO-* leases that have no assets left after
+  //          the merge pass. This runs BEFORE Step 15 writes new LeaseAsset rows,
+  //          but that is safe because:
+  //          (a) we only delete AUTO-* rows, never real-code rows
+  //          (b) the leaseIdMap already points to the real lease for every key
+  //              that was merged, so Step 15 will write to the correct lease
+  //
+  // The reason 14A, 14B, and 14C are three separate passes instead of one loop:
+  //
+  //   In a single loop, when we process asset EME.1 we create lease L19. Then
+  //   when we process EME.2 we try to find a real-code lease to merge into —
+  //   but L19 may not have a LeaseAsset for EME.2 yet (Step 15 hasn't run).
+  //   By splitting into phases, all leases are guaranteed to exist before the
+  //   merge pass runs, and all merges are done before the zombie cleanup runs.
+ 
   const leaseIdMap = new Map<string, bigint>()
-
+ 
+  // ── 14A: UPSERT PASS ───────────────────────────────────────────────────────
+  // Identical to what was already working. No changes to this block.
+ 
   const leaseOpsInput = (data.leases ?? []).map(lease => {
-    const tenantKey = lease.tenantSapClientId || lease.tenantName
+    const tenantKey = lease.tenantKey
     if (!tenantKey) return null
     const tenantId = tenantIdMap.get(tenantKey)
     if (!tenantId) return null
     const normalisedTermType = normaliseLeaseTermType(lease.termType)
     if (!normalisedTermType) return null
-    const leaseStart = new Date(lease.leaseStart)
+ 
+    // Use toUtcMidnight here for the same reason as map-rows.ts: the Date object
+    // stored in MappedLease.leaseStart was already normalised to UTC midnight in
+    // map-rows.ts, but going through JSON serialisation (if the data travels over
+    // the wire) or a Date constructor can introduce offset again. Being explicit
+    // here costs nothing and prevents a class of silent bugs.
+    const leaseStart = toUtcMidnight(lease.leaseStart)
+ 
     return { lease, tenantId, normalisedTermType, leaseStart, tenantKey }
-  }).filter(Boolean) as NonNullable<{ lease: MappedLease; tenantId: bigint; normalisedTermType: string; leaseStart: Date; tenantKey: string }[]>
-
+  }).filter(Boolean) as NonNullable<{
+    lease: MappedLease; tenantId: bigint; normalisedTermType: string;
+    leaseStart: Date; tenantKey: string
+  }[]>
+ 
   const upsertedLeases = await prisma.$transaction(
     leaseOpsInput.map(({ lease, tenantId, normalisedTermType, leaseStart }) => {
       const leaseCreate: Prisma.LeaseUncheckedCreateInput = {
         tenantId,
-        contractCode:      lease.contractCode      ?? null,
+        contractCode:      lease.contractCode      ?? '',
         leaseStart,
-        leaseEnd:          lease.leaseEnd          ? new Date(lease.leaseEnd) : null,
+        leaseEnd:          lease.leaseEnd ? toUtcMidnight(lease.leaseEnd) : null,
         termType:          normalisedTermType as any,
         initialTermMonths: lease.initialTermMonths ?? null,
         renewalTermMonths: lease.renewalTermMonths ?? null,
         breakTermMonths:   lease.breakTermMonths   ?? null,
         termsDescription:  lease.termsDescription  ?? null,
-        depositAmount:     lease.depositAmount     ?? null,
-        notes:             lease.notes             ?? null,
+        depositAmount:     lease.depositAmount      ?? null,
+        notes:             lease.notes              ?? null,
       }
       const { tenantId: _t, contractCode: _c, leaseStart: _ls, ...leaseUpdate } = leaseCreate
       return prisma.lease.upsert({
         where: {
-          tenantId_contractCode_leaseStart: { tenantId, contractCode: lease.contractCode ?? '', leaseStart },
+          tenantId_contractCode_leaseStart: {
+            tenantId,
+            contractCode: lease.contractCode ?? '',
+            leaseStart,
+          },
         },
         update: leaseUpdate,
         create: leaseCreate,
       })
     })
   )
-
+ 
   for (let i = 0; i < upsertedLeases.length; i++) {
     const { tenantKey, lease, leaseStart } = leaseOpsInput[i]
     const leaseKey = `${lease.contractCode ?? ''}|${tenantKey}|${leaseStart.toISOString()}`
     leaseIdMap.set(leaseKey, upsertedLeases[i].leaseId)
   }
+ 
+  // ── 14B: MERGE PASS ────────────────────────────────────────────────────────
+  //
+  // Find every AUTO-* lease that still exists for tenants we just processed.
+  // For each asset attached to that AUTO lease, check whether this import
+  // declares the same asset under a real contract code. If yes, atomically
+  // move all child records to the real lease and update leaseIdMap.
+  //
+  // Why we check data.leaseAssets (incoming) rather than querying the DB for
+  // a real-code LeaseAsset: Step 15 hasn't run yet, so the real-code lease
+  // exists in the DB but has no LeaseAsset rows yet. We know the intended
+  // mapping from the incoming spreadsheet data.
+ 
+  // Collect the tenant IDs we're working with this import so the query is scoped.
+  const tenantIdsThisImport = [...new Set(leaseOpsInput.map(o => o.tenantId))]
+ 
+  // Load all AUTO leases for those tenants, with their current asset connections.
+  const autoLeases = await prisma.lease.findMany({
+    where: {
+      contractCode: { startsWith: 'AUTO-' },
+      tenantId:     { in: tenantIdsThisImport },
+    },
+    include: {
+      leaseAssets: { select: { assetId: true } }
+    }
+  })
+ const mergedAutoLeaseIds = new Set<bigint>()
+ const mergedAutoToTarget = new Map<bigint, bigint>() // autoLeaseId → targetLeaseId
 
+
+  for (const autoLease of autoLeases) {
+    for (const { assetId } of autoLease.leaseAssets) {
+ 
+      // Find the incoming leaseAsset row for this asset+tenant+date that has a
+      // real (non-AUTO) contract code. This tells us where the asset should end up.
+      const incomingLA = (data.leaseAssets ?? []).find(la => {
+        // Skip rows that are still using an AUTO code — those mean the team still
+        // hasn't filled in the code, so no merge should happen.
+        if ((la.contractCode ?? '').startsWith('AUTO-')) return false
+ 
+        // The tenantKey must resolve to the same DB tenantId as the AUTO lease.
+        const tk  = la.tenantSapClientId || la.tenantName
+        if (!tk) return false
+        const tid = tenantIdMap.get(tk)
+        if (tid !== autoLease.tenantId) return false
+ 
+        // The lease start date must match.
+        const ls = toUtcMidnight(la.leaseStart)
+        if (ls.getTime() !== autoLease.leaseStart.getTime()) return false
+ 
+        // The asset must match.
+        const aid = assetIdMap.get(la.assetMoaiCode)
+        return aid === assetId
+      })
+ 
+      if (!incomingLA) {
+        // The team still hasn't filled in a code for this asset. Leave it alone.
+        continue
+      }
+ 
+      // Resolve the target lease ID from the leaseIdMap we built in 14A.
+      // The upsert in 14A guarantees the real-code lease already exists.
+      const tk         = incomingLA.tenantSapClientId || incomingLA.tenantName!
+      const ls         = toUtcMidnight(incomingLA.leaseStart)
+      const targetKey  = `${incomingLA.contractCode ?? ''}|${tk}|${ls.toISOString()}`
+      const targetLeaseId = leaseIdMap.get(targetKey)
+ 
+      if (!targetLeaseId || targetLeaseId === autoLease.leaseId) {
+        // Target not found (shouldn't happen after 14A) or it's the same lease.
+        continue
+      }
+ 
+      // Atomically move all child records from the AUTO lease to the real lease.
+      //
+      // Why a transaction: if the process crashes between the LeaseAsset update
+      // and the RentBilling update, we end up with a LeaseAsset pointing at one
+      // lease and RentBillings pointing at another. The ON DELETE CASCADE on
+      // LeaseAsset would then wipe the RentBillings when the AUTO lease is
+      // cleaned up. Wrapping all three moves in one transaction means it either
+      // fully succeeds or fully rolls back.
+      await prisma.$transaction([
+        prisma.leaseAsset.update({
+          where: { leaseId_assetId: { leaseId: autoLease.leaseId, assetId } },
+          data:  { leaseId: targetLeaseId },
+        }),
+        prisma.rentBilling.updateMany({
+          where: { leaseId: autoLease.leaseId, assetId },
+          data:  { leaseId: targetLeaseId },
+        }),
+        prisma.leaseAssetBaseRent.updateMany({
+          where: { leaseId: autoLease.leaseId, assetId },
+          data:  { leaseId: targetLeaseId },
+        }),
+       
+      ])
+     mergedAutoLeaseIds.add(autoLease.leaseId)   
+     mergedAutoToTarget.set(autoLease.leaseId, targetLeaseId)
+
+
+      // Update leaseIdMap so that Step 15 writes the LeaseAsset row to the
+      // correct lease. Without this, the key "AUTO-EME.1|tenant|date" would
+      // still resolve to the old AUTO leaseId, and Step 15 would try to upsert
+      // a LeaseAsset on a lease that no longer exists (or was just cleaned up).
+      for (const [k, v] of leaseIdMap.entries()) {
+        if (v === autoLease.leaseId) {
+          leaseIdMap.set(k, targetLeaseId)
+        }
+      }
+    }
+  }
+
+  for (const [autoLeaseId, targetLeaseId] of mergedAutoToTarget) {
+  await prisma.leaseDocument.updateMany({
+    where: { leaseId: autoLeaseId },
+    data:  { leaseId: targetLeaseId },
+  })
+}
+ 
+  // ── 14C: ZOMBIE CLEANUP ────────────────────────────────────────────────────
+  //
+  // Delete AUTO-* leases that have no LeaseAsset rows left. These are the ghost
+  // records left behind when every asset that was on an AUTO lease has been moved
+  // to a real-code lease by the merge pass above.
+  //
+  // Why scoped to AUTO-% only, not all empty leases:
+  //   A real-code lease can briefly have no LeaseAsset between the upsert in 14A
+  //   and Step 15 writing the LeaseAsset rows. Deleting all empty leases here
+  //   would wipe those. AUTO-* leases are exclusively created by our own importer
+  //   as placeholders, so it is always safe to remove the ones that are now empty.
+  //
+  // Why this runs before Step 15 and not after:
+  //   Step 15 uses leaseIdMap to write LeaseAssets. After the merge pass,
+  //   leaseIdMap already points AUTO-* keys to the real lease ID. So Step 15
+  //   will correctly write new LeaseAsset rows to the real lease, not the zombie.
+  //   The zombie has no assets and will never get any new ones — it is safe to
+  //   delete now.
+  if (mergedAutoLeaseIds.size > 0) {
+  await prisma.lease.deleteMany({
+    where: {
+      leaseId:     { in: [...mergedAutoLeaseIds] },
+      leaseAssets: { none: {} },   // re-confirm it's actually empty, not just "we touched it"
+      documents:   { none: {} },   // never cascade-delete a lease with a real document attached
+    },
+  })
+}
   // ── STEP 15: LEASE ASSETS ───────────────────────────────────────────────────
   const leaseAssetSet = new Set<string>()
   const leaseAssetOps: Prisma.PrismaPromise<any>[] = []
 
   for (const la of data.leaseAssets ?? []) {
     const assetId   = assetIdMap.get(la.assetMoaiCode)
-    const tenantKey = la.tenantSapClientId || la.tenantName
+    const tenantKey = la.tenantKey
     if (!assetId || !tenantKey) continue
     const tenantId  = tenantIdMap.get(tenantKey)
     if (!tenantId) continue
@@ -521,7 +751,7 @@ export async function importToDb(data: {
   const baseRentOps: Prisma.PrismaPromise<any>[] = []
   for (const bar of data.leaseAssetBaseRents ?? []) {
     const assetId   = assetIdMap.get(bar.assetMoaiCode)
-    const tenantKey = bar.tenantSapClientId || bar.tenantName
+    const tenantKey = bar.tenantKey
     if (!assetId || !tenantKey) continue
     const tenantId  = tenantIdMap.get(tenantKey)
     if (!tenantId) continue
@@ -544,7 +774,7 @@ export async function importToDb(data: {
   // ── STEP 16: LEASE DOCUMENTS ────────────────────────────────────────────────
   const leaseDocOps: Prisma.PrismaPromise<any>[] = []
   for (const doc of data.leaseDocuments ?? []) {
-    const tenantKey = doc.tenantSapClientId || doc.tenantName
+    const tenantKey = doc.tenantKey
     if (!tenantKey) continue
     const tenantId  = tenantIdMap.get(tenantKey)
     if (!tenantId) continue
@@ -575,7 +805,7 @@ export async function importToDb(data: {
   const billingOps: Prisma.PrismaPromise<any>[] = []
   for (const billing of data.rentBillings ?? []) {
     const assetId   = assetIdMap.get(billing.assetMoaiCode)
-    const tenantKey = billing.tenantSapClientId || billing.tenantName
+    const tenantKey = billing.tenantKey
     if (!assetId || !tenantKey) continue
     const tenantId  = tenantIdMap.get(tenantKey)
     if (!tenantId) continue

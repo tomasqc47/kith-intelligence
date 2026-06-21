@@ -13,6 +13,22 @@ export type AssetPin = {
   lng: number;
   state: string;
   address?: string;
+  grossSqm?: number;
+  constructionYear?: number;
+  developmentName?: string;
+};
+
+const STATE_LABELS: Record<string, string> = {
+  LEASED:      "Arrendado",
+  VACANT:      "Vago",
+  OCCUPIED:    "Ocupado",
+  BAILMENT:    "Comodato",
+  CEDED:       "Cedido",
+  LITIGATION:  "Litigioso",
+  CONDITIONED: "Condicionado",
+  CPCV:        "CPCV",
+  NEW_PROJECT: "Novo Projeto",
+  OPEN_SPACE:  "Espaço Aberto",
 };
 
 const STATE_COLORS: Record<string, string> = {
@@ -36,6 +52,37 @@ type Props = {
   onSelect?: (asset: AssetPin | null) => void;
 };
 
+const popupHTML = ({
+  moaiCode,
+  developmentName,
+  address,
+  grossSqm,
+  constructionYear,
+  state,
+  color,
+}: {
+  moaiCode: string;
+  developmentName?: string;
+  address?: string;
+  grossSqm?: number | string;
+  constructionYear?: number | string;
+  state: string;
+  color: string;
+}) => `
+  <div style="font-family:sans-serif;font-size:12px;background:#0f0f0f;border:1px solid #262626;border-radius:10px;padding:10px 14px;min-width:160px;">
+    ${developmentName ? `<div style="font-size:10px;color:#525252;font-weight:500;text-transform:uppercase;letter-spacing:0.05em;margin-bottom:2px">${developmentName}</div>` : ""}
+    <div style="font-weight:600;color:#f5f5f5;margin-bottom:4px">${moaiCode}</div>
+    ${address ? `<div style="color:#737373;font-size:11px">${address}</div>` : ""}
+    <div style="color:#737373;font-size:11px;margin-top:4px;display:flex;gap:10px;">
+      ${grossSqm ? `<span>${grossSqm} m²</span>` : ""}
+      ${constructionYear ? `<span>Construído em ${constructionYear}</span>` : ""}
+    </div>
+    <div style="margin-top:6px">
+      <span style="display:inline-block;padding:2px 8px;border-radius:999px;font-size:10px;font-weight:600;background:${color}18;color:${color};border:1px solid ${color}33;">${STATE_LABELS[state] ?? state}</span>
+    </div>
+  </div>
+`;
+
 export default function Map({
   assets,
   className = "",
@@ -47,6 +94,22 @@ export default function Map({
   const mapRef = useRef<mapboxgl.Map | null>(null);
   const popupRef = useRef<mapboxgl.Popup | null>(null);
   const [searchQuery, setSearchQuery] = useState("");
+
+  const toFeatures = (pins: AssetPin[]) =>
+    pins.map((a) => ({
+      type: "Feature" as const,
+      geometry: { type: "Point" as const, coordinates: [a.lng, a.lat] },
+      properties: {
+        id: a.id,
+        moaiCode: a.moaiCode,
+        state: a.state,
+        address: a.address ?? "",
+        grossSqm: a.grossSqm ?? "",
+        constructionYear: a.constructionYear ?? "",
+        developmentName: a.developmentName ?? "",
+        color: STATE_COLORS[a.state] ?? "#94a3b8",
+      },
+    }));
 
   // -------------------------
   // SEARCH LOGIC
@@ -80,15 +143,15 @@ export default function Map({
           className: "kith-popup",
         })
           .setLngLat([assetMatch.lng, assetMatch.lat])
-          .setHTML(`
-            <div style="font-family:sans-serif;font-size:12px;background:#0f0f0f;border:1px solid #262626;border-radius:10px;padding:10px 14px;min-width:160px;">
-              <div style="font-weight:600;color:#f5f5f5;margin-bottom:4px">${assetMatch.moaiCode}</div>
-              ${assetMatch.address ? `<div style="color:#737373;font-size:11px">${assetMatch.address}</div>` : ""}
-              <div style="margin-top:6px">
-                <span style="display:inline-block;padding:2px 8px;border-radius:999px;font-size:10px;font-weight:600;background:${color}18;color:${color};border:1px solid ${color}33;">${assetMatch.state}</span>
-              </div>
-            </div>
-          `)
+          .setHTML(popupHTML({
+            moaiCode: assetMatch.moaiCode,
+            developmentName: assetMatch.developmentName,
+            address: assetMatch.address,
+            grossSqm: assetMatch.grossSqm,
+            constructionYear: assetMatch.constructionYear,
+            state: assetMatch.state,
+            color,
+          }))
           .addTo(mapRef.current);
       }, 2300);
 
@@ -171,22 +234,10 @@ export default function Map({
             paint: {
               "fill-extrusion-color": "#1a1a2e",
               "fill-extrusion-height": [
-                "interpolate",
-                ["linear"],
-                ["zoom"],
-                13,
-                0,
-                13.5,
-                ["get", "height"],
+                "interpolate", ["linear"], ["zoom"], 13, 0, 13.5, ["get", "height"],
               ],
               "fill-extrusion-base": [
-                "interpolate",
-                ["linear"],
-                ["zoom"],
-                13,
-                0,
-                13.5,
-                ["get", "min_height"],
+                "interpolate", ["linear"], ["zoom"], 13, 0, 13.5, ["get", "min_height"],
               ],
               "fill-extrusion-opacity": 0.8,
             },
@@ -229,20 +280,7 @@ export default function Map({
       // Assets Source
       map.addSource("assets", {
         type: "geojson",
-        data: {
-          type: "FeatureCollection",
-          features: assets.map((a) => ({
-            type: "Feature",
-            geometry: { type: "Point", coordinates: [a.lng, a.lat] },
-            properties: {
-              id: a.id,
-              moaiCode: a.moaiCode,
-              state: a.state,
-              address: a.address ?? "",
-              color: STATE_COLORS[a.state] ?? "#94a3b8",
-            },
-          })),
-        },
+        data: { type: "FeatureCollection", features: toFeatures(assets) },
         cluster: true,
         clusterMaxZoom: 16,
         clusterRadius: 40,
@@ -337,9 +375,9 @@ export default function Map({
         const feature = e.features?.[0];
         if (!feature) return;
         const coords = (feature.geometry as any).coordinates as [number, number];
-        const { moaiCode, state, address, color, id } = feature.properties as any;
+        const { moaiCode, state, address, color, id, grossSqm, constructionYear, developmentName } =
+          feature.properties as any;
 
-        // Notify parent of selected asset
         const matchedAsset = assets.find((a) => a.id === id) ?? null;
         onSelect?.(matchedAsset);
 
@@ -361,15 +399,15 @@ export default function Map({
             className: "kith-popup",
           })
             .setLngLat(coords)
-            .setHTML(`
-              <div style="font-family:sans-serif;font-size:12px;background:#0f0f0f;border:1px solid #262626;border-radius:10px;padding:10px 14px;min-width:160px;">
-                <div style="font-weight:600;color:#f5f5f5;margin-bottom:4px">${moaiCode}</div>
-                ${address ? `<div style="color:#737373;font-size:11px">${address}</div>` : ""}
-                <div style="margin-top:6px">
-                  <span style="display:inline-block;padding:2px 8px;border-radius:999px;font-size:10px;font-weight:600;background:${color}18;color:${color};border:1px solid ${color}33;">${state}</span>
-                </div>
-              </div>
-            `)
+            .setHTML(popupHTML({
+              moaiCode,
+              developmentName: developmentName || undefined,
+              address: address || undefined,
+              grossSqm: grossSqm || undefined,
+              constructionYear: constructionYear || undefined,
+              state,
+              color,
+            }))
             .addTo(map);
         }, 1600);
       });
@@ -426,20 +464,7 @@ export default function Map({
     if (!map || !map.isStyleLoaded()) return;
     const source = map.getSource("assets") as mapboxgl.GeoJSONSource;
     if (source) {
-      source.setData({
-        type: "FeatureCollection",
-        features: assets.map((a) => ({
-          type: "Feature",
-          geometry: { type: "Point", coordinates: [a.lng, a.lat] },
-          properties: {
-            id: a.id,
-            moaiCode: a.moaiCode,
-            state: a.state,
-            address: a.address ?? "",
-            color: STATE_COLORS[a.state] ?? "#94a3b8",
-          },
-        })),
-      });
+      source.setData({ type: "FeatureCollection", features: toFeatures(assets) });
     }
   }, [assets]);
 
@@ -450,7 +475,7 @@ export default function Map({
         <form onSubmit={handleSearch} className="relative">
           <input
             type="text"
-            placeholder="Search Moai code or area..."
+            placeholder="Pesquisar código Moai ou área..."
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             className="w-full bg-[#0a0a0a]/70 backdrop-blur-md border border-white/10 text-white text-[12px] px-10 py-2.5 rounded-full shadow-2xl focus:outline-none focus:border-green-500/50 transition-all placeholder:text-neutral-500"
@@ -461,15 +486,15 @@ export default function Map({
             </svg>
           </div>
           {searchQuery && (
-             <button 
+            <button
               type="button"
               onClick={() => setSearchQuery("")}
               className="absolute right-4 top-1/2 -translate-y-1/2 text-neutral-500 hover:text-white"
-             >
-               <svg className="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            >
+              <svg className="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.5" d="M6 18L18 6M6 6l12 12" />
-               </svg>
-             </button>
+              </svg>
+            </button>
           )}
         </form>
       </div>
@@ -479,7 +504,7 @@ export default function Map({
         className={className}
         style={{ width: "100%", height: "100%" }}
       />
-      
+
       <style>{`
         .mapboxgl-popup-content {
           background: transparent !important;

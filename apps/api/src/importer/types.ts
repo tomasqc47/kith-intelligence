@@ -42,7 +42,8 @@ export interface MappedCondominium {
 
 // Per-asset financial terms agreed with the condominium.
 export interface MappedCondoAsset {
-  condoNif: string        // used to resolve the condominium FK
+  condoNif: string    ,    // used to resolve the condominium FK
+   condoName:           string     
   assetMoaiCode: string  // used to resolve the asset FK
   quota?: number
   reserveFundMonthly?: number
@@ -177,8 +178,10 @@ export interface MappedTenant {
 
 export interface MappedLease {
   contractCode?:      string
+  tenantKey: string 
   tenantSapClientId?: string  // optional — use tenantName if absent
   tenantName?:        string  // fallback tenant identifier
+  assetMoaiCode:      string
   leaseStart:         Date
   leaseEnd?:          Date
   termType:           string
@@ -192,6 +195,7 @@ export interface MappedLease {
 
 export interface MappedLeaseAsset {
   contractCode?:      string
+  tenantKey: string 
   tenantSapClientId?: string
   tenantName?:        string
   leaseStart:         Date
@@ -203,6 +207,7 @@ export interface MappedLeaseAsset {
 
 export interface MappedLeaseDocument {
   contractCode?:      string
+    tenantKey: string 
   tenantSapClientId?: string
   tenantName?:        string
   leaseStart:         Date
@@ -214,6 +219,7 @@ export interface MappedLeaseDocument {
 
 export interface MappedRentBilling {
   contractCode?:      string
+    tenantKey: string 
   tenantSapClientId?: string
   tenantName?:        string
   leaseStart:         Date
@@ -228,6 +234,7 @@ export interface MappedRentBilling {
 }
 export interface MappedLeaseAssetBaseRent {
   contractCode?:      string
+    tenantKey: string 
   tenantSapClientId?: string
   tenantName?:        string
   leaseStart:         Date

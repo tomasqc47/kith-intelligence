@@ -102,7 +102,10 @@ export async function upsertDimAssets(db: DbClient): Promise<number> {
       leaseAssets: {
         where: {
           lease: {
-            leaseEnd: null,  // active leases only
+            OR: [
+              { leaseEnd: null },
+              { leaseEnd: { gte: new Date() } } // Onde o fim é maior ou igual a hoje
+            ]
           },
         },
         include: {

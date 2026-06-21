@@ -1,4 +1,4 @@
-import { safeString, safeNumber, safeBoolean, safeDate } from './parse-xlsx.js'
+import { safeString, safeNumber, safeBoolean, safeDate, safeKey} from './parse-xlsx.js'
 import type {
   RawAssetRow,
   MappedAsset,
@@ -19,6 +19,10 @@ import type {
   ImportError,
   MappedLeaseAssetBaseRent
 } from './types.js'
+
+
+
+
 
 // ─── ENUMS ────────────────────────────────────────────────────────────────────
 
@@ -136,7 +140,7 @@ export function mapRows(rawRows: RawAssetRow[]): MapRowsResult {
     try {
 
       // ── REQUIRED ────────────────────────────────────────────────────────────
-      const moaiCode = safeString(row['moai_code'])
+      const moaiCode = safeKey(row['moai_code'])
       if (!moaiCode) {
         errors.push({ row: rowNumber, reason: 'Missing MOAI code — row skipped.' })
         skipped++
@@ -155,7 +159,7 @@ export function mapRows(rawRows: RawAssetRow[]): MapRowsResult {
       // Col 33: "owners" contains "1440 - EMERGE – MERE DEVELOPERS SA"
       // We use the full string as name and extract the numeric prefix as code.
       const ownerRaw  = safeString(row['owners'])
-      const ownerCode = ownerRaw ? extractOwnerCode(ownerRaw) : undefined
+      const ownerCode = ownerRaw ? safeKey(extractOwnerCode(ownerRaw)) : ' '
       const ownerName = ownerRaw ? extractOwnerName(ownerRaw) : undefined
 
       if (ownerCode && ownerName && !owners.has(ownerCode)) {
@@ -172,7 +176,7 @@ export function mapRows(rawRows: RawAssetRow[]): MapRowsResult {
 
       // Co-owner (optional second owner on the same row)
       const coOwnerRaw  = safeString(row['co_owner'])
-      const coOwnerCode = coOwnerRaw ? extractOwnerCode(coOwnerRaw) : undefined
+      const coOwnerCode = coOwnerRaw ? safeKey(extractOwnerCode(coOwnerRaw)) : ' '
       const coOwnerName = coOwnerRaw ? extractOwnerName(coOwnerRaw) : undefined
 
       if (coOwnerCode && coOwnerName) {
@@ -187,7 +191,7 @@ export function mapRows(rawRows: RawAssetRow[]): MapRowsResult {
       }
 
       // ── COST CENTER ──────────────────────────────────────────────────────────
-      const costCenterCode = safeString(row['cost_centers_code'])
+      const costCenterCode = safeKey(row['cost_centers_code'])
       // Col 116: "40207 - Edíficio Mota Galiza" — strip the code prefix for the name
       const costCenterRaw  = safeString(row['cost_centers'])
       const costCenterName = costCenterRaw ? extractOwnerName(costCenterRaw) : costCenterCode
@@ -345,21 +349,29 @@ if (appraisedValue && appraisalDate) {
 
       // ── CONDOMINIUM ──────────────────────────────────────────────────────────
       const condoName  = safeString(row['condo_name'])
-      const condoNif   = safeString(row['condo_nif'])
+      const condoNif   = safeKey(row['condo_nif'])
       const condoKey   = condoNif ?? condoName
 
-      if (condoName && condoKey && !condominiums.has(condoKey)) {
-        condominiums.set(condoKey, {
-          name:  condoName,
-          nif:   condoNif,
-          email: safeString(row['condo_email']),
-          phone: safeString(row['condo_cell']),
-        })
-      }
+      if (condoName && condoKey) {
+  const existing = condominiums.get(condoKey)
+  if (!existing) {
+    condominiums.set(condoKey, {
+      name:  condoName,
+      nif:   condoNif,
+      email: safeString(row['condo_email']),
+      phone: safeString(row['condo_cell']),
+    })
+  } else if (!existing.nif && condoNif) {
+    // Same condo, NIF just appeared — enrich the existing entry and re-key it
+    condominiums.delete(condoKey)
+    condominiums.set(condoNif, { ...existing, nif: condoNif })
+  }
+}
 
-      if (condoName && condoNif) {
+      if (condoName) {
         condoAssets.push({
           condoNif,
+          condoName,
           assetMoaiCode:      moaiCode,
           quota:              safeNumber(row['condo_quota']),
           reserveFundMonthly: safeNumber(row['condo_reserve']),
@@ -370,8 +382,9 @@ if (appraisedValue && appraisalDate) {
 
       // ── TENANT + LEASE + LEASE ASSET ─────────────────────────────────────────
       const tenantName    = safeString(row['tenants'])
-      const sapClientId   = safeString(row['sap_client_id']) ?? (row['sap_client_id'] != null ? String(row['sap_client_id']).trim() : undefined)
-      const contractCode  = safeString(row['contract_code'])
+      const sapClientId   = safeKey(row['sap_client_id']) ?? (row['sap_client_id'] != null ? String(row['sap_client_id']).trim() : undefined)
+      const rawCode = safeString(row['contract_code']);
+      const contractCode = rawCode ? safeKey(rawCode) : `AUTO-${moaiCode}`;
       const leaseStart    = safeDate(row['lease_start'])
       const leaseTermType = safeString(row['lease_term_type'])
 const baseRent = [...baseRentYearCols].reverse()
@@ -386,7 +399,7 @@ const baseRent = [...baseRentYearCols].reverse()
           
           // Tenant de-dup: prefer sapClientId as key, fall back to name.
           // The key is what import-to-db uses to look up the DB tenantId.
-          const tenantKey = sapClientId ?? tenantName
+          const tenantKey = sapClientId ?? tenantName.trim().toLocaleUpperCase();
           if (!tenants.has(tenantKey)) {
             tenants.set(tenantKey, {
               name:        tenantName,
@@ -401,8 +414,10 @@ const baseRent = [...baseRentYearCols].reverse()
           if (!leases.has(leaseKey)) {
             leases.set(leaseKey, {
               contractCode,
+              tenantKey,
               tenantSapClientId: sapClientId,   // undefined if no SAP ID
               tenantName,                        // always set — fallback for import-to-db
+              assetMoaiCode: moaiCode,
               leaseStart,
               leaseEnd:          safeDate(row['lease_end']),
               termType:          normTermType,
@@ -419,6 +434,7 @@ const baseRent = [...baseRentYearCols].reverse()
           if (baseRent != null) {
             leaseAssets.push({
               contractCode,
+              tenantKey,
               tenantSapClientId: sapClientId,
               tenantName,
               leaseStart,
@@ -435,6 +451,7 @@ for (const { colKey, year } of baseRentYearCols) {
   if (!yr) continue
   leaseAssetBaseRents.push({
     contractCode,
+    tenantKey,
     tenantSapClientId: sapClientId,
     tenantName,
     leaseStart,
@@ -462,6 +479,7 @@ for (const { colKey, year, month } of billingMonthCols) {
 
   rentBillings.push({
     contractCode,
+    tenantKey,
     tenantSapClientId: sapClientId,
     tenantName,
     leaseStart,

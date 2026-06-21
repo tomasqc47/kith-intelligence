@@ -16,6 +16,19 @@ const STATE_COLORS: Record<string, string> = {
   OPEN_SPACE: "#2dd4bf",
 };
 
+const STATE_LABELS: Record<string, string> = {
+  LEASED:      "Arrendado",
+  VACANT:      "Vago",
+  OCCUPIED:    "Ocupado",
+  BAILMENT:    "Comodato",
+  CEDED:       "Cedido",
+  LITIGATION:  "Litigioso",
+  CONDITIONED: "Condicionado",
+  CPCV:        "CPCV",
+  NEW_PROJECT: "Novo Projeto",
+  OPEN_SPACE:  "Espaço Aberto",
+};
+
 export default function MapClient({ assets = [] }: { assets: AssetPin[] }) {
   const [selectedAsset, setSelectedAsset] = useState<AssetPin | null>(null);
   const [activeFilters, setActiveFilters] = useState<Set<string>>(new Set());
@@ -63,7 +76,7 @@ export default function MapClient({ assets = [] }: { assets: AssetPin[] }) {
               left: 0,
               width: "100%",
               height: "120px",
-              background: `linear-gradient(180deg, transparent 0%, ${ "#22c55e"} 40%, ${ "#86efac"} 55%, ${ "#22c55e"} 70%, transparent 100%)`,
+              background: `linear-gradient(180deg, transparent 0%, ${"#22c55e"} 40%, ${"#86efac"} 55%, ${"#22c55e"} 70%, transparent 100%)`,
               filter: "blur(1px)",
               animation: "sidebar-beam-travel 3s linear infinite",
               transition: "background 0.6s ease",
@@ -73,7 +86,7 @@ export default function MapClient({ assets = [] }: { assets: AssetPin[] }) {
 
         <div>
           <p className="text-[11px] text-neutral-400 uppercase tracking-wider mb-1">
-            Total Assets
+            Total de Ativos
           </p>
           <p className="text-2xl font-semibold text-neutral-900 tracking-tight">
             {assets.length}
@@ -82,7 +95,7 @@ export default function MapClient({ assets = [] }: { assets: AssetPin[] }) {
 
         <div>
           <p className="text-[11px] text-neutral-400 uppercase tracking-wider mb-3">
-            Status Distribution
+            Distribuição por Estado
           </p>
           <div className="flex flex-col gap-1.5">
             {Object.entries(stateCounts)
@@ -111,7 +124,7 @@ export default function MapClient({ assets = [] }: { assets: AssetPin[] }) {
                       className="text-[12px] flex-1 truncate transition-colors"
                       style={{ color: isActive ? color : "#525252" }}
                     >
-                      {state}
+                      {STATE_LABELS[state] ?? state}
                     </span>
                     <span
                       className="text-[12px] font-semibold px-1.5 py-0.5 rounded transition-colors"

@@ -14,16 +14,22 @@ export default async function MapPage() {
       longitude: true,
       state: true,
       streetAddress: true,
+      grossFloorAreaSqm: true,
+      constructionYear: true,
+      developmentName : true,
     },
   });
 
   const pins = assets.map((a) => ({
     id: a.assetId.toString(),
     moaiCode: a.moaiCode,
-    lat: a.latitude!,
-    lng: a.longitude!,
+    lat: Number(a.latitude!),
+    lng: Number(a.longitude!),
     state: a.state,
     address: a.streetAddress ?? undefined,
+    grossSqm: a.grossFloorAreaSqm ? Number(a.grossFloorAreaSqm) : undefined,
+    constructionYear: a.constructionYear ? Number(a.constructionYear) : undefined,
+    developmentName: a.developmentName ?? undefined,   // ← new field
   }));
 
   return <MapClient assets={pins} />;
