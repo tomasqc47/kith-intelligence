@@ -24,7 +24,7 @@ export async function upsertFactRentBillings(db: DbClient): Promise<number> {
       billing_month, amount_due, amount_paid,
       status, paid_on,
       property_type, asset_state,
-      development_id, cost_centre_id, region,
+      development_id, cost_center_id, region,
       lease_term_type, lease_start, lease_end,
       updated_at
     )
@@ -81,7 +81,7 @@ export async function upsertFactCondoPayments(db: DbClient): Promise<number> {
       payment_id, condo_id, asset_id, date_id,
       payment_month, amount_due, amount_paid,
       status, paid_on,
-      development_id, cost_centre_id,
+      development_id, cost_center_id,
       updated_at
     )
     SELECT
@@ -129,7 +129,7 @@ export async function upsertFactAssetMonthlyCosts(db: DbClient): Promise<number>
       asset_id, date_id, cost_month,
       imi_monthly, insurance_monthly, maintenance_monthly,
       condo_fee_monthly, total_monthly_cost,
-      development_id, cost_centre_id,
+      development_id, cost_center_id,
       updated_at
     )
     SELECT
@@ -203,7 +203,7 @@ export async function upsertFactAssetMonthlySnapshots(db: DbClient): Promise<num
       total_cost,
       asset_state,
       active_lease_id, active_tenant_id, active_base_rent,
-      development_id, cost_centre_id, property_type, region,
+      development_id, cost_center_id, property_type, region,
       updated_at
     )
     SELECT

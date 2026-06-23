@@ -261,19 +261,20 @@ export async function computeLeaseExpiry(db: DbClient): Promise<number> {
     const hasOverdue = Number(overdueCount[0]?.cnt ?? 0) > 0
 
     let renewalLikelihood: string
-    if (lease.termType === 'NON_RENEWABLE') {
-      renewalLikelihood = 'LOW'
-    } else if (!isActive) {
-      renewalLikelihood = 'LOW'
-    } else if (hasOverdue) {
-      renewalLikelihood = 'LOW'
-    } else if (monthsRemaining !== null && monthsRemaining <= 2) {
-      renewalLikelihood = 'LOW'
-    } else if (lease.termType === 'RENEWABLE' && (monthsRemaining ?? 0) > 6 && !hasOverdue) {
-      renewalLikelihood = 'HIGH'
+     if (lease.termType === 'NON_RENEWABLE' || !isActive) {
+      renewalLikelihood = 'LOW';
+    } else if (lease.termType === 'RENEWABLE') {
+      // Se é renovável e não há dívida, a probabilidade é alta por defeito
+      renewalLikelihood = (monthsRemaining !== null && monthsRemaining <= 1) ? 'MEDIUM' : 'HIGH';
     } else {
-      renewalLikelihood = 'MEDIUM'
+      // Para contratos de prazo fixo (não automáticos)
+      if (monthsRemaining !== null && monthsRemaining <= 3) {
+        renewalLikelihood = 'LOW'; // Se faltam 3 meses e não renovou, o risco é real
+      } else {
+        renewalLikelihood = 'MEDIUM';
+      }
     }
+   
 
     const data = {
       assetId:                  lease.assetId,

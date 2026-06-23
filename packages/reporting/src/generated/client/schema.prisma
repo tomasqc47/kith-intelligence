@@ -87,7 +87,7 @@ model DimAsset {
   latitude        Float?
   longitude       Float?
 
-  // Cost centre
+  // Cost center
   costCenterId   BigInt? @map("cost_center_id")
   costCenterCode String? @map("cost_center_code")
   costCenterName String? @map("cost_center_name")
@@ -179,8 +179,8 @@ model DimAsset {
   primaryOwnerName String? @map("primary_owner_name")
 
   // Current tenant (derived by ETL from active lease)
-  currentTenantId   BigInt? @map("current_tenant_id")
-  currentTenantName String? @map("current_tenant_name")
+  tenantId   BigInt? @map("tenant_id")
+  tenantName String? @map("tenant_name")
 
   updatedAt DateTime @updatedAt @map("updated_at")
 
@@ -255,9 +255,9 @@ model DimDevelopment {
   @@schema("dashboard")
 }
 
-// [ETL-UPSERT] One row per cost centre.
-model DimCostCentre {
-  costCentreId BigInt   @id @map("cost_centre_id")
+// [ETL-UPSERT] One row per cost center.
+model DimCostCenter {
+  costCenterId BigInt   @id @map("cost_center_id")
   code         String   @unique
   name         String
   annualBudget Decimal? @map("annual_budget") @db.Decimal(14, 2)
@@ -265,7 +265,7 @@ model DimCostCentre {
   // Aggregated KPIs — MOVED TO POWER BI DAX
   // All of the below are simple aggregations or ratios Power BI can compute
   // from FactRentBilling, FactAssetMonthlyCost, and DimAsset directly.
-  // DAX measures: totalAssets = COUNTROWS(FILTER(DimAsset, costCentreId = ...))
+  // DAX measures: totalAssets = COUNTROWS(FILTER(DimAsset, costCenterId = ...))
   // totalAssets        Int      @default(0) @map("total_assets")
   // DAX measures: leasedAssets = COUNTROWS(FILTER(DimAsset, state = "LEASED"))
   // leasedAssets       Int      @default(0) @map("leased_assets")
@@ -280,7 +280,7 @@ model DimCostCentre {
 
   updatedAt DateTime @updatedAt @map("updated_at")
 
-  @@map("dim_cost_centres")
+  @@map("dim_cost_centers")
   @@schema("dashboard")
 }
 
@@ -349,7 +349,7 @@ model FactRentBilling {
   propertyType  String  @map("property_type")
   assetState    String  @map("asset_state")
   developmentId BigInt? @map("development_id")
-  costCentreId  BigInt? @map("cost_centre_id")
+  costCenterId  BigInt? @map("cost_center_id")
   region        String?
 
   // Lease context
@@ -374,7 +374,7 @@ model FactRentBilling {
   @@index([dateId])
   @@index([status])
   @@index([developmentId, billingMonth(sort: Desc)])
-  @@index([costCentreId, billingMonth(sort: Desc)])
+  @@index([costCenterId, billingMonth(sort: Desc)])
   @@map("fact_rent_billings")
   @@schema("dashboard")
 }
@@ -397,7 +397,7 @@ model FactCondoPayment {
 
   // Denormalised — kept for fast slicing
   developmentId BigInt? @map("development_id")
-  costCentreId  BigInt? @map("cost_centre_id")
+  costCenterId  BigInt? @map("cost_center_id")
 
   updatedAt DateTime @updatedAt @map("updated_at")
 
@@ -430,7 +430,7 @@ model FactAssetMonthlyCost {
 
   // Denormalised — kept for fast slicing
   developmentId BigInt? @map("development_id")
-  costCentreId  BigInt? @map("cost_centre_id")
+  costCenterId  BigInt? @map("cost_center_id")
 
   updatedAt DateTime @updatedAt @map("updated_at")
 
@@ -439,7 +439,7 @@ model FactAssetMonthlyCost {
 
   @@unique([assetId, costMonth])
   @@index([assetId, costMonth(sort: Desc)])
-  @@index([costCentreId, costMonth(sort: Desc)])
+  @@index([costCenterId, costMonth(sort: Desc)])
   @@map("fact_asset_monthly_costs")
   @@schema("dashboard")
 }
@@ -479,7 +479,7 @@ model FactAssetMonthlySnapshot {
 
   // Denormalised — kept for fast slicing
   developmentId BigInt? @map("development_id")
-  costCentreId  BigInt? @map("cost_centre_id")
+  costCenterId  BigInt? @map("cost_center_id")
   propertyType  String  @map("property_type")
   region        String?
 
@@ -491,7 +491,7 @@ model FactAssetMonthlySnapshot {
   @@unique([assetId, snapshotMonth])
   @@index([assetId, snapshotMonth(sort: Desc)])
   @@index([developmentId, snapshotMonth(sort: Desc)])
-  @@index([costCentreId, snapshotMonth(sort: Desc)])
+  @@index([costCenterId, snapshotMonth(sort: Desc)])
   @@map("fact_asset_monthly_snapshots")
   @@schema("dashboard")
 }

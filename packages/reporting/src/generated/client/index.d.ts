@@ -34,10 +34,10 @@ export type DimTenant = $Result.DefaultSelection<Prisma.$DimTenantPayload>
  */
 export type DimDevelopment = $Result.DefaultSelection<Prisma.$DimDevelopmentPayload>
 /**
- * Model DimCostCentre
+ * Model DimCostCenter
  * 
  */
-export type DimCostCentre = $Result.DefaultSelection<Prisma.$DimCostCentrePayload>
+export type DimCostCenter = $Result.DefaultSelection<Prisma.$DimCostCenterPayload>
 /**
  * Model DimCondominium
  * 
@@ -268,14 +268,14 @@ export class PrismaClient<
   get dimDevelopment(): Prisma.DimDevelopmentDelegate<ExtArgs, ClientOptions>;
 
   /**
-   * `prisma.dimCostCentre`: Exposes CRUD operations for the **DimCostCentre** model.
+   * `prisma.dimCostCenter`: Exposes CRUD operations for the **DimCostCenter** model.
     * Example usage:
     * ```ts
-    * // Fetch zero or more DimCostCentres
-    * const dimCostCentres = await prisma.dimCostCentre.findMany()
+    * // Fetch zero or more DimCostCenters
+    * const dimCostCenters = await prisma.dimCostCenter.findMany()
     * ```
     */
-  get dimCostCentre(): Prisma.DimCostCentreDelegate<ExtArgs, ClientOptions>;
+  get dimCostCenter(): Prisma.DimCostCenterDelegate<ExtArgs, ClientOptions>;
 
   /**
    * `prisma.dimCondominium`: Exposes CRUD operations for the **DimCondominium** model.
@@ -861,7 +861,7 @@ export namespace Prisma {
     DimAsset: 'DimAsset',
     DimTenant: 'DimTenant',
     DimDevelopment: 'DimDevelopment',
-    DimCostCentre: 'DimCostCentre',
+    DimCostCenter: 'DimCostCenter',
     DimCondominium: 'DimCondominium',
     FactRentBilling: 'FactRentBilling',
     FactCondoPayment: 'FactCondoPayment',
@@ -894,7 +894,7 @@ export namespace Prisma {
       omit: GlobalOmitOptions
     }
     meta: {
-      modelProps: "dimDate" | "dimAsset" | "dimTenant" | "dimDevelopment" | "dimCostCentre" | "dimCondominium" | "factRentBilling" | "factCondoPayment" | "factAssetMonthlyCost" | "factAssetMonthlySnapshot" | "martRentTrend" | "martVacancyPeriod" | "martLeaseExpiry" | "martAssetScores" | "martAmenityImpact" | "martAssetTenantHistory" | "martAssetValueHistory" | "martTotalReturn" | "etlRun"
+      modelProps: "dimDate" | "dimAsset" | "dimTenant" | "dimDevelopment" | "dimCostCenter" | "dimCondominium" | "factRentBilling" | "factCondoPayment" | "factAssetMonthlyCost" | "factAssetMonthlySnapshot" | "martRentTrend" | "martVacancyPeriod" | "martLeaseExpiry" | "martAssetScores" | "martAmenityImpact" | "martAssetTenantHistory" | "martAssetValueHistory" | "martTotalReturn" | "etlRun"
       txIsolationLevel: Prisma.TransactionIsolationLevel
     }
     model: {
@@ -1194,77 +1194,77 @@ export namespace Prisma {
           }
         }
       }
-      DimCostCentre: {
-        payload: Prisma.$DimCostCentrePayload<ExtArgs>
-        fields: Prisma.DimCostCentreFieldRefs
+      DimCostCenter: {
+        payload: Prisma.$DimCostCenterPayload<ExtArgs>
+        fields: Prisma.DimCostCenterFieldRefs
         operations: {
           findUnique: {
-            args: Prisma.DimCostCentreFindUniqueArgs<ExtArgs>
-            result: $Utils.PayloadToResult<Prisma.$DimCostCentrePayload> | null
+            args: Prisma.DimCostCenterFindUniqueArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$DimCostCenterPayload> | null
           }
           findUniqueOrThrow: {
-            args: Prisma.DimCostCentreFindUniqueOrThrowArgs<ExtArgs>
-            result: $Utils.PayloadToResult<Prisma.$DimCostCentrePayload>
+            args: Prisma.DimCostCenterFindUniqueOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$DimCostCenterPayload>
           }
           findFirst: {
-            args: Prisma.DimCostCentreFindFirstArgs<ExtArgs>
-            result: $Utils.PayloadToResult<Prisma.$DimCostCentrePayload> | null
+            args: Prisma.DimCostCenterFindFirstArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$DimCostCenterPayload> | null
           }
           findFirstOrThrow: {
-            args: Prisma.DimCostCentreFindFirstOrThrowArgs<ExtArgs>
-            result: $Utils.PayloadToResult<Prisma.$DimCostCentrePayload>
+            args: Prisma.DimCostCenterFindFirstOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$DimCostCenterPayload>
           }
           findMany: {
-            args: Prisma.DimCostCentreFindManyArgs<ExtArgs>
-            result: $Utils.PayloadToResult<Prisma.$DimCostCentrePayload>[]
+            args: Prisma.DimCostCenterFindManyArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$DimCostCenterPayload>[]
           }
           create: {
-            args: Prisma.DimCostCentreCreateArgs<ExtArgs>
-            result: $Utils.PayloadToResult<Prisma.$DimCostCentrePayload>
+            args: Prisma.DimCostCenterCreateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$DimCostCenterPayload>
           }
           createMany: {
-            args: Prisma.DimCostCentreCreateManyArgs<ExtArgs>
+            args: Prisma.DimCostCenterCreateManyArgs<ExtArgs>
             result: BatchPayload
           }
           createManyAndReturn: {
-            args: Prisma.DimCostCentreCreateManyAndReturnArgs<ExtArgs>
-            result: $Utils.PayloadToResult<Prisma.$DimCostCentrePayload>[]
+            args: Prisma.DimCostCenterCreateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$DimCostCenterPayload>[]
           }
           delete: {
-            args: Prisma.DimCostCentreDeleteArgs<ExtArgs>
-            result: $Utils.PayloadToResult<Prisma.$DimCostCentrePayload>
+            args: Prisma.DimCostCenterDeleteArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$DimCostCenterPayload>
           }
           update: {
-            args: Prisma.DimCostCentreUpdateArgs<ExtArgs>
-            result: $Utils.PayloadToResult<Prisma.$DimCostCentrePayload>
+            args: Prisma.DimCostCenterUpdateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$DimCostCenterPayload>
           }
           deleteMany: {
-            args: Prisma.DimCostCentreDeleteManyArgs<ExtArgs>
+            args: Prisma.DimCostCenterDeleteManyArgs<ExtArgs>
             result: BatchPayload
           }
           updateMany: {
-            args: Prisma.DimCostCentreUpdateManyArgs<ExtArgs>
+            args: Prisma.DimCostCenterUpdateManyArgs<ExtArgs>
             result: BatchPayload
           }
           updateManyAndReturn: {
-            args: Prisma.DimCostCentreUpdateManyAndReturnArgs<ExtArgs>
-            result: $Utils.PayloadToResult<Prisma.$DimCostCentrePayload>[]
+            args: Prisma.DimCostCenterUpdateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$DimCostCenterPayload>[]
           }
           upsert: {
-            args: Prisma.DimCostCentreUpsertArgs<ExtArgs>
-            result: $Utils.PayloadToResult<Prisma.$DimCostCentrePayload>
+            args: Prisma.DimCostCenterUpsertArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$DimCostCenterPayload>
           }
           aggregate: {
-            args: Prisma.DimCostCentreAggregateArgs<ExtArgs>
-            result: $Utils.Optional<AggregateDimCostCentre>
+            args: Prisma.DimCostCenterAggregateArgs<ExtArgs>
+            result: $Utils.Optional<AggregateDimCostCenter>
           }
           groupBy: {
-            args: Prisma.DimCostCentreGroupByArgs<ExtArgs>
-            result: $Utils.Optional<DimCostCentreGroupByOutputType>[]
+            args: Prisma.DimCostCenterGroupByArgs<ExtArgs>
+            result: $Utils.Optional<DimCostCenterGroupByOutputType>[]
           }
           count: {
-            args: Prisma.DimCostCentreCountArgs<ExtArgs>
-            result: $Utils.Optional<DimCostCentreCountAggregateOutputType> | number
+            args: Prisma.DimCostCenterCountArgs<ExtArgs>
+            result: $Utils.Optional<DimCostCenterCountAggregateOutputType> | number
           }
         }
       }
@@ -2404,7 +2404,7 @@ export namespace Prisma {
     dimAsset?: DimAssetOmit
     dimTenant?: DimTenantOmit
     dimDevelopment?: DimDevelopmentOmit
-    dimCostCentre?: DimCostCentreOmit
+    dimCostCenter?: DimCostCenterOmit
     dimCondominium?: DimCondominiumOmit
     factRentBilling?: FactRentBillingOmit
     factCondoPayment?: FactCondoPaymentOmit
@@ -4059,7 +4059,7 @@ export namespace Prisma {
     impairments: Decimal | null
     referenceValue: Decimal | null
     docAvailableCount: number | null
-    currentTenantId: number | null
+    tenantId: number | null
   }
 
   export type DimAssetSumAggregateOutputType = {
@@ -4083,7 +4083,7 @@ export namespace Prisma {
     impairments: Decimal | null
     referenceValue: Decimal | null
     docAvailableCount: number | null
-    currentTenantId: bigint | null
+    tenantId: bigint | null
   }
 
   export type DimAssetMinAggregateOutputType = {
@@ -4145,8 +4145,8 @@ export namespace Prisma {
     energyClass: string | null
     primaryOwnerCode: string | null
     primaryOwnerName: string | null
-    currentTenantId: bigint | null
-    currentTenantName: string | null
+    tenantId: bigint | null
+    tenantName: string | null
     updatedAt: Date | null
   }
 
@@ -4209,8 +4209,8 @@ export namespace Prisma {
     energyClass: string | null
     primaryOwnerCode: string | null
     primaryOwnerName: string | null
-    currentTenantId: bigint | null
-    currentTenantName: string | null
+    tenantId: bigint | null
+    tenantName: string | null
     updatedAt: Date | null
   }
 
@@ -4273,8 +4273,8 @@ export namespace Prisma {
     energyClass: number
     primaryOwnerCode: number
     primaryOwnerName: number
-    currentTenantId: number
-    currentTenantName: number
+    tenantId: number
+    tenantName: number
     updatedAt: number
     _all: number
   }
@@ -4301,7 +4301,7 @@ export namespace Prisma {
     impairments?: true
     referenceValue?: true
     docAvailableCount?: true
-    currentTenantId?: true
+    tenantId?: true
   }
 
   export type DimAssetSumAggregateInputType = {
@@ -4325,7 +4325,7 @@ export namespace Prisma {
     impairments?: true
     referenceValue?: true
     docAvailableCount?: true
-    currentTenantId?: true
+    tenantId?: true
   }
 
   export type DimAssetMinAggregateInputType = {
@@ -4387,8 +4387,8 @@ export namespace Prisma {
     energyClass?: true
     primaryOwnerCode?: true
     primaryOwnerName?: true
-    currentTenantId?: true
-    currentTenantName?: true
+    tenantId?: true
+    tenantName?: true
     updatedAt?: true
   }
 
@@ -4451,8 +4451,8 @@ export namespace Prisma {
     energyClass?: true
     primaryOwnerCode?: true
     primaryOwnerName?: true
-    currentTenantId?: true
-    currentTenantName?: true
+    tenantId?: true
+    tenantName?: true
     updatedAt?: true
   }
 
@@ -4515,8 +4515,8 @@ export namespace Prisma {
     energyClass?: true
     primaryOwnerCode?: true
     primaryOwnerName?: true
-    currentTenantId?: true
-    currentTenantName?: true
+    tenantId?: true
+    tenantName?: true
     updatedAt?: true
     _all?: true
   }
@@ -4666,8 +4666,8 @@ export namespace Prisma {
     energyClass: string | null
     primaryOwnerCode: string | null
     primaryOwnerName: string | null
-    currentTenantId: bigint | null
-    currentTenantName: string | null
+    tenantId: bigint | null
+    tenantName: string | null
     updatedAt: Date
     _count: DimAssetCountAggregateOutputType | null
     _avg: DimAssetAvgAggregateOutputType | null
@@ -4749,8 +4749,8 @@ export namespace Prisma {
     energyClass?: boolean
     primaryOwnerCode?: boolean
     primaryOwnerName?: boolean
-    currentTenantId?: boolean
-    currentTenantName?: boolean
+    tenantId?: boolean
+    tenantName?: boolean
     updatedAt?: boolean
     rentBillings?: boolean | DimAsset$rentBillingsArgs<ExtArgs>
     condoPayments?: boolean | DimAsset$condoPaymentsArgs<ExtArgs>
@@ -4826,8 +4826,8 @@ export namespace Prisma {
     energyClass?: boolean
     primaryOwnerCode?: boolean
     primaryOwnerName?: boolean
-    currentTenantId?: boolean
-    currentTenantName?: boolean
+    tenantId?: boolean
+    tenantName?: boolean
     updatedAt?: boolean
   }, ExtArgs["result"]["dimAsset"]>
 
@@ -4890,8 +4890,8 @@ export namespace Prisma {
     energyClass?: boolean
     primaryOwnerCode?: boolean
     primaryOwnerName?: boolean
-    currentTenantId?: boolean
-    currentTenantName?: boolean
+    tenantId?: boolean
+    tenantName?: boolean
     updatedAt?: boolean
   }, ExtArgs["result"]["dimAsset"]>
 
@@ -4954,12 +4954,12 @@ export namespace Prisma {
     energyClass?: boolean
     primaryOwnerCode?: boolean
     primaryOwnerName?: boolean
-    currentTenantId?: boolean
-    currentTenantName?: boolean
+    tenantId?: boolean
+    tenantName?: boolean
     updatedAt?: boolean
   }
 
-  export type DimAssetOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"assetId" | "moaiCode" | "company" | "assetClassCode" | "assetClassName" | "propertyType" | "propertyUse" | "state" | "strategy" | "developmentId" | "developmentName" | "lot" | "floor" | "streetAddress" | "postalCode" | "subRegion1" | "subRegion2" | "region" | "country" | "latitude" | "longitude" | "costCenterId" | "costCenterCode" | "costCenterName" | "grossFloorAreaSqm" | "netAreaSqm" | "landAreaSqm" | "constructionYear" | "bookValue" | "appraisalValue" | "appraisalDate" | "sellingPrice" | "taxableValue" | "annualImiValue" | "annualInsurance" | "annualMaintenance" | "monthlyCondoCost" | "impairments" | "referenceValue" | "okToSell" | "financingGuarantee" | "hasGarage" | "hasParkingSpot" | "hasAirConditioning" | "hasSolarPanels" | "hasHeatPump" | "hasWallbox" | "hasBalcony" | "hasTerrace" | "hasEquippedKitchen" | "hasCentralHeating" | "hasCctv" | "hasDoorman" | "hasHomeAutomation" | "docAvailableCount" | "energyClass" | "primaryOwnerCode" | "primaryOwnerName" | "currentTenantId" | "currentTenantName" | "updatedAt", ExtArgs["result"]["dimAsset"]>
+  export type DimAssetOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"assetId" | "moaiCode" | "company" | "assetClassCode" | "assetClassName" | "propertyType" | "propertyUse" | "state" | "strategy" | "developmentId" | "developmentName" | "lot" | "floor" | "streetAddress" | "postalCode" | "subRegion1" | "subRegion2" | "region" | "country" | "latitude" | "longitude" | "costCenterId" | "costCenterCode" | "costCenterName" | "grossFloorAreaSqm" | "netAreaSqm" | "landAreaSqm" | "constructionYear" | "bookValue" | "appraisalValue" | "appraisalDate" | "sellingPrice" | "taxableValue" | "annualImiValue" | "annualInsurance" | "annualMaintenance" | "monthlyCondoCost" | "impairments" | "referenceValue" | "okToSell" | "financingGuarantee" | "hasGarage" | "hasParkingSpot" | "hasAirConditioning" | "hasSolarPanels" | "hasHeatPump" | "hasWallbox" | "hasBalcony" | "hasTerrace" | "hasEquippedKitchen" | "hasCentralHeating" | "hasCctv" | "hasDoorman" | "hasHomeAutomation" | "docAvailableCount" | "energyClass" | "primaryOwnerCode" | "primaryOwnerName" | "tenantId" | "tenantName" | "updatedAt", ExtArgs["result"]["dimAsset"]>
   export type DimAssetInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     rentBillings?: boolean | DimAsset$rentBillingsArgs<ExtArgs>
     condoPayments?: boolean | DimAsset$condoPaymentsArgs<ExtArgs>
@@ -5053,8 +5053,8 @@ export namespace Prisma {
       energyClass: string | null
       primaryOwnerCode: string | null
       primaryOwnerName: string | null
-      currentTenantId: bigint | null
-      currentTenantName: string | null
+      tenantId: bigint | null
+      tenantName: string | null
       updatedAt: Date
     }, ExtArgs["result"]["dimAsset"]>
     composites: {}
@@ -5549,8 +5549,8 @@ export namespace Prisma {
     readonly energyClass: FieldRef<"DimAsset", 'String'>
     readonly primaryOwnerCode: FieldRef<"DimAsset", 'String'>
     readonly primaryOwnerName: FieldRef<"DimAsset", 'String'>
-    readonly currentTenantId: FieldRef<"DimAsset", 'BigInt'>
-    readonly currentTenantName: FieldRef<"DimAsset", 'String'>
+    readonly tenantId: FieldRef<"DimAsset", 'BigInt'>
+    readonly tenantName: FieldRef<"DimAsset", 'String'>
     readonly updatedAt: FieldRef<"DimAsset", 'DateTime'>
   }
     
@@ -8478,45 +8478,45 @@ export namespace Prisma {
 
 
   /**
-   * Model DimCostCentre
+   * Model DimCostCenter
    */
 
-  export type AggregateDimCostCentre = {
-    _count: DimCostCentreCountAggregateOutputType | null
-    _avg: DimCostCentreAvgAggregateOutputType | null
-    _sum: DimCostCentreSumAggregateOutputType | null
-    _min: DimCostCentreMinAggregateOutputType | null
-    _max: DimCostCentreMaxAggregateOutputType | null
+  export type AggregateDimCostCenter = {
+    _count: DimCostCenterCountAggregateOutputType | null
+    _avg: DimCostCenterAvgAggregateOutputType | null
+    _sum: DimCostCenterSumAggregateOutputType | null
+    _min: DimCostCenterMinAggregateOutputType | null
+    _max: DimCostCenterMaxAggregateOutputType | null
   }
 
-  export type DimCostCentreAvgAggregateOutputType = {
-    costCentreId: number | null
+  export type DimCostCenterAvgAggregateOutputType = {
+    costCenterId: number | null
     annualBudget: Decimal | null
   }
 
-  export type DimCostCentreSumAggregateOutputType = {
-    costCentreId: bigint | null
+  export type DimCostCenterSumAggregateOutputType = {
+    costCenterId: bigint | null
     annualBudget: Decimal | null
   }
 
-  export type DimCostCentreMinAggregateOutputType = {
-    costCentreId: bigint | null
+  export type DimCostCenterMinAggregateOutputType = {
+    costCenterId: bigint | null
     code: string | null
     name: string | null
     annualBudget: Decimal | null
     updatedAt: Date | null
   }
 
-  export type DimCostCentreMaxAggregateOutputType = {
-    costCentreId: bigint | null
+  export type DimCostCenterMaxAggregateOutputType = {
+    costCenterId: bigint | null
     code: string | null
     name: string | null
     annualBudget: Decimal | null
     updatedAt: Date | null
   }
 
-  export type DimCostCentreCountAggregateOutputType = {
-    costCentreId: number
+  export type DimCostCenterCountAggregateOutputType = {
+    costCenterId: number
     code: number
     name: number
     annualBudget: number
@@ -8525,34 +8525,34 @@ export namespace Prisma {
   }
 
 
-  export type DimCostCentreAvgAggregateInputType = {
-    costCentreId?: true
+  export type DimCostCenterAvgAggregateInputType = {
+    costCenterId?: true
     annualBudget?: true
   }
 
-  export type DimCostCentreSumAggregateInputType = {
-    costCentreId?: true
+  export type DimCostCenterSumAggregateInputType = {
+    costCenterId?: true
     annualBudget?: true
   }
 
-  export type DimCostCentreMinAggregateInputType = {
-    costCentreId?: true
+  export type DimCostCenterMinAggregateInputType = {
+    costCenterId?: true
     code?: true
     name?: true
     annualBudget?: true
     updatedAt?: true
   }
 
-  export type DimCostCentreMaxAggregateInputType = {
-    costCentreId?: true
+  export type DimCostCenterMaxAggregateInputType = {
+    costCenterId?: true
     code?: true
     name?: true
     annualBudget?: true
     updatedAt?: true
   }
 
-  export type DimCostCentreCountAggregateInputType = {
-    costCentreId?: true
+  export type DimCostCenterCountAggregateInputType = {
+    costCenterId?: true
     code?: true
     name?: true
     annualBudget?: true
@@ -8560,293 +8560,293 @@ export namespace Prisma {
     _all?: true
   }
 
-  export type DimCostCentreAggregateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+  export type DimCostCenterAggregateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     /**
-     * Filter which DimCostCentre to aggregate.
+     * Filter which DimCostCenter to aggregate.
      */
-    where?: DimCostCentreWhereInput
+    where?: DimCostCenterWhereInput
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
      * 
-     * Determine the order of DimCostCentres to fetch.
+     * Determine the order of DimCostCenters to fetch.
      */
-    orderBy?: DimCostCentreOrderByWithRelationInput | DimCostCentreOrderByWithRelationInput[]
+    orderBy?: DimCostCenterOrderByWithRelationInput | DimCostCenterOrderByWithRelationInput[]
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
      * 
      * Sets the start position
      */
-    cursor?: DimCostCentreWhereUniqueInput
+    cursor?: DimCostCenterWhereUniqueInput
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
      * 
-     * Take `±n` DimCostCentres from the position of the cursor.
+     * Take `±n` DimCostCenters from the position of the cursor.
      */
     take?: number
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
      * 
-     * Skip the first `n` DimCostCentres.
+     * Skip the first `n` DimCostCenters.
      */
     skip?: number
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
      * 
-     * Count returned DimCostCentres
+     * Count returned DimCostCenters
     **/
-    _count?: true | DimCostCentreCountAggregateInputType
+    _count?: true | DimCostCenterCountAggregateInputType
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
      * 
      * Select which fields to average
     **/
-    _avg?: DimCostCentreAvgAggregateInputType
+    _avg?: DimCostCenterAvgAggregateInputType
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
      * 
      * Select which fields to sum
     **/
-    _sum?: DimCostCentreSumAggregateInputType
+    _sum?: DimCostCenterSumAggregateInputType
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
      * 
      * Select which fields to find the minimum value
     **/
-    _min?: DimCostCentreMinAggregateInputType
+    _min?: DimCostCenterMinAggregateInputType
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
      * 
      * Select which fields to find the maximum value
     **/
-    _max?: DimCostCentreMaxAggregateInputType
+    _max?: DimCostCenterMaxAggregateInputType
   }
 
-  export type GetDimCostCentreAggregateType<T extends DimCostCentreAggregateArgs> = {
-        [P in keyof T & keyof AggregateDimCostCentre]: P extends '_count' | 'count'
+  export type GetDimCostCenterAggregateType<T extends DimCostCenterAggregateArgs> = {
+        [P in keyof T & keyof AggregateDimCostCenter]: P extends '_count' | 'count'
       ? T[P] extends true
         ? number
-        : GetScalarType<T[P], AggregateDimCostCentre[P]>
-      : GetScalarType<T[P], AggregateDimCostCentre[P]>
+        : GetScalarType<T[P], AggregateDimCostCenter[P]>
+      : GetScalarType<T[P], AggregateDimCostCenter[P]>
   }
 
 
 
 
-  export type DimCostCentreGroupByArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
-    where?: DimCostCentreWhereInput
-    orderBy?: DimCostCentreOrderByWithAggregationInput | DimCostCentreOrderByWithAggregationInput[]
-    by: DimCostCentreScalarFieldEnum[] | DimCostCentreScalarFieldEnum
-    having?: DimCostCentreScalarWhereWithAggregatesInput
+  export type DimCostCenterGroupByArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: DimCostCenterWhereInput
+    orderBy?: DimCostCenterOrderByWithAggregationInput | DimCostCenterOrderByWithAggregationInput[]
+    by: DimCostCenterScalarFieldEnum[] | DimCostCenterScalarFieldEnum
+    having?: DimCostCenterScalarWhereWithAggregatesInput
     take?: number
     skip?: number
-    _count?: DimCostCentreCountAggregateInputType | true
-    _avg?: DimCostCentreAvgAggregateInputType
-    _sum?: DimCostCentreSumAggregateInputType
-    _min?: DimCostCentreMinAggregateInputType
-    _max?: DimCostCentreMaxAggregateInputType
+    _count?: DimCostCenterCountAggregateInputType | true
+    _avg?: DimCostCenterAvgAggregateInputType
+    _sum?: DimCostCenterSumAggregateInputType
+    _min?: DimCostCenterMinAggregateInputType
+    _max?: DimCostCenterMaxAggregateInputType
   }
 
-  export type DimCostCentreGroupByOutputType = {
-    costCentreId: bigint
+  export type DimCostCenterGroupByOutputType = {
+    costCenterId: bigint
     code: string
     name: string
     annualBudget: Decimal | null
     updatedAt: Date
-    _count: DimCostCentreCountAggregateOutputType | null
-    _avg: DimCostCentreAvgAggregateOutputType | null
-    _sum: DimCostCentreSumAggregateOutputType | null
-    _min: DimCostCentreMinAggregateOutputType | null
-    _max: DimCostCentreMaxAggregateOutputType | null
+    _count: DimCostCenterCountAggregateOutputType | null
+    _avg: DimCostCenterAvgAggregateOutputType | null
+    _sum: DimCostCenterSumAggregateOutputType | null
+    _min: DimCostCenterMinAggregateOutputType | null
+    _max: DimCostCenterMaxAggregateOutputType | null
   }
 
-  type GetDimCostCentreGroupByPayload<T extends DimCostCentreGroupByArgs> = Prisma.PrismaPromise<
+  type GetDimCostCenterGroupByPayload<T extends DimCostCenterGroupByArgs> = Prisma.PrismaPromise<
     Array<
-      PickEnumerable<DimCostCentreGroupByOutputType, T['by']> &
+      PickEnumerable<DimCostCenterGroupByOutputType, T['by']> &
         {
-          [P in ((keyof T) & (keyof DimCostCentreGroupByOutputType))]: P extends '_count'
+          [P in ((keyof T) & (keyof DimCostCenterGroupByOutputType))]: P extends '_count'
             ? T[P] extends boolean
               ? number
-              : GetScalarType<T[P], DimCostCentreGroupByOutputType[P]>
-            : GetScalarType<T[P], DimCostCentreGroupByOutputType[P]>
+              : GetScalarType<T[P], DimCostCenterGroupByOutputType[P]>
+            : GetScalarType<T[P], DimCostCenterGroupByOutputType[P]>
         }
       >
     >
 
 
-  export type DimCostCentreSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
-    costCentreId?: boolean
+  export type DimCostCenterSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    costCenterId?: boolean
     code?: boolean
     name?: boolean
     annualBudget?: boolean
     updatedAt?: boolean
-  }, ExtArgs["result"]["dimCostCentre"]>
+  }, ExtArgs["result"]["dimCostCenter"]>
 
-  export type DimCostCentreSelectCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
-    costCentreId?: boolean
+  export type DimCostCenterSelectCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    costCenterId?: boolean
     code?: boolean
     name?: boolean
     annualBudget?: boolean
     updatedAt?: boolean
-  }, ExtArgs["result"]["dimCostCentre"]>
+  }, ExtArgs["result"]["dimCostCenter"]>
 
-  export type DimCostCentreSelectUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
-    costCentreId?: boolean
+  export type DimCostCenterSelectUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    costCenterId?: boolean
     code?: boolean
     name?: boolean
     annualBudget?: boolean
     updatedAt?: boolean
-  }, ExtArgs["result"]["dimCostCentre"]>
+  }, ExtArgs["result"]["dimCostCenter"]>
 
-  export type DimCostCentreSelectScalar = {
-    costCentreId?: boolean
+  export type DimCostCenterSelectScalar = {
+    costCenterId?: boolean
     code?: boolean
     name?: boolean
     annualBudget?: boolean
     updatedAt?: boolean
   }
 
-  export type DimCostCentreOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"costCentreId" | "code" | "name" | "annualBudget" | "updatedAt", ExtArgs["result"]["dimCostCentre"]>
+  export type DimCostCenterOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"costCenterId" | "code" | "name" | "annualBudget" | "updatedAt", ExtArgs["result"]["dimCostCenter"]>
 
-  export type $DimCostCentrePayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
-    name: "DimCostCentre"
+  export type $DimCostCenterPayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    name: "DimCostCenter"
     objects: {}
     scalars: $Extensions.GetPayloadResult<{
-      costCentreId: bigint
+      costCenterId: bigint
       code: string
       name: string
       annualBudget: Prisma.Decimal | null
       updatedAt: Date
-    }, ExtArgs["result"]["dimCostCentre"]>
+    }, ExtArgs["result"]["dimCostCenter"]>
     composites: {}
   }
 
-  type DimCostCentreGetPayload<S extends boolean | null | undefined | DimCostCentreDefaultArgs> = $Result.GetResult<Prisma.$DimCostCentrePayload, S>
+  type DimCostCenterGetPayload<S extends boolean | null | undefined | DimCostCenterDefaultArgs> = $Result.GetResult<Prisma.$DimCostCenterPayload, S>
 
-  type DimCostCentreCountArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> =
-    Omit<DimCostCentreFindManyArgs, 'select' | 'include' | 'distinct' | 'omit'> & {
-      select?: DimCostCentreCountAggregateInputType | true
+  type DimCostCenterCountArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> =
+    Omit<DimCostCenterFindManyArgs, 'select' | 'include' | 'distinct' | 'omit'> & {
+      select?: DimCostCenterCountAggregateInputType | true
     }
 
-  export interface DimCostCentreDelegate<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> {
-    [K: symbol]: { types: Prisma.TypeMap<ExtArgs>['model']['DimCostCentre'], meta: { name: 'DimCostCentre' } }
+  export interface DimCostCenterDelegate<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> {
+    [K: symbol]: { types: Prisma.TypeMap<ExtArgs>['model']['DimCostCenter'], meta: { name: 'DimCostCenter' } }
     /**
-     * Find zero or one DimCostCentre that matches the filter.
-     * @param {DimCostCentreFindUniqueArgs} args - Arguments to find a DimCostCentre
+     * Find zero or one DimCostCenter that matches the filter.
+     * @param {DimCostCenterFindUniqueArgs} args - Arguments to find a DimCostCenter
      * @example
-     * // Get one DimCostCentre
-     * const dimCostCentre = await prisma.dimCostCentre.findUnique({
+     * // Get one DimCostCenter
+     * const dimCostCenter = await prisma.dimCostCenter.findUnique({
      *   where: {
      *     // ... provide filter here
      *   }
      * })
      */
-    findUnique<T extends DimCostCentreFindUniqueArgs>(args: SelectSubset<T, DimCostCentreFindUniqueArgs<ExtArgs>>): Prisma__DimCostCentreClient<$Result.GetResult<Prisma.$DimCostCentrePayload<ExtArgs>, T, "findUnique", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+    findUnique<T extends DimCostCenterFindUniqueArgs>(args: SelectSubset<T, DimCostCenterFindUniqueArgs<ExtArgs>>): Prisma__DimCostCenterClient<$Result.GetResult<Prisma.$DimCostCenterPayload<ExtArgs>, T, "findUnique", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
 
     /**
-     * Find one DimCostCentre that matches the filter or throw an error with `error.code='P2025'`
+     * Find one DimCostCenter that matches the filter or throw an error with `error.code='P2025'`
      * if no matches were found.
-     * @param {DimCostCentreFindUniqueOrThrowArgs} args - Arguments to find a DimCostCentre
+     * @param {DimCostCenterFindUniqueOrThrowArgs} args - Arguments to find a DimCostCenter
      * @example
-     * // Get one DimCostCentre
-     * const dimCostCentre = await prisma.dimCostCentre.findUniqueOrThrow({
+     * // Get one DimCostCenter
+     * const dimCostCenter = await prisma.dimCostCenter.findUniqueOrThrow({
      *   where: {
      *     // ... provide filter here
      *   }
      * })
      */
-    findUniqueOrThrow<T extends DimCostCentreFindUniqueOrThrowArgs>(args: SelectSubset<T, DimCostCentreFindUniqueOrThrowArgs<ExtArgs>>): Prisma__DimCostCentreClient<$Result.GetResult<Prisma.$DimCostCentrePayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+    findUniqueOrThrow<T extends DimCostCenterFindUniqueOrThrowArgs>(args: SelectSubset<T, DimCostCenterFindUniqueOrThrowArgs<ExtArgs>>): Prisma__DimCostCenterClient<$Result.GetResult<Prisma.$DimCostCenterPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
 
     /**
-     * Find the first DimCostCentre that matches the filter.
+     * Find the first DimCostCenter that matches the filter.
      * Note, that providing `undefined` is treated as the value not being there.
      * Read more here: https://pris.ly/d/null-undefined
-     * @param {DimCostCentreFindFirstArgs} args - Arguments to find a DimCostCentre
+     * @param {DimCostCenterFindFirstArgs} args - Arguments to find a DimCostCenter
      * @example
-     * // Get one DimCostCentre
-     * const dimCostCentre = await prisma.dimCostCentre.findFirst({
+     * // Get one DimCostCenter
+     * const dimCostCenter = await prisma.dimCostCenter.findFirst({
      *   where: {
      *     // ... provide filter here
      *   }
      * })
      */
-    findFirst<T extends DimCostCentreFindFirstArgs>(args?: SelectSubset<T, DimCostCentreFindFirstArgs<ExtArgs>>): Prisma__DimCostCentreClient<$Result.GetResult<Prisma.$DimCostCentrePayload<ExtArgs>, T, "findFirst", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+    findFirst<T extends DimCostCenterFindFirstArgs>(args?: SelectSubset<T, DimCostCenterFindFirstArgs<ExtArgs>>): Prisma__DimCostCenterClient<$Result.GetResult<Prisma.$DimCostCenterPayload<ExtArgs>, T, "findFirst", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
 
     /**
-     * Find the first DimCostCentre that matches the filter or
+     * Find the first DimCostCenter that matches the filter or
      * throw `PrismaKnownClientError` with `P2025` code if no matches were found.
      * Note, that providing `undefined` is treated as the value not being there.
      * Read more here: https://pris.ly/d/null-undefined
-     * @param {DimCostCentreFindFirstOrThrowArgs} args - Arguments to find a DimCostCentre
+     * @param {DimCostCenterFindFirstOrThrowArgs} args - Arguments to find a DimCostCenter
      * @example
-     * // Get one DimCostCentre
-     * const dimCostCentre = await prisma.dimCostCentre.findFirstOrThrow({
+     * // Get one DimCostCenter
+     * const dimCostCenter = await prisma.dimCostCenter.findFirstOrThrow({
      *   where: {
      *     // ... provide filter here
      *   }
      * })
      */
-    findFirstOrThrow<T extends DimCostCentreFindFirstOrThrowArgs>(args?: SelectSubset<T, DimCostCentreFindFirstOrThrowArgs<ExtArgs>>): Prisma__DimCostCentreClient<$Result.GetResult<Prisma.$DimCostCentrePayload<ExtArgs>, T, "findFirstOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+    findFirstOrThrow<T extends DimCostCenterFindFirstOrThrowArgs>(args?: SelectSubset<T, DimCostCenterFindFirstOrThrowArgs<ExtArgs>>): Prisma__DimCostCenterClient<$Result.GetResult<Prisma.$DimCostCenterPayload<ExtArgs>, T, "findFirstOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
 
     /**
-     * Find zero or more DimCostCentres that matches the filter.
+     * Find zero or more DimCostCenters that matches the filter.
      * Note, that providing `undefined` is treated as the value not being there.
      * Read more here: https://pris.ly/d/null-undefined
-     * @param {DimCostCentreFindManyArgs} args - Arguments to filter and select certain fields only.
+     * @param {DimCostCenterFindManyArgs} args - Arguments to filter and select certain fields only.
      * @example
-     * // Get all DimCostCentres
-     * const dimCostCentres = await prisma.dimCostCentre.findMany()
+     * // Get all DimCostCenters
+     * const dimCostCenters = await prisma.dimCostCenter.findMany()
      * 
-     * // Get first 10 DimCostCentres
-     * const dimCostCentres = await prisma.dimCostCentre.findMany({ take: 10 })
+     * // Get first 10 DimCostCenters
+     * const dimCostCenters = await prisma.dimCostCenter.findMany({ take: 10 })
      * 
-     * // Only select the `costCentreId`
-     * const dimCostCentreWithCostCentreIdOnly = await prisma.dimCostCentre.findMany({ select: { costCentreId: true } })
+     * // Only select the `costCenterId`
+     * const dimCostCenterWithCostCenterIdOnly = await prisma.dimCostCenter.findMany({ select: { costCenterId: true } })
      * 
      */
-    findMany<T extends DimCostCentreFindManyArgs>(args?: SelectSubset<T, DimCostCentreFindManyArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$DimCostCentrePayload<ExtArgs>, T, "findMany", GlobalOmitOptions>>
+    findMany<T extends DimCostCenterFindManyArgs>(args?: SelectSubset<T, DimCostCenterFindManyArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$DimCostCenterPayload<ExtArgs>, T, "findMany", GlobalOmitOptions>>
 
     /**
-     * Create a DimCostCentre.
-     * @param {DimCostCentreCreateArgs} args - Arguments to create a DimCostCentre.
+     * Create a DimCostCenter.
+     * @param {DimCostCenterCreateArgs} args - Arguments to create a DimCostCenter.
      * @example
-     * // Create one DimCostCentre
-     * const DimCostCentre = await prisma.dimCostCentre.create({
+     * // Create one DimCostCenter
+     * const DimCostCenter = await prisma.dimCostCenter.create({
      *   data: {
-     *     // ... data to create a DimCostCentre
+     *     // ... data to create a DimCostCenter
      *   }
      * })
      * 
      */
-    create<T extends DimCostCentreCreateArgs>(args: SelectSubset<T, DimCostCentreCreateArgs<ExtArgs>>): Prisma__DimCostCentreClient<$Result.GetResult<Prisma.$DimCostCentrePayload<ExtArgs>, T, "create", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+    create<T extends DimCostCenterCreateArgs>(args: SelectSubset<T, DimCostCenterCreateArgs<ExtArgs>>): Prisma__DimCostCenterClient<$Result.GetResult<Prisma.$DimCostCenterPayload<ExtArgs>, T, "create", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
 
     /**
-     * Create many DimCostCentres.
-     * @param {DimCostCentreCreateManyArgs} args - Arguments to create many DimCostCentres.
+     * Create many DimCostCenters.
+     * @param {DimCostCenterCreateManyArgs} args - Arguments to create many DimCostCenters.
      * @example
-     * // Create many DimCostCentres
-     * const dimCostCentre = await prisma.dimCostCentre.createMany({
+     * // Create many DimCostCenters
+     * const dimCostCenter = await prisma.dimCostCenter.createMany({
      *   data: [
      *     // ... provide data here
      *   ]
      * })
      *     
      */
-    createMany<T extends DimCostCentreCreateManyArgs>(args?: SelectSubset<T, DimCostCentreCreateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+    createMany<T extends DimCostCenterCreateManyArgs>(args?: SelectSubset<T, DimCostCenterCreateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
 
     /**
-     * Create many DimCostCentres and returns the data saved in the database.
-     * @param {DimCostCentreCreateManyAndReturnArgs} args - Arguments to create many DimCostCentres.
+     * Create many DimCostCenters and returns the data saved in the database.
+     * @param {DimCostCenterCreateManyAndReturnArgs} args - Arguments to create many DimCostCenters.
      * @example
-     * // Create many DimCostCentres
-     * const dimCostCentre = await prisma.dimCostCentre.createManyAndReturn({
+     * // Create many DimCostCenters
+     * const dimCostCenter = await prisma.dimCostCenter.createManyAndReturn({
      *   data: [
      *     // ... provide data here
      *   ]
      * })
      * 
-     * // Create many DimCostCentres and only return the `costCentreId`
-     * const dimCostCentreWithCostCentreIdOnly = await prisma.dimCostCentre.createManyAndReturn({
-     *   select: { costCentreId: true },
+     * // Create many DimCostCenters and only return the `costCenterId`
+     * const dimCostCenterWithCostCenterIdOnly = await prisma.dimCostCenter.createManyAndReturn({
+     *   select: { costCenterId: true },
      *   data: [
      *     // ... provide data here
      *   ]
@@ -8855,28 +8855,28 @@ export namespace Prisma {
      * Read more here: https://pris.ly/d/null-undefined
      * 
      */
-    createManyAndReturn<T extends DimCostCentreCreateManyAndReturnArgs>(args?: SelectSubset<T, DimCostCentreCreateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$DimCostCentrePayload<ExtArgs>, T, "createManyAndReturn", GlobalOmitOptions>>
+    createManyAndReturn<T extends DimCostCenterCreateManyAndReturnArgs>(args?: SelectSubset<T, DimCostCenterCreateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$DimCostCenterPayload<ExtArgs>, T, "createManyAndReturn", GlobalOmitOptions>>
 
     /**
-     * Delete a DimCostCentre.
-     * @param {DimCostCentreDeleteArgs} args - Arguments to delete one DimCostCentre.
+     * Delete a DimCostCenter.
+     * @param {DimCostCenterDeleteArgs} args - Arguments to delete one DimCostCenter.
      * @example
-     * // Delete one DimCostCentre
-     * const DimCostCentre = await prisma.dimCostCentre.delete({
+     * // Delete one DimCostCenter
+     * const DimCostCenter = await prisma.dimCostCenter.delete({
      *   where: {
-     *     // ... filter to delete one DimCostCentre
+     *     // ... filter to delete one DimCostCenter
      *   }
      * })
      * 
      */
-    delete<T extends DimCostCentreDeleteArgs>(args: SelectSubset<T, DimCostCentreDeleteArgs<ExtArgs>>): Prisma__DimCostCentreClient<$Result.GetResult<Prisma.$DimCostCentrePayload<ExtArgs>, T, "delete", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+    delete<T extends DimCostCenterDeleteArgs>(args: SelectSubset<T, DimCostCenterDeleteArgs<ExtArgs>>): Prisma__DimCostCenterClient<$Result.GetResult<Prisma.$DimCostCenterPayload<ExtArgs>, T, "delete", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
 
     /**
-     * Update one DimCostCentre.
-     * @param {DimCostCentreUpdateArgs} args - Arguments to update one DimCostCentre.
+     * Update one DimCostCenter.
+     * @param {DimCostCenterUpdateArgs} args - Arguments to update one DimCostCenter.
      * @example
-     * // Update one DimCostCentre
-     * const dimCostCentre = await prisma.dimCostCentre.update({
+     * // Update one DimCostCenter
+     * const dimCostCenter = await prisma.dimCostCenter.update({
      *   where: {
      *     // ... provide filter here
      *   },
@@ -8886,30 +8886,30 @@ export namespace Prisma {
      * })
      * 
      */
-    update<T extends DimCostCentreUpdateArgs>(args: SelectSubset<T, DimCostCentreUpdateArgs<ExtArgs>>): Prisma__DimCostCentreClient<$Result.GetResult<Prisma.$DimCostCentrePayload<ExtArgs>, T, "update", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+    update<T extends DimCostCenterUpdateArgs>(args: SelectSubset<T, DimCostCenterUpdateArgs<ExtArgs>>): Prisma__DimCostCenterClient<$Result.GetResult<Prisma.$DimCostCenterPayload<ExtArgs>, T, "update", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
 
     /**
-     * Delete zero or more DimCostCentres.
-     * @param {DimCostCentreDeleteManyArgs} args - Arguments to filter DimCostCentres to delete.
+     * Delete zero or more DimCostCenters.
+     * @param {DimCostCenterDeleteManyArgs} args - Arguments to filter DimCostCenters to delete.
      * @example
-     * // Delete a few DimCostCentres
-     * const { count } = await prisma.dimCostCentre.deleteMany({
+     * // Delete a few DimCostCenters
+     * const { count } = await prisma.dimCostCenter.deleteMany({
      *   where: {
      *     // ... provide filter here
      *   }
      * })
      * 
      */
-    deleteMany<T extends DimCostCentreDeleteManyArgs>(args?: SelectSubset<T, DimCostCentreDeleteManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+    deleteMany<T extends DimCostCenterDeleteManyArgs>(args?: SelectSubset<T, DimCostCenterDeleteManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
 
     /**
-     * Update zero or more DimCostCentres.
+     * Update zero or more DimCostCenters.
      * Note, that providing `undefined` is treated as the value not being there.
      * Read more here: https://pris.ly/d/null-undefined
-     * @param {DimCostCentreUpdateManyArgs} args - Arguments to update one or more rows.
+     * @param {DimCostCenterUpdateManyArgs} args - Arguments to update one or more rows.
      * @example
-     * // Update many DimCostCentres
-     * const dimCostCentre = await prisma.dimCostCentre.updateMany({
+     * // Update many DimCostCenters
+     * const dimCostCenter = await prisma.dimCostCenter.updateMany({
      *   where: {
      *     // ... provide filter here
      *   },
@@ -8919,14 +8919,14 @@ export namespace Prisma {
      * })
      * 
      */
-    updateMany<T extends DimCostCentreUpdateManyArgs>(args: SelectSubset<T, DimCostCentreUpdateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+    updateMany<T extends DimCostCenterUpdateManyArgs>(args: SelectSubset<T, DimCostCenterUpdateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
 
     /**
-     * Update zero or more DimCostCentres and returns the data updated in the database.
-     * @param {DimCostCentreUpdateManyAndReturnArgs} args - Arguments to update many DimCostCentres.
+     * Update zero or more DimCostCenters and returns the data updated in the database.
+     * @param {DimCostCenterUpdateManyAndReturnArgs} args - Arguments to update many DimCostCenters.
      * @example
-     * // Update many DimCostCentres
-     * const dimCostCentre = await prisma.dimCostCentre.updateManyAndReturn({
+     * // Update many DimCostCenters
+     * const dimCostCenter = await prisma.dimCostCenter.updateManyAndReturn({
      *   where: {
      *     // ... provide filter here
      *   },
@@ -8935,9 +8935,9 @@ export namespace Prisma {
      *   ]
      * })
      * 
-     * // Update zero or more DimCostCentres and only return the `costCentreId`
-     * const dimCostCentreWithCostCentreIdOnly = await prisma.dimCostCentre.updateManyAndReturn({
-     *   select: { costCentreId: true },
+     * // Update zero or more DimCostCenters and only return the `costCenterId`
+     * const dimCostCenterWithCostCenterIdOnly = await prisma.dimCostCenter.updateManyAndReturn({
+     *   select: { costCenterId: true },
      *   where: {
      *     // ... provide filter here
      *   },
@@ -8949,56 +8949,56 @@ export namespace Prisma {
      * Read more here: https://pris.ly/d/null-undefined
      * 
      */
-    updateManyAndReturn<T extends DimCostCentreUpdateManyAndReturnArgs>(args: SelectSubset<T, DimCostCentreUpdateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$DimCostCentrePayload<ExtArgs>, T, "updateManyAndReturn", GlobalOmitOptions>>
+    updateManyAndReturn<T extends DimCostCenterUpdateManyAndReturnArgs>(args: SelectSubset<T, DimCostCenterUpdateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$DimCostCenterPayload<ExtArgs>, T, "updateManyAndReturn", GlobalOmitOptions>>
 
     /**
-     * Create or update one DimCostCentre.
-     * @param {DimCostCentreUpsertArgs} args - Arguments to update or create a DimCostCentre.
+     * Create or update one DimCostCenter.
+     * @param {DimCostCenterUpsertArgs} args - Arguments to update or create a DimCostCenter.
      * @example
-     * // Update or create a DimCostCentre
-     * const dimCostCentre = await prisma.dimCostCentre.upsert({
+     * // Update or create a DimCostCenter
+     * const dimCostCenter = await prisma.dimCostCenter.upsert({
      *   create: {
-     *     // ... data to create a DimCostCentre
+     *     // ... data to create a DimCostCenter
      *   },
      *   update: {
      *     // ... in case it already exists, update
      *   },
      *   where: {
-     *     // ... the filter for the DimCostCentre we want to update
+     *     // ... the filter for the DimCostCenter we want to update
      *   }
      * })
      */
-    upsert<T extends DimCostCentreUpsertArgs>(args: SelectSubset<T, DimCostCentreUpsertArgs<ExtArgs>>): Prisma__DimCostCentreClient<$Result.GetResult<Prisma.$DimCostCentrePayload<ExtArgs>, T, "upsert", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+    upsert<T extends DimCostCenterUpsertArgs>(args: SelectSubset<T, DimCostCenterUpsertArgs<ExtArgs>>): Prisma__DimCostCenterClient<$Result.GetResult<Prisma.$DimCostCenterPayload<ExtArgs>, T, "upsert", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
 
 
     /**
-     * Count the number of DimCostCentres.
+     * Count the number of DimCostCenters.
      * Note, that providing `undefined` is treated as the value not being there.
      * Read more here: https://pris.ly/d/null-undefined
-     * @param {DimCostCentreCountArgs} args - Arguments to filter DimCostCentres to count.
+     * @param {DimCostCenterCountArgs} args - Arguments to filter DimCostCenters to count.
      * @example
-     * // Count the number of DimCostCentres
-     * const count = await prisma.dimCostCentre.count({
+     * // Count the number of DimCostCenters
+     * const count = await prisma.dimCostCenter.count({
      *   where: {
-     *     // ... the filter for the DimCostCentres we want to count
+     *     // ... the filter for the DimCostCenters we want to count
      *   }
      * })
     **/
-    count<T extends DimCostCentreCountArgs>(
-      args?: Subset<T, DimCostCentreCountArgs>,
+    count<T extends DimCostCenterCountArgs>(
+      args?: Subset<T, DimCostCenterCountArgs>,
     ): Prisma.PrismaPromise<
       T extends $Utils.Record<'select', any>
         ? T['select'] extends true
           ? number
-          : GetScalarType<T['select'], DimCostCentreCountAggregateOutputType>
+          : GetScalarType<T['select'], DimCostCenterCountAggregateOutputType>
         : number
     >
 
     /**
-     * Allows you to perform aggregations operations on a DimCostCentre.
+     * Allows you to perform aggregations operations on a DimCostCenter.
      * Note, that providing `undefined` is treated as the value not being there.
      * Read more here: https://pris.ly/d/null-undefined
-     * @param {DimCostCentreAggregateArgs} args - Select which aggregations you would like to apply and on what fields.
+     * @param {DimCostCenterAggregateArgs} args - Select which aggregations you would like to apply and on what fields.
      * @example
      * // Ordered by age ascending
      * // Where email contains prisma.io
@@ -9018,13 +9018,13 @@ export namespace Prisma {
      *   take: 10,
      * })
     **/
-    aggregate<T extends DimCostCentreAggregateArgs>(args: Subset<T, DimCostCentreAggregateArgs>): Prisma.PrismaPromise<GetDimCostCentreAggregateType<T>>
+    aggregate<T extends DimCostCenterAggregateArgs>(args: Subset<T, DimCostCenterAggregateArgs>): Prisma.PrismaPromise<GetDimCostCenterAggregateType<T>>
 
     /**
-     * Group by DimCostCentre.
+     * Group by DimCostCenter.
      * Note, that providing `undefined` is treated as the value not being there.
      * Read more here: https://pris.ly/d/null-undefined
-     * @param {DimCostCentreGroupByArgs} args - Group by arguments.
+     * @param {DimCostCenterGroupByArgs} args - Group by arguments.
      * @example
      * // Group by city, order by createdAt, get count
      * const result = await prisma.user.groupBy({
@@ -9039,14 +9039,14 @@ export namespace Prisma {
      * 
     **/
     groupBy<
-      T extends DimCostCentreGroupByArgs,
+      T extends DimCostCenterGroupByArgs,
       HasSelectOrTake extends Or<
         Extends<'skip', Keys<T>>,
         Extends<'take', Keys<T>>
       >,
       OrderByArg extends True extends HasSelectOrTake
-        ? { orderBy: DimCostCentreGroupByArgs['orderBy'] }
-        : { orderBy?: DimCostCentreGroupByArgs['orderBy'] },
+        ? { orderBy: DimCostCenterGroupByArgs['orderBy'] }
+        : { orderBy?: DimCostCenterGroupByArgs['orderBy'] },
       OrderFields extends ExcludeUnderscoreKeys<Keys<MaybeTupleToUnion<T['orderBy']>>>,
       ByFields extends MaybeTupleToUnion<T['by']>,
       ByValid extends Has<ByFields, OrderFields>,
@@ -9095,20 +9095,20 @@ export namespace Prisma {
             ? never
             : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
         }[OrderFields]
-    >(args: SubsetIntersection<T, DimCostCentreGroupByArgs, OrderByArg> & InputErrors): {} extends InputErrors ? GetDimCostCentreGroupByPayload<T> : Prisma.PrismaPromise<InputErrors>
+    >(args: SubsetIntersection<T, DimCostCenterGroupByArgs, OrderByArg> & InputErrors): {} extends InputErrors ? GetDimCostCenterGroupByPayload<T> : Prisma.PrismaPromise<InputErrors>
   /**
-   * Fields of the DimCostCentre model
+   * Fields of the DimCostCenter model
    */
-  readonly fields: DimCostCentreFieldRefs;
+  readonly fields: DimCostCenterFieldRefs;
   }
 
   /**
-   * The delegate class that acts as a "Promise-like" for DimCostCentre.
+   * The delegate class that acts as a "Promise-like" for DimCostCenter.
    * Why is this prefixed with `Prisma__`?
    * Because we want to prevent naming conflicts as mentioned in
    * https://github.com/prisma/prisma-client-js/issues/707
    */
-  export interface Prisma__DimCostCentreClient<T, Null = never, ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
+  export interface Prisma__DimCostCenterClient<T, Null = never, ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
     readonly [Symbol.toStringTag]: "PrismaPromise"
     /**
      * Attaches callbacks for the resolution and/or rejection of the Promise.
@@ -9136,377 +9136,377 @@ export namespace Prisma {
 
 
   /**
-   * Fields of the DimCostCentre model
+   * Fields of the DimCostCenter model
    */
-  interface DimCostCentreFieldRefs {
-    readonly costCentreId: FieldRef<"DimCostCentre", 'BigInt'>
-    readonly code: FieldRef<"DimCostCentre", 'String'>
-    readonly name: FieldRef<"DimCostCentre", 'String'>
-    readonly annualBudget: FieldRef<"DimCostCentre", 'Decimal'>
-    readonly updatedAt: FieldRef<"DimCostCentre", 'DateTime'>
+  interface DimCostCenterFieldRefs {
+    readonly costCenterId: FieldRef<"DimCostCenter", 'BigInt'>
+    readonly code: FieldRef<"DimCostCenter", 'String'>
+    readonly name: FieldRef<"DimCostCenter", 'String'>
+    readonly annualBudget: FieldRef<"DimCostCenter", 'Decimal'>
+    readonly updatedAt: FieldRef<"DimCostCenter", 'DateTime'>
   }
     
 
   // Custom InputTypes
   /**
-   * DimCostCentre findUnique
+   * DimCostCenter findUnique
    */
-  export type DimCostCentreFindUniqueArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+  export type DimCostCenterFindUniqueArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     /**
-     * Select specific fields to fetch from the DimCostCentre
+     * Select specific fields to fetch from the DimCostCenter
      */
-    select?: DimCostCentreSelect<ExtArgs> | null
+    select?: DimCostCenterSelect<ExtArgs> | null
     /**
-     * Omit specific fields from the DimCostCentre
+     * Omit specific fields from the DimCostCenter
      */
-    omit?: DimCostCentreOmit<ExtArgs> | null
+    omit?: DimCostCenterOmit<ExtArgs> | null
     /**
-     * Filter, which DimCostCentre to fetch.
+     * Filter, which DimCostCenter to fetch.
      */
-    where: DimCostCentreWhereUniqueInput
+    where: DimCostCenterWhereUniqueInput
   }
 
   /**
-   * DimCostCentre findUniqueOrThrow
+   * DimCostCenter findUniqueOrThrow
    */
-  export type DimCostCentreFindUniqueOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+  export type DimCostCenterFindUniqueOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     /**
-     * Select specific fields to fetch from the DimCostCentre
+     * Select specific fields to fetch from the DimCostCenter
      */
-    select?: DimCostCentreSelect<ExtArgs> | null
+    select?: DimCostCenterSelect<ExtArgs> | null
     /**
-     * Omit specific fields from the DimCostCentre
+     * Omit specific fields from the DimCostCenter
      */
-    omit?: DimCostCentreOmit<ExtArgs> | null
+    omit?: DimCostCenterOmit<ExtArgs> | null
     /**
-     * Filter, which DimCostCentre to fetch.
+     * Filter, which DimCostCenter to fetch.
      */
-    where: DimCostCentreWhereUniqueInput
+    where: DimCostCenterWhereUniqueInput
   }
 
   /**
-   * DimCostCentre findFirst
+   * DimCostCenter findFirst
    */
-  export type DimCostCentreFindFirstArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+  export type DimCostCenterFindFirstArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     /**
-     * Select specific fields to fetch from the DimCostCentre
+     * Select specific fields to fetch from the DimCostCenter
      */
-    select?: DimCostCentreSelect<ExtArgs> | null
+    select?: DimCostCenterSelect<ExtArgs> | null
     /**
-     * Omit specific fields from the DimCostCentre
+     * Omit specific fields from the DimCostCenter
      */
-    omit?: DimCostCentreOmit<ExtArgs> | null
+    omit?: DimCostCenterOmit<ExtArgs> | null
     /**
-     * Filter, which DimCostCentre to fetch.
+     * Filter, which DimCostCenter to fetch.
      */
-    where?: DimCostCentreWhereInput
+    where?: DimCostCenterWhereInput
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
      * 
-     * Determine the order of DimCostCentres to fetch.
+     * Determine the order of DimCostCenters to fetch.
      */
-    orderBy?: DimCostCentreOrderByWithRelationInput | DimCostCentreOrderByWithRelationInput[]
+    orderBy?: DimCostCenterOrderByWithRelationInput | DimCostCenterOrderByWithRelationInput[]
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
      * 
-     * Sets the position for searching for DimCostCentres.
+     * Sets the position for searching for DimCostCenters.
      */
-    cursor?: DimCostCentreWhereUniqueInput
+    cursor?: DimCostCenterWhereUniqueInput
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
      * 
-     * Take `±n` DimCostCentres from the position of the cursor.
+     * Take `±n` DimCostCenters from the position of the cursor.
      */
     take?: number
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
      * 
-     * Skip the first `n` DimCostCentres.
+     * Skip the first `n` DimCostCenters.
      */
     skip?: number
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
      * 
-     * Filter by unique combinations of DimCostCentres.
+     * Filter by unique combinations of DimCostCenters.
      */
-    distinct?: DimCostCentreScalarFieldEnum | DimCostCentreScalarFieldEnum[]
+    distinct?: DimCostCenterScalarFieldEnum | DimCostCenterScalarFieldEnum[]
   }
 
   /**
-   * DimCostCentre findFirstOrThrow
+   * DimCostCenter findFirstOrThrow
    */
-  export type DimCostCentreFindFirstOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+  export type DimCostCenterFindFirstOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     /**
-     * Select specific fields to fetch from the DimCostCentre
+     * Select specific fields to fetch from the DimCostCenter
      */
-    select?: DimCostCentreSelect<ExtArgs> | null
+    select?: DimCostCenterSelect<ExtArgs> | null
     /**
-     * Omit specific fields from the DimCostCentre
+     * Omit specific fields from the DimCostCenter
      */
-    omit?: DimCostCentreOmit<ExtArgs> | null
+    omit?: DimCostCenterOmit<ExtArgs> | null
     /**
-     * Filter, which DimCostCentre to fetch.
+     * Filter, which DimCostCenter to fetch.
      */
-    where?: DimCostCentreWhereInput
+    where?: DimCostCenterWhereInput
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
      * 
-     * Determine the order of DimCostCentres to fetch.
+     * Determine the order of DimCostCenters to fetch.
      */
-    orderBy?: DimCostCentreOrderByWithRelationInput | DimCostCentreOrderByWithRelationInput[]
+    orderBy?: DimCostCenterOrderByWithRelationInput | DimCostCenterOrderByWithRelationInput[]
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
      * 
-     * Sets the position for searching for DimCostCentres.
+     * Sets the position for searching for DimCostCenters.
      */
-    cursor?: DimCostCentreWhereUniqueInput
+    cursor?: DimCostCenterWhereUniqueInput
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
      * 
-     * Take `±n` DimCostCentres from the position of the cursor.
+     * Take `±n` DimCostCenters from the position of the cursor.
      */
     take?: number
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
      * 
-     * Skip the first `n` DimCostCentres.
+     * Skip the first `n` DimCostCenters.
      */
     skip?: number
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
      * 
-     * Filter by unique combinations of DimCostCentres.
+     * Filter by unique combinations of DimCostCenters.
      */
-    distinct?: DimCostCentreScalarFieldEnum | DimCostCentreScalarFieldEnum[]
+    distinct?: DimCostCenterScalarFieldEnum | DimCostCenterScalarFieldEnum[]
   }
 
   /**
-   * DimCostCentre findMany
+   * DimCostCenter findMany
    */
-  export type DimCostCentreFindManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+  export type DimCostCenterFindManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     /**
-     * Select specific fields to fetch from the DimCostCentre
+     * Select specific fields to fetch from the DimCostCenter
      */
-    select?: DimCostCentreSelect<ExtArgs> | null
+    select?: DimCostCenterSelect<ExtArgs> | null
     /**
-     * Omit specific fields from the DimCostCentre
+     * Omit specific fields from the DimCostCenter
      */
-    omit?: DimCostCentreOmit<ExtArgs> | null
+    omit?: DimCostCenterOmit<ExtArgs> | null
     /**
-     * Filter, which DimCostCentres to fetch.
+     * Filter, which DimCostCenters to fetch.
      */
-    where?: DimCostCentreWhereInput
+    where?: DimCostCenterWhereInput
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
      * 
-     * Determine the order of DimCostCentres to fetch.
+     * Determine the order of DimCostCenters to fetch.
      */
-    orderBy?: DimCostCentreOrderByWithRelationInput | DimCostCentreOrderByWithRelationInput[]
+    orderBy?: DimCostCenterOrderByWithRelationInput | DimCostCenterOrderByWithRelationInput[]
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
      * 
-     * Sets the position for listing DimCostCentres.
+     * Sets the position for listing DimCostCenters.
      */
-    cursor?: DimCostCentreWhereUniqueInput
+    cursor?: DimCostCenterWhereUniqueInput
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
      * 
-     * Take `±n` DimCostCentres from the position of the cursor.
+     * Take `±n` DimCostCenters from the position of the cursor.
      */
     take?: number
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
      * 
-     * Skip the first `n` DimCostCentres.
+     * Skip the first `n` DimCostCenters.
      */
     skip?: number
-    distinct?: DimCostCentreScalarFieldEnum | DimCostCentreScalarFieldEnum[]
+    distinct?: DimCostCenterScalarFieldEnum | DimCostCenterScalarFieldEnum[]
   }
 
   /**
-   * DimCostCentre create
+   * DimCostCenter create
    */
-  export type DimCostCentreCreateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+  export type DimCostCenterCreateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     /**
-     * Select specific fields to fetch from the DimCostCentre
+     * Select specific fields to fetch from the DimCostCenter
      */
-    select?: DimCostCentreSelect<ExtArgs> | null
+    select?: DimCostCenterSelect<ExtArgs> | null
     /**
-     * Omit specific fields from the DimCostCentre
+     * Omit specific fields from the DimCostCenter
      */
-    omit?: DimCostCentreOmit<ExtArgs> | null
+    omit?: DimCostCenterOmit<ExtArgs> | null
     /**
-     * The data needed to create a DimCostCentre.
+     * The data needed to create a DimCostCenter.
      */
-    data: XOR<DimCostCentreCreateInput, DimCostCentreUncheckedCreateInput>
+    data: XOR<DimCostCenterCreateInput, DimCostCenterUncheckedCreateInput>
   }
 
   /**
-   * DimCostCentre createMany
+   * DimCostCenter createMany
    */
-  export type DimCostCentreCreateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+  export type DimCostCenterCreateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     /**
-     * The data used to create many DimCostCentres.
+     * The data used to create many DimCostCenters.
      */
-    data: DimCostCentreCreateManyInput | DimCostCentreCreateManyInput[]
+    data: DimCostCenterCreateManyInput | DimCostCenterCreateManyInput[]
     skipDuplicates?: boolean
   }
 
   /**
-   * DimCostCentre createManyAndReturn
+   * DimCostCenter createManyAndReturn
    */
-  export type DimCostCentreCreateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+  export type DimCostCenterCreateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     /**
-     * Select specific fields to fetch from the DimCostCentre
+     * Select specific fields to fetch from the DimCostCenter
      */
-    select?: DimCostCentreSelectCreateManyAndReturn<ExtArgs> | null
+    select?: DimCostCenterSelectCreateManyAndReturn<ExtArgs> | null
     /**
-     * Omit specific fields from the DimCostCentre
+     * Omit specific fields from the DimCostCenter
      */
-    omit?: DimCostCentreOmit<ExtArgs> | null
+    omit?: DimCostCenterOmit<ExtArgs> | null
     /**
-     * The data used to create many DimCostCentres.
+     * The data used to create many DimCostCenters.
      */
-    data: DimCostCentreCreateManyInput | DimCostCentreCreateManyInput[]
+    data: DimCostCenterCreateManyInput | DimCostCenterCreateManyInput[]
     skipDuplicates?: boolean
   }
 
   /**
-   * DimCostCentre update
+   * DimCostCenter update
    */
-  export type DimCostCentreUpdateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+  export type DimCostCenterUpdateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     /**
-     * Select specific fields to fetch from the DimCostCentre
+     * Select specific fields to fetch from the DimCostCenter
      */
-    select?: DimCostCentreSelect<ExtArgs> | null
+    select?: DimCostCenterSelect<ExtArgs> | null
     /**
-     * Omit specific fields from the DimCostCentre
+     * Omit specific fields from the DimCostCenter
      */
-    omit?: DimCostCentreOmit<ExtArgs> | null
+    omit?: DimCostCenterOmit<ExtArgs> | null
     /**
-     * The data needed to update a DimCostCentre.
+     * The data needed to update a DimCostCenter.
      */
-    data: XOR<DimCostCentreUpdateInput, DimCostCentreUncheckedUpdateInput>
+    data: XOR<DimCostCenterUpdateInput, DimCostCenterUncheckedUpdateInput>
     /**
-     * Choose, which DimCostCentre to update.
+     * Choose, which DimCostCenter to update.
      */
-    where: DimCostCentreWhereUniqueInput
+    where: DimCostCenterWhereUniqueInput
   }
 
   /**
-   * DimCostCentre updateMany
+   * DimCostCenter updateMany
    */
-  export type DimCostCentreUpdateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+  export type DimCostCenterUpdateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     /**
-     * The data used to update DimCostCentres.
+     * The data used to update DimCostCenters.
      */
-    data: XOR<DimCostCentreUpdateManyMutationInput, DimCostCentreUncheckedUpdateManyInput>
+    data: XOR<DimCostCenterUpdateManyMutationInput, DimCostCenterUncheckedUpdateManyInput>
     /**
-     * Filter which DimCostCentres to update
+     * Filter which DimCostCenters to update
      */
-    where?: DimCostCentreWhereInput
+    where?: DimCostCenterWhereInput
     /**
-     * Limit how many DimCostCentres to update.
+     * Limit how many DimCostCenters to update.
      */
     limit?: number
   }
 
   /**
-   * DimCostCentre updateManyAndReturn
+   * DimCostCenter updateManyAndReturn
    */
-  export type DimCostCentreUpdateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+  export type DimCostCenterUpdateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     /**
-     * Select specific fields to fetch from the DimCostCentre
+     * Select specific fields to fetch from the DimCostCenter
      */
-    select?: DimCostCentreSelectUpdateManyAndReturn<ExtArgs> | null
+    select?: DimCostCenterSelectUpdateManyAndReturn<ExtArgs> | null
     /**
-     * Omit specific fields from the DimCostCentre
+     * Omit specific fields from the DimCostCenter
      */
-    omit?: DimCostCentreOmit<ExtArgs> | null
+    omit?: DimCostCenterOmit<ExtArgs> | null
     /**
-     * The data used to update DimCostCentres.
+     * The data used to update DimCostCenters.
      */
-    data: XOR<DimCostCentreUpdateManyMutationInput, DimCostCentreUncheckedUpdateManyInput>
+    data: XOR<DimCostCenterUpdateManyMutationInput, DimCostCenterUncheckedUpdateManyInput>
     /**
-     * Filter which DimCostCentres to update
+     * Filter which DimCostCenters to update
      */
-    where?: DimCostCentreWhereInput
+    where?: DimCostCenterWhereInput
     /**
-     * Limit how many DimCostCentres to update.
+     * Limit how many DimCostCenters to update.
      */
     limit?: number
   }
 
   /**
-   * DimCostCentre upsert
+   * DimCostCenter upsert
    */
-  export type DimCostCentreUpsertArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+  export type DimCostCenterUpsertArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     /**
-     * Select specific fields to fetch from the DimCostCentre
+     * Select specific fields to fetch from the DimCostCenter
      */
-    select?: DimCostCentreSelect<ExtArgs> | null
+    select?: DimCostCenterSelect<ExtArgs> | null
     /**
-     * Omit specific fields from the DimCostCentre
+     * Omit specific fields from the DimCostCenter
      */
-    omit?: DimCostCentreOmit<ExtArgs> | null
+    omit?: DimCostCenterOmit<ExtArgs> | null
     /**
-     * The filter to search for the DimCostCentre to update in case it exists.
+     * The filter to search for the DimCostCenter to update in case it exists.
      */
-    where: DimCostCentreWhereUniqueInput
+    where: DimCostCenterWhereUniqueInput
     /**
-     * In case the DimCostCentre found by the `where` argument doesn't exist, create a new DimCostCentre with this data.
+     * In case the DimCostCenter found by the `where` argument doesn't exist, create a new DimCostCenter with this data.
      */
-    create: XOR<DimCostCentreCreateInput, DimCostCentreUncheckedCreateInput>
+    create: XOR<DimCostCenterCreateInput, DimCostCenterUncheckedCreateInput>
     /**
-     * In case the DimCostCentre was found with the provided `where` argument, update it with this data.
+     * In case the DimCostCenter was found with the provided `where` argument, update it with this data.
      */
-    update: XOR<DimCostCentreUpdateInput, DimCostCentreUncheckedUpdateInput>
+    update: XOR<DimCostCenterUpdateInput, DimCostCenterUncheckedUpdateInput>
   }
 
   /**
-   * DimCostCentre delete
+   * DimCostCenter delete
    */
-  export type DimCostCentreDeleteArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+  export type DimCostCenterDeleteArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     /**
-     * Select specific fields to fetch from the DimCostCentre
+     * Select specific fields to fetch from the DimCostCenter
      */
-    select?: DimCostCentreSelect<ExtArgs> | null
+    select?: DimCostCenterSelect<ExtArgs> | null
     /**
-     * Omit specific fields from the DimCostCentre
+     * Omit specific fields from the DimCostCenter
      */
-    omit?: DimCostCentreOmit<ExtArgs> | null
+    omit?: DimCostCenterOmit<ExtArgs> | null
     /**
-     * Filter which DimCostCentre to delete.
+     * Filter which DimCostCenter to delete.
      */
-    where: DimCostCentreWhereUniqueInput
+    where: DimCostCenterWhereUniqueInput
   }
 
   /**
-   * DimCostCentre deleteMany
+   * DimCostCenter deleteMany
    */
-  export type DimCostCentreDeleteManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+  export type DimCostCenterDeleteManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     /**
-     * Filter which DimCostCentres to delete
+     * Filter which DimCostCenters to delete
      */
-    where?: DimCostCentreWhereInput
+    where?: DimCostCenterWhereInput
     /**
-     * Limit how many DimCostCentres to delete.
+     * Limit how many DimCostCenters to delete.
      */
     limit?: number
   }
 
   /**
-   * DimCostCentre without action
+   * DimCostCenter without action
    */
-  export type DimCostCentreDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+  export type DimCostCenterDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     /**
-     * Select specific fields to fetch from the DimCostCentre
+     * Select specific fields to fetch from the DimCostCenter
      */
-    select?: DimCostCentreSelect<ExtArgs> | null
+    select?: DimCostCenterSelect<ExtArgs> | null
     /**
-     * Omit specific fields from the DimCostCentre
+     * Omit specific fields from the DimCostCenter
      */
-    omit?: DimCostCentreOmit<ExtArgs> | null
+    omit?: DimCostCenterOmit<ExtArgs> | null
   }
 
 
@@ -10648,7 +10648,7 @@ export namespace Prisma {
     amountDue: Decimal | null
     amountPaid: Decimal | null
     developmentId: number | null
-    costCentreId: number | null
+    costCenterId: number | null
   }
 
   export type FactRentBillingSumAggregateOutputType = {
@@ -10660,7 +10660,7 @@ export namespace Prisma {
     amountDue: Decimal | null
     amountPaid: Decimal | null
     developmentId: bigint | null
-    costCentreId: bigint | null
+    costCenterId: bigint | null
   }
 
   export type FactRentBillingMinAggregateOutputType = {
@@ -10678,7 +10678,7 @@ export namespace Prisma {
     propertyType: string | null
     assetState: string | null
     developmentId: bigint | null
-    costCentreId: bigint | null
+    costCenterId: bigint | null
     region: string | null
     leaseTermType: string | null
     leaseStart: Date | null
@@ -10701,7 +10701,7 @@ export namespace Prisma {
     propertyType: string | null
     assetState: string | null
     developmentId: bigint | null
-    costCentreId: bigint | null
+    costCenterId: bigint | null
     region: string | null
     leaseTermType: string | null
     leaseStart: Date | null
@@ -10724,7 +10724,7 @@ export namespace Prisma {
     propertyType: number
     assetState: number
     developmentId: number
-    costCentreId: number
+    costCenterId: number
     region: number
     leaseTermType: number
     leaseStart: number
@@ -10743,7 +10743,7 @@ export namespace Prisma {
     amountDue?: true
     amountPaid?: true
     developmentId?: true
-    costCentreId?: true
+    costCenterId?: true
   }
 
   export type FactRentBillingSumAggregateInputType = {
@@ -10755,7 +10755,7 @@ export namespace Prisma {
     amountDue?: true
     amountPaid?: true
     developmentId?: true
-    costCentreId?: true
+    costCenterId?: true
   }
 
   export type FactRentBillingMinAggregateInputType = {
@@ -10773,7 +10773,7 @@ export namespace Prisma {
     propertyType?: true
     assetState?: true
     developmentId?: true
-    costCentreId?: true
+    costCenterId?: true
     region?: true
     leaseTermType?: true
     leaseStart?: true
@@ -10796,7 +10796,7 @@ export namespace Prisma {
     propertyType?: true
     assetState?: true
     developmentId?: true
-    costCentreId?: true
+    costCenterId?: true
     region?: true
     leaseTermType?: true
     leaseStart?: true
@@ -10819,7 +10819,7 @@ export namespace Prisma {
     propertyType?: true
     assetState?: true
     developmentId?: true
-    costCentreId?: true
+    costCenterId?: true
     region?: true
     leaseTermType?: true
     leaseStart?: true
@@ -10929,7 +10929,7 @@ export namespace Prisma {
     propertyType: string
     assetState: string
     developmentId: bigint | null
-    costCentreId: bigint | null
+    costCenterId: bigint | null
     region: string | null
     leaseTermType: string
     leaseStart: Date
@@ -10971,7 +10971,7 @@ export namespace Prisma {
     propertyType?: boolean
     assetState?: boolean
     developmentId?: boolean
-    costCentreId?: boolean
+    costCenterId?: boolean
     region?: boolean
     leaseTermType?: boolean
     leaseStart?: boolean
@@ -10997,7 +10997,7 @@ export namespace Prisma {
     propertyType?: boolean
     assetState?: boolean
     developmentId?: boolean
-    costCentreId?: boolean
+    costCenterId?: boolean
     region?: boolean
     leaseTermType?: boolean
     leaseStart?: boolean
@@ -11023,7 +11023,7 @@ export namespace Prisma {
     propertyType?: boolean
     assetState?: boolean
     developmentId?: boolean
-    costCentreId?: boolean
+    costCenterId?: boolean
     region?: boolean
     leaseTermType?: boolean
     leaseStart?: boolean
@@ -11049,7 +11049,7 @@ export namespace Prisma {
     propertyType?: boolean
     assetState?: boolean
     developmentId?: boolean
-    costCentreId?: boolean
+    costCenterId?: boolean
     region?: boolean
     leaseTermType?: boolean
     leaseStart?: boolean
@@ -11057,7 +11057,7 @@ export namespace Prisma {
     updatedAt?: boolean
   }
 
-  export type FactRentBillingOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"billingId" | "leaseId" | "contractCode" | "assetId" | "tenantId" | "dateId" | "billingMonth" | "amountDue" | "amountPaid" | "status" | "paidOn" | "propertyType" | "assetState" | "developmentId" | "costCentreId" | "region" | "leaseTermType" | "leaseStart" | "leaseEnd" | "updatedAt", ExtArgs["result"]["factRentBilling"]>
+  export type FactRentBillingOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"billingId" | "leaseId" | "contractCode" | "assetId" | "tenantId" | "dateId" | "billingMonth" | "amountDue" | "amountPaid" | "status" | "paidOn" | "propertyType" | "assetState" | "developmentId" | "costCenterId" | "region" | "leaseTermType" | "leaseStart" | "leaseEnd" | "updatedAt", ExtArgs["result"]["factRentBilling"]>
   export type FactRentBillingInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     asset?: boolean | DimAssetDefaultArgs<ExtArgs>
     tenant?: boolean | DimTenantDefaultArgs<ExtArgs>
@@ -11096,7 +11096,7 @@ export namespace Prisma {
       propertyType: string
       assetState: string
       developmentId: bigint | null
-      costCentreId: bigint | null
+      costCenterId: bigint | null
       region: string | null
       leaseTermType: string
       leaseStart: Date
@@ -11542,7 +11542,7 @@ export namespace Prisma {
     readonly propertyType: FieldRef<"FactRentBilling", 'String'>
     readonly assetState: FieldRef<"FactRentBilling", 'String'>
     readonly developmentId: FieldRef<"FactRentBilling", 'BigInt'>
-    readonly costCentreId: FieldRef<"FactRentBilling", 'BigInt'>
+    readonly costCenterId: FieldRef<"FactRentBilling", 'BigInt'>
     readonly region: FieldRef<"FactRentBilling", 'String'>
     readonly leaseTermType: FieldRef<"FactRentBilling", 'String'>
     readonly leaseStart: FieldRef<"FactRentBilling", 'DateTime'>
@@ -11982,7 +11982,7 @@ export namespace Prisma {
     amountDue: Decimal | null
     amountPaid: Decimal | null
     developmentId: number | null
-    costCentreId: number | null
+    costCenterId: number | null
   }
 
   export type FactCondoPaymentSumAggregateOutputType = {
@@ -11993,7 +11993,7 @@ export namespace Prisma {
     amountDue: Decimal | null
     amountPaid: Decimal | null
     developmentId: bigint | null
-    costCentreId: bigint | null
+    costCenterId: bigint | null
   }
 
   export type FactCondoPaymentMinAggregateOutputType = {
@@ -12007,7 +12007,7 @@ export namespace Prisma {
     status: string | null
     paidOn: Date | null
     developmentId: bigint | null
-    costCentreId: bigint | null
+    costCenterId: bigint | null
     updatedAt: Date | null
   }
 
@@ -12022,7 +12022,7 @@ export namespace Prisma {
     status: string | null
     paidOn: Date | null
     developmentId: bigint | null
-    costCentreId: bigint | null
+    costCenterId: bigint | null
     updatedAt: Date | null
   }
 
@@ -12037,7 +12037,7 @@ export namespace Prisma {
     status: number
     paidOn: number
     developmentId: number
-    costCentreId: number
+    costCenterId: number
     updatedAt: number
     _all: number
   }
@@ -12051,7 +12051,7 @@ export namespace Prisma {
     amountDue?: true
     amountPaid?: true
     developmentId?: true
-    costCentreId?: true
+    costCenterId?: true
   }
 
   export type FactCondoPaymentSumAggregateInputType = {
@@ -12062,7 +12062,7 @@ export namespace Prisma {
     amountDue?: true
     amountPaid?: true
     developmentId?: true
-    costCentreId?: true
+    costCenterId?: true
   }
 
   export type FactCondoPaymentMinAggregateInputType = {
@@ -12076,7 +12076,7 @@ export namespace Prisma {
     status?: true
     paidOn?: true
     developmentId?: true
-    costCentreId?: true
+    costCenterId?: true
     updatedAt?: true
   }
 
@@ -12091,7 +12091,7 @@ export namespace Prisma {
     status?: true
     paidOn?: true
     developmentId?: true
-    costCentreId?: true
+    costCenterId?: true
     updatedAt?: true
   }
 
@@ -12106,7 +12106,7 @@ export namespace Prisma {
     status?: true
     paidOn?: true
     developmentId?: true
-    costCentreId?: true
+    costCenterId?: true
     updatedAt?: true
     _all?: true
   }
@@ -12208,7 +12208,7 @@ export namespace Prisma {
     status: string
     paidOn: Date | null
     developmentId: bigint | null
-    costCentreId: bigint | null
+    costCenterId: bigint | null
     updatedAt: Date
     _count: FactCondoPaymentCountAggregateOutputType | null
     _avg: FactCondoPaymentAvgAggregateOutputType | null
@@ -12242,7 +12242,7 @@ export namespace Prisma {
     status?: boolean
     paidOn?: boolean
     developmentId?: boolean
-    costCentreId?: boolean
+    costCenterId?: boolean
     updatedAt?: boolean
     asset?: boolean | DimAssetDefaultArgs<ExtArgs>
     condominium?: boolean | DimCondominiumDefaultArgs<ExtArgs>
@@ -12260,7 +12260,7 @@ export namespace Prisma {
     status?: boolean
     paidOn?: boolean
     developmentId?: boolean
-    costCentreId?: boolean
+    costCenterId?: boolean
     updatedAt?: boolean
     asset?: boolean | DimAssetDefaultArgs<ExtArgs>
     condominium?: boolean | DimCondominiumDefaultArgs<ExtArgs>
@@ -12278,7 +12278,7 @@ export namespace Prisma {
     status?: boolean
     paidOn?: boolean
     developmentId?: boolean
-    costCentreId?: boolean
+    costCenterId?: boolean
     updatedAt?: boolean
     asset?: boolean | DimAssetDefaultArgs<ExtArgs>
     condominium?: boolean | DimCondominiumDefaultArgs<ExtArgs>
@@ -12296,11 +12296,11 @@ export namespace Prisma {
     status?: boolean
     paidOn?: boolean
     developmentId?: boolean
-    costCentreId?: boolean
+    costCenterId?: boolean
     updatedAt?: boolean
   }
 
-  export type FactCondoPaymentOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"paymentId" | "condoId" | "assetId" | "dateId" | "paymentMonth" | "amountDue" | "amountPaid" | "status" | "paidOn" | "developmentId" | "costCentreId" | "updatedAt", ExtArgs["result"]["factCondoPayment"]>
+  export type FactCondoPaymentOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"paymentId" | "condoId" | "assetId" | "dateId" | "paymentMonth" | "amountDue" | "amountPaid" | "status" | "paidOn" | "developmentId" | "costCenterId" | "updatedAt", ExtArgs["result"]["factCondoPayment"]>
   export type FactCondoPaymentInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     asset?: boolean | DimAssetDefaultArgs<ExtArgs>
     condominium?: boolean | DimCondominiumDefaultArgs<ExtArgs>
@@ -12335,7 +12335,7 @@ export namespace Prisma {
       status: string
       paidOn: Date | null
       developmentId: bigint | null
-      costCentreId: bigint | null
+      costCenterId: bigint | null
       updatedAt: Date
     }, ExtArgs["result"]["factCondoPayment"]>
     composites: {}
@@ -12773,7 +12773,7 @@ export namespace Prisma {
     readonly status: FieldRef<"FactCondoPayment", 'String'>
     readonly paidOn: FieldRef<"FactCondoPayment", 'DateTime'>
     readonly developmentId: FieldRef<"FactCondoPayment", 'BigInt'>
-    readonly costCentreId: FieldRef<"FactCondoPayment", 'BigInt'>
+    readonly costCenterId: FieldRef<"FactCondoPayment", 'BigInt'>
     readonly updatedAt: FieldRef<"FactCondoPayment", 'DateTime'>
   }
     
@@ -13211,7 +13211,7 @@ export namespace Prisma {
     condoFeeMonthly: Decimal | null
     totalMonthlyCost: Decimal | null
     developmentId: number | null
-    costCentreId: number | null
+    costCenterId: number | null
   }
 
   export type FactAssetMonthlyCostSumAggregateOutputType = {
@@ -13224,7 +13224,7 @@ export namespace Prisma {
     condoFeeMonthly: Decimal | null
     totalMonthlyCost: Decimal | null
     developmentId: bigint | null
-    costCentreId: bigint | null
+    costCenterId: bigint | null
   }
 
   export type FactAssetMonthlyCostMinAggregateOutputType = {
@@ -13238,7 +13238,7 @@ export namespace Prisma {
     condoFeeMonthly: Decimal | null
     totalMonthlyCost: Decimal | null
     developmentId: bigint | null
-    costCentreId: bigint | null
+    costCenterId: bigint | null
     updatedAt: Date | null
   }
 
@@ -13253,7 +13253,7 @@ export namespace Prisma {
     condoFeeMonthly: Decimal | null
     totalMonthlyCost: Decimal | null
     developmentId: bigint | null
-    costCentreId: bigint | null
+    costCenterId: bigint | null
     updatedAt: Date | null
   }
 
@@ -13268,7 +13268,7 @@ export namespace Prisma {
     condoFeeMonthly: number
     totalMonthlyCost: number
     developmentId: number
-    costCentreId: number
+    costCenterId: number
     updatedAt: number
     _all: number
   }
@@ -13284,7 +13284,7 @@ export namespace Prisma {
     condoFeeMonthly?: true
     totalMonthlyCost?: true
     developmentId?: true
-    costCentreId?: true
+    costCenterId?: true
   }
 
   export type FactAssetMonthlyCostSumAggregateInputType = {
@@ -13297,7 +13297,7 @@ export namespace Prisma {
     condoFeeMonthly?: true
     totalMonthlyCost?: true
     developmentId?: true
-    costCentreId?: true
+    costCenterId?: true
   }
 
   export type FactAssetMonthlyCostMinAggregateInputType = {
@@ -13311,7 +13311,7 @@ export namespace Prisma {
     condoFeeMonthly?: true
     totalMonthlyCost?: true
     developmentId?: true
-    costCentreId?: true
+    costCenterId?: true
     updatedAt?: true
   }
 
@@ -13326,7 +13326,7 @@ export namespace Prisma {
     condoFeeMonthly?: true
     totalMonthlyCost?: true
     developmentId?: true
-    costCentreId?: true
+    costCenterId?: true
     updatedAt?: true
   }
 
@@ -13341,7 +13341,7 @@ export namespace Prisma {
     condoFeeMonthly?: true
     totalMonthlyCost?: true
     developmentId?: true
-    costCentreId?: true
+    costCenterId?: true
     updatedAt?: true
     _all?: true
   }
@@ -13443,7 +13443,7 @@ export namespace Prisma {
     condoFeeMonthly: Decimal
     totalMonthlyCost: Decimal
     developmentId: bigint | null
-    costCentreId: bigint | null
+    costCenterId: bigint | null
     updatedAt: Date
     _count: FactAssetMonthlyCostCountAggregateOutputType | null
     _avg: FactAssetMonthlyCostAvgAggregateOutputType | null
@@ -13477,7 +13477,7 @@ export namespace Prisma {
     condoFeeMonthly?: boolean
     totalMonthlyCost?: boolean
     developmentId?: boolean
-    costCentreId?: boolean
+    costCenterId?: boolean
     updatedAt?: boolean
     asset?: boolean | DimAssetDefaultArgs<ExtArgs>
     date?: boolean | DimDateDefaultArgs<ExtArgs>
@@ -13494,7 +13494,7 @@ export namespace Prisma {
     condoFeeMonthly?: boolean
     totalMonthlyCost?: boolean
     developmentId?: boolean
-    costCentreId?: boolean
+    costCenterId?: boolean
     updatedAt?: boolean
     asset?: boolean | DimAssetDefaultArgs<ExtArgs>
     date?: boolean | DimDateDefaultArgs<ExtArgs>
@@ -13511,7 +13511,7 @@ export namespace Prisma {
     condoFeeMonthly?: boolean
     totalMonthlyCost?: boolean
     developmentId?: boolean
-    costCentreId?: boolean
+    costCenterId?: boolean
     updatedAt?: boolean
     asset?: boolean | DimAssetDefaultArgs<ExtArgs>
     date?: boolean | DimDateDefaultArgs<ExtArgs>
@@ -13528,11 +13528,11 @@ export namespace Prisma {
     condoFeeMonthly?: boolean
     totalMonthlyCost?: boolean
     developmentId?: boolean
-    costCentreId?: boolean
+    costCenterId?: boolean
     updatedAt?: boolean
   }
 
-  export type FactAssetMonthlyCostOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "assetId" | "dateId" | "costMonth" | "imiMonthly" | "insuranceMonthly" | "maintenanceMonthly" | "condoFeeMonthly" | "totalMonthlyCost" | "developmentId" | "costCentreId" | "updatedAt", ExtArgs["result"]["factAssetMonthlyCost"]>
+  export type FactAssetMonthlyCostOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "assetId" | "dateId" | "costMonth" | "imiMonthly" | "insuranceMonthly" | "maintenanceMonthly" | "condoFeeMonthly" | "totalMonthlyCost" | "developmentId" | "costCenterId" | "updatedAt", ExtArgs["result"]["factAssetMonthlyCost"]>
   export type FactAssetMonthlyCostInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     asset?: boolean | DimAssetDefaultArgs<ExtArgs>
     date?: boolean | DimDateDefaultArgs<ExtArgs>
@@ -13563,7 +13563,7 @@ export namespace Prisma {
       condoFeeMonthly: Prisma.Decimal
       totalMonthlyCost: Prisma.Decimal
       developmentId: bigint | null
-      costCentreId: bigint | null
+      costCenterId: bigint | null
       updatedAt: Date
     }, ExtArgs["result"]["factAssetMonthlyCost"]>
     composites: {}
@@ -14000,7 +14000,7 @@ export namespace Prisma {
     readonly condoFeeMonthly: FieldRef<"FactAssetMonthlyCost", 'Decimal'>
     readonly totalMonthlyCost: FieldRef<"FactAssetMonthlyCost", 'Decimal'>
     readonly developmentId: FieldRef<"FactAssetMonthlyCost", 'BigInt'>
-    readonly costCentreId: FieldRef<"FactAssetMonthlyCost", 'BigInt'>
+    readonly costCenterId: FieldRef<"FactAssetMonthlyCost", 'BigInt'>
     readonly updatedAt: FieldRef<"FactAssetMonthlyCost", 'DateTime'>
   }
     
@@ -14439,7 +14439,7 @@ export namespace Prisma {
     activeTenantId: number | null
     activeBaseRent: Decimal | null
     developmentId: number | null
-    costCentreId: number | null
+    costCenterId: number | null
   }
 
   export type FactAssetMonthlySnapshotSumAggregateOutputType = {
@@ -14453,7 +14453,7 @@ export namespace Prisma {
     activeTenantId: bigint | null
     activeBaseRent: Decimal | null
     developmentId: bigint | null
-    costCentreId: bigint | null
+    costCenterId: bigint | null
   }
 
   export type FactAssetMonthlySnapshotMinAggregateOutputType = {
@@ -14469,7 +14469,7 @@ export namespace Prisma {
     activeTenantId: bigint | null
     activeBaseRent: Decimal | null
     developmentId: bigint | null
-    costCentreId: bigint | null
+    costCenterId: bigint | null
     propertyType: string | null
     region: string | null
     updatedAt: Date | null
@@ -14488,7 +14488,7 @@ export namespace Prisma {
     activeTenantId: bigint | null
     activeBaseRent: Decimal | null
     developmentId: bigint | null
-    costCentreId: bigint | null
+    costCenterId: bigint | null
     propertyType: string | null
     region: string | null
     updatedAt: Date | null
@@ -14507,7 +14507,7 @@ export namespace Prisma {
     activeTenantId: number
     activeBaseRent: number
     developmentId: number
-    costCentreId: number
+    costCenterId: number
     propertyType: number
     region: number
     updatedAt: number
@@ -14526,7 +14526,7 @@ export namespace Prisma {
     activeTenantId?: true
     activeBaseRent?: true
     developmentId?: true
-    costCentreId?: true
+    costCenterId?: true
   }
 
   export type FactAssetMonthlySnapshotSumAggregateInputType = {
@@ -14540,7 +14540,7 @@ export namespace Prisma {
     activeTenantId?: true
     activeBaseRent?: true
     developmentId?: true
-    costCentreId?: true
+    costCenterId?: true
   }
 
   export type FactAssetMonthlySnapshotMinAggregateInputType = {
@@ -14556,7 +14556,7 @@ export namespace Prisma {
     activeTenantId?: true
     activeBaseRent?: true
     developmentId?: true
-    costCentreId?: true
+    costCenterId?: true
     propertyType?: true
     region?: true
     updatedAt?: true
@@ -14575,7 +14575,7 @@ export namespace Prisma {
     activeTenantId?: true
     activeBaseRent?: true
     developmentId?: true
-    costCentreId?: true
+    costCenterId?: true
     propertyType?: true
     region?: true
     updatedAt?: true
@@ -14594,7 +14594,7 @@ export namespace Prisma {
     activeTenantId?: true
     activeBaseRent?: true
     developmentId?: true
-    costCentreId?: true
+    costCenterId?: true
     propertyType?: true
     region?: true
     updatedAt?: true
@@ -14700,7 +14700,7 @@ export namespace Prisma {
     activeTenantId: bigint | null
     activeBaseRent: Decimal | null
     developmentId: bigint | null
-    costCentreId: bigint | null
+    costCenterId: bigint | null
     propertyType: string
     region: string | null
     updatedAt: Date
@@ -14738,7 +14738,7 @@ export namespace Prisma {
     activeTenantId?: boolean
     activeBaseRent?: boolean
     developmentId?: boolean
-    costCentreId?: boolean
+    costCenterId?: boolean
     propertyType?: boolean
     region?: boolean
     updatedAt?: boolean
@@ -14759,7 +14759,7 @@ export namespace Prisma {
     activeTenantId?: boolean
     activeBaseRent?: boolean
     developmentId?: boolean
-    costCentreId?: boolean
+    costCenterId?: boolean
     propertyType?: boolean
     region?: boolean
     updatedAt?: boolean
@@ -14780,7 +14780,7 @@ export namespace Prisma {
     activeTenantId?: boolean
     activeBaseRent?: boolean
     developmentId?: boolean
-    costCentreId?: boolean
+    costCenterId?: boolean
     propertyType?: boolean
     region?: boolean
     updatedAt?: boolean
@@ -14801,13 +14801,13 @@ export namespace Prisma {
     activeTenantId?: boolean
     activeBaseRent?: boolean
     developmentId?: boolean
-    costCentreId?: boolean
+    costCenterId?: boolean
     propertyType?: boolean
     region?: boolean
     updatedAt?: boolean
   }
 
-  export type FactAssetMonthlySnapshotOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "assetId" | "dateId" | "snapshotMonth" | "rentDue" | "rentPaid" | "totalCost" | "assetState" | "activeLeaseId" | "activeTenantId" | "activeBaseRent" | "developmentId" | "costCentreId" | "propertyType" | "region" | "updatedAt", ExtArgs["result"]["factAssetMonthlySnapshot"]>
+  export type FactAssetMonthlySnapshotOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "assetId" | "dateId" | "snapshotMonth" | "rentDue" | "rentPaid" | "totalCost" | "assetState" | "activeLeaseId" | "activeTenantId" | "activeBaseRent" | "developmentId" | "costCenterId" | "propertyType" | "region" | "updatedAt", ExtArgs["result"]["factAssetMonthlySnapshot"]>
   export type FactAssetMonthlySnapshotInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     asset?: boolean | DimAssetDefaultArgs<ExtArgs>
     date?: boolean | DimDateDefaultArgs<ExtArgs>
@@ -14840,7 +14840,7 @@ export namespace Prisma {
       activeTenantId: bigint | null
       activeBaseRent: Prisma.Decimal | null
       developmentId: bigint | null
-      costCentreId: bigint | null
+      costCenterId: bigint | null
       propertyType: string
       region: string | null
       updatedAt: Date
@@ -15281,7 +15281,7 @@ export namespace Prisma {
     readonly activeTenantId: FieldRef<"FactAssetMonthlySnapshot", 'BigInt'>
     readonly activeBaseRent: FieldRef<"FactAssetMonthlySnapshot", 'Decimal'>
     readonly developmentId: FieldRef<"FactAssetMonthlySnapshot", 'BigInt'>
-    readonly costCentreId: FieldRef<"FactAssetMonthlySnapshot", 'BigInt'>
+    readonly costCenterId: FieldRef<"FactAssetMonthlySnapshot", 'BigInt'>
     readonly propertyType: FieldRef<"FactAssetMonthlySnapshot", 'String'>
     readonly region: FieldRef<"FactAssetMonthlySnapshot", 'String'>
     readonly updatedAt: FieldRef<"FactAssetMonthlySnapshot", 'DateTime'>
@@ -27016,8 +27016,8 @@ export namespace Prisma {
     energyClass: 'energyClass',
     primaryOwnerCode: 'primaryOwnerCode',
     primaryOwnerName: 'primaryOwnerName',
-    currentTenantId: 'currentTenantId',
-    currentTenantName: 'currentTenantName',
+    tenantId: 'tenantId',
+    tenantName: 'tenantName',
     updatedAt: 'updatedAt'
   };
 
@@ -27050,15 +27050,15 @@ export namespace Prisma {
   export type DimDevelopmentScalarFieldEnum = (typeof DimDevelopmentScalarFieldEnum)[keyof typeof DimDevelopmentScalarFieldEnum]
 
 
-  export const DimCostCentreScalarFieldEnum: {
-    costCentreId: 'costCentreId',
+  export const DimCostCenterScalarFieldEnum: {
+    costCenterId: 'costCenterId',
     code: 'code',
     name: 'name',
     annualBudget: 'annualBudget',
     updatedAt: 'updatedAt'
   };
 
-  export type DimCostCentreScalarFieldEnum = (typeof DimCostCentreScalarFieldEnum)[keyof typeof DimCostCentreScalarFieldEnum]
+  export type DimCostCenterScalarFieldEnum = (typeof DimCostCenterScalarFieldEnum)[keyof typeof DimCostCenterScalarFieldEnum]
 
 
   export const DimCondominiumScalarFieldEnum: {
@@ -27088,7 +27088,7 @@ export namespace Prisma {
     propertyType: 'propertyType',
     assetState: 'assetState',
     developmentId: 'developmentId',
-    costCentreId: 'costCentreId',
+    costCenterId: 'costCenterId',
     region: 'region',
     leaseTermType: 'leaseTermType',
     leaseStart: 'leaseStart',
@@ -27110,7 +27110,7 @@ export namespace Prisma {
     status: 'status',
     paidOn: 'paidOn',
     developmentId: 'developmentId',
-    costCentreId: 'costCentreId',
+    costCenterId: 'costCenterId',
     updatedAt: 'updatedAt'
   };
 
@@ -27128,7 +27128,7 @@ export namespace Prisma {
     condoFeeMonthly: 'condoFeeMonthly',
     totalMonthlyCost: 'totalMonthlyCost',
     developmentId: 'developmentId',
-    costCentreId: 'costCentreId',
+    costCenterId: 'costCenterId',
     updatedAt: 'updatedAt'
   };
 
@@ -27148,7 +27148,7 @@ export namespace Prisma {
     activeTenantId: 'activeTenantId',
     activeBaseRent: 'activeBaseRent',
     developmentId: 'developmentId',
-    costCentreId: 'costCentreId',
+    costCenterId: 'costCenterId',
     propertyType: 'propertyType',
     region: 'region',
     updatedAt: 'updatedAt'
@@ -27655,8 +27655,8 @@ export namespace Prisma {
     energyClass?: StringNullableFilter<"DimAsset"> | string | null
     primaryOwnerCode?: StringNullableFilter<"DimAsset"> | string | null
     primaryOwnerName?: StringNullableFilter<"DimAsset"> | string | null
-    currentTenantId?: BigIntNullableFilter<"DimAsset"> | bigint | number | null
-    currentTenantName?: StringNullableFilter<"DimAsset"> | string | null
+    tenantId?: BigIntNullableFilter<"DimAsset"> | bigint | number | null
+    tenantName?: StringNullableFilter<"DimAsset"> | string | null
     updatedAt?: DateTimeFilter<"DimAsset"> | Date | string
     rentBillings?: FactRentBillingListRelationFilter
     condoPayments?: FactCondoPaymentListRelationFilter
@@ -27731,8 +27731,8 @@ export namespace Prisma {
     energyClass?: SortOrderInput | SortOrder
     primaryOwnerCode?: SortOrderInput | SortOrder
     primaryOwnerName?: SortOrderInput | SortOrder
-    currentTenantId?: SortOrderInput | SortOrder
-    currentTenantName?: SortOrderInput | SortOrder
+    tenantId?: SortOrderInput | SortOrder
+    tenantName?: SortOrderInput | SortOrder
     updatedAt?: SortOrder
     rentBillings?: FactRentBillingOrderByRelationAggregateInput
     condoPayments?: FactCondoPaymentOrderByRelationAggregateInput
@@ -27810,8 +27810,8 @@ export namespace Prisma {
     energyClass?: StringNullableFilter<"DimAsset"> | string | null
     primaryOwnerCode?: StringNullableFilter<"DimAsset"> | string | null
     primaryOwnerName?: StringNullableFilter<"DimAsset"> | string | null
-    currentTenantId?: BigIntNullableFilter<"DimAsset"> | bigint | number | null
-    currentTenantName?: StringNullableFilter<"DimAsset"> | string | null
+    tenantId?: BigIntNullableFilter<"DimAsset"> | bigint | number | null
+    tenantName?: StringNullableFilter<"DimAsset"> | string | null
     updatedAt?: DateTimeFilter<"DimAsset"> | Date | string
     rentBillings?: FactRentBillingListRelationFilter
     condoPayments?: FactCondoPaymentListRelationFilter
@@ -27886,8 +27886,8 @@ export namespace Prisma {
     energyClass?: SortOrderInput | SortOrder
     primaryOwnerCode?: SortOrderInput | SortOrder
     primaryOwnerName?: SortOrderInput | SortOrder
-    currentTenantId?: SortOrderInput | SortOrder
-    currentTenantName?: SortOrderInput | SortOrder
+    tenantId?: SortOrderInput | SortOrder
+    tenantName?: SortOrderInput | SortOrder
     updatedAt?: SortOrder
     _count?: DimAssetCountOrderByAggregateInput
     _avg?: DimAssetAvgOrderByAggregateInput
@@ -27958,8 +27958,8 @@ export namespace Prisma {
     energyClass?: StringNullableWithAggregatesFilter<"DimAsset"> | string | null
     primaryOwnerCode?: StringNullableWithAggregatesFilter<"DimAsset"> | string | null
     primaryOwnerName?: StringNullableWithAggregatesFilter<"DimAsset"> | string | null
-    currentTenantId?: BigIntNullableWithAggregatesFilter<"DimAsset"> | bigint | number | null
-    currentTenantName?: StringNullableWithAggregatesFilter<"DimAsset"> | string | null
+    tenantId?: BigIntNullableWithAggregatesFilter<"DimAsset"> | bigint | number | null
+    tenantName?: StringNullableWithAggregatesFilter<"DimAsset"> | string | null
     updatedAt?: DateTimeWithAggregatesFilter<"DimAsset"> | Date | string
   }
 
@@ -28100,58 +28100,58 @@ export namespace Prisma {
     updatedAt?: DateTimeWithAggregatesFilter<"DimDevelopment"> | Date | string
   }
 
-  export type DimCostCentreWhereInput = {
-    AND?: DimCostCentreWhereInput | DimCostCentreWhereInput[]
-    OR?: DimCostCentreWhereInput[]
-    NOT?: DimCostCentreWhereInput | DimCostCentreWhereInput[]
-    costCentreId?: BigIntFilter<"DimCostCentre"> | bigint | number
-    code?: StringFilter<"DimCostCentre"> | string
-    name?: StringFilter<"DimCostCentre"> | string
-    annualBudget?: DecimalNullableFilter<"DimCostCentre"> | Decimal | DecimalJsLike | number | string | null
-    updatedAt?: DateTimeFilter<"DimCostCentre"> | Date | string
+  export type DimCostCenterWhereInput = {
+    AND?: DimCostCenterWhereInput | DimCostCenterWhereInput[]
+    OR?: DimCostCenterWhereInput[]
+    NOT?: DimCostCenterWhereInput | DimCostCenterWhereInput[]
+    costCenterId?: BigIntFilter<"DimCostCenter"> | bigint | number
+    code?: StringFilter<"DimCostCenter"> | string
+    name?: StringFilter<"DimCostCenter"> | string
+    annualBudget?: DecimalNullableFilter<"DimCostCenter"> | Decimal | DecimalJsLike | number | string | null
+    updatedAt?: DateTimeFilter<"DimCostCenter"> | Date | string
   }
 
-  export type DimCostCentreOrderByWithRelationInput = {
-    costCentreId?: SortOrder
+  export type DimCostCenterOrderByWithRelationInput = {
+    costCenterId?: SortOrder
     code?: SortOrder
     name?: SortOrder
     annualBudget?: SortOrderInput | SortOrder
     updatedAt?: SortOrder
   }
 
-  export type DimCostCentreWhereUniqueInput = Prisma.AtLeast<{
-    costCentreId?: bigint | number
+  export type DimCostCenterWhereUniqueInput = Prisma.AtLeast<{
+    costCenterId?: bigint | number
     code?: string
-    AND?: DimCostCentreWhereInput | DimCostCentreWhereInput[]
-    OR?: DimCostCentreWhereInput[]
-    NOT?: DimCostCentreWhereInput | DimCostCentreWhereInput[]
-    name?: StringFilter<"DimCostCentre"> | string
-    annualBudget?: DecimalNullableFilter<"DimCostCentre"> | Decimal | DecimalJsLike | number | string | null
-    updatedAt?: DateTimeFilter<"DimCostCentre"> | Date | string
-  }, "costCentreId" | "code">
+    AND?: DimCostCenterWhereInput | DimCostCenterWhereInput[]
+    OR?: DimCostCenterWhereInput[]
+    NOT?: DimCostCenterWhereInput | DimCostCenterWhereInput[]
+    name?: StringFilter<"DimCostCenter"> | string
+    annualBudget?: DecimalNullableFilter<"DimCostCenter"> | Decimal | DecimalJsLike | number | string | null
+    updatedAt?: DateTimeFilter<"DimCostCenter"> | Date | string
+  }, "costCenterId" | "code">
 
-  export type DimCostCentreOrderByWithAggregationInput = {
-    costCentreId?: SortOrder
+  export type DimCostCenterOrderByWithAggregationInput = {
+    costCenterId?: SortOrder
     code?: SortOrder
     name?: SortOrder
     annualBudget?: SortOrderInput | SortOrder
     updatedAt?: SortOrder
-    _count?: DimCostCentreCountOrderByAggregateInput
-    _avg?: DimCostCentreAvgOrderByAggregateInput
-    _max?: DimCostCentreMaxOrderByAggregateInput
-    _min?: DimCostCentreMinOrderByAggregateInput
-    _sum?: DimCostCentreSumOrderByAggregateInput
+    _count?: DimCostCenterCountOrderByAggregateInput
+    _avg?: DimCostCenterAvgOrderByAggregateInput
+    _max?: DimCostCenterMaxOrderByAggregateInput
+    _min?: DimCostCenterMinOrderByAggregateInput
+    _sum?: DimCostCenterSumOrderByAggregateInput
   }
 
-  export type DimCostCentreScalarWhereWithAggregatesInput = {
-    AND?: DimCostCentreScalarWhereWithAggregatesInput | DimCostCentreScalarWhereWithAggregatesInput[]
-    OR?: DimCostCentreScalarWhereWithAggregatesInput[]
-    NOT?: DimCostCentreScalarWhereWithAggregatesInput | DimCostCentreScalarWhereWithAggregatesInput[]
-    costCentreId?: BigIntWithAggregatesFilter<"DimCostCentre"> | bigint | number
-    code?: StringWithAggregatesFilter<"DimCostCentre"> | string
-    name?: StringWithAggregatesFilter<"DimCostCentre"> | string
-    annualBudget?: DecimalNullableWithAggregatesFilter<"DimCostCentre"> | Decimal | DecimalJsLike | number | string | null
-    updatedAt?: DateTimeWithAggregatesFilter<"DimCostCentre"> | Date | string
+  export type DimCostCenterScalarWhereWithAggregatesInput = {
+    AND?: DimCostCenterScalarWhereWithAggregatesInput | DimCostCenterScalarWhereWithAggregatesInput[]
+    OR?: DimCostCenterScalarWhereWithAggregatesInput[]
+    NOT?: DimCostCenterScalarWhereWithAggregatesInput | DimCostCenterScalarWhereWithAggregatesInput[]
+    costCenterId?: BigIntWithAggregatesFilter<"DimCostCenter"> | bigint | number
+    code?: StringWithAggregatesFilter<"DimCostCenter"> | string
+    name?: StringWithAggregatesFilter<"DimCostCenter"> | string
+    annualBudget?: DecimalNullableWithAggregatesFilter<"DimCostCenter"> | Decimal | DecimalJsLike | number | string | null
+    updatedAt?: DateTimeWithAggregatesFilter<"DimCostCenter"> | Date | string
   }
 
   export type DimCondominiumWhereInput = {
@@ -28234,7 +28234,7 @@ export namespace Prisma {
     propertyType?: StringFilter<"FactRentBilling"> | string
     assetState?: StringFilter<"FactRentBilling"> | string
     developmentId?: BigIntNullableFilter<"FactRentBilling"> | bigint | number | null
-    costCentreId?: BigIntNullableFilter<"FactRentBilling"> | bigint | number | null
+    costCenterId?: BigIntNullableFilter<"FactRentBilling"> | bigint | number | null
     region?: StringNullableFilter<"FactRentBilling"> | string | null
     leaseTermType?: StringFilter<"FactRentBilling"> | string
     leaseStart?: DateTimeFilter<"FactRentBilling"> | Date | string
@@ -28260,7 +28260,7 @@ export namespace Prisma {
     propertyType?: SortOrder
     assetState?: SortOrder
     developmentId?: SortOrderInput | SortOrder
-    costCentreId?: SortOrderInput | SortOrder
+    costCenterId?: SortOrderInput | SortOrder
     region?: SortOrderInput | SortOrder
     leaseTermType?: SortOrder
     leaseStart?: SortOrder
@@ -28290,7 +28290,7 @@ export namespace Prisma {
     propertyType?: StringFilter<"FactRentBilling"> | string
     assetState?: StringFilter<"FactRentBilling"> | string
     developmentId?: BigIntNullableFilter<"FactRentBilling"> | bigint | number | null
-    costCentreId?: BigIntNullableFilter<"FactRentBilling"> | bigint | number | null
+    costCenterId?: BigIntNullableFilter<"FactRentBilling"> | bigint | number | null
     region?: StringNullableFilter<"FactRentBilling"> | string | null
     leaseTermType?: StringFilter<"FactRentBilling"> | string
     leaseStart?: DateTimeFilter<"FactRentBilling"> | Date | string
@@ -28316,7 +28316,7 @@ export namespace Prisma {
     propertyType?: SortOrder
     assetState?: SortOrder
     developmentId?: SortOrderInput | SortOrder
-    costCentreId?: SortOrderInput | SortOrder
+    costCenterId?: SortOrderInput | SortOrder
     region?: SortOrderInput | SortOrder
     leaseTermType?: SortOrder
     leaseStart?: SortOrder
@@ -28347,7 +28347,7 @@ export namespace Prisma {
     propertyType?: StringWithAggregatesFilter<"FactRentBilling"> | string
     assetState?: StringWithAggregatesFilter<"FactRentBilling"> | string
     developmentId?: BigIntNullableWithAggregatesFilter<"FactRentBilling"> | bigint | number | null
-    costCentreId?: BigIntNullableWithAggregatesFilter<"FactRentBilling"> | bigint | number | null
+    costCenterId?: BigIntNullableWithAggregatesFilter<"FactRentBilling"> | bigint | number | null
     region?: StringNullableWithAggregatesFilter<"FactRentBilling"> | string | null
     leaseTermType?: StringWithAggregatesFilter<"FactRentBilling"> | string
     leaseStart?: DateTimeWithAggregatesFilter<"FactRentBilling"> | Date | string
@@ -28369,7 +28369,7 @@ export namespace Prisma {
     status?: StringFilter<"FactCondoPayment"> | string
     paidOn?: DateTimeNullableFilter<"FactCondoPayment"> | Date | string | null
     developmentId?: BigIntNullableFilter<"FactCondoPayment"> | bigint | number | null
-    costCentreId?: BigIntNullableFilter<"FactCondoPayment"> | bigint | number | null
+    costCenterId?: BigIntNullableFilter<"FactCondoPayment"> | bigint | number | null
     updatedAt?: DateTimeFilter<"FactCondoPayment"> | Date | string
     asset?: XOR<DimAssetScalarRelationFilter, DimAssetWhereInput>
     condominium?: XOR<DimCondominiumScalarRelationFilter, DimCondominiumWhereInput>
@@ -28387,7 +28387,7 @@ export namespace Prisma {
     status?: SortOrder
     paidOn?: SortOrderInput | SortOrder
     developmentId?: SortOrderInput | SortOrder
-    costCentreId?: SortOrderInput | SortOrder
+    costCenterId?: SortOrderInput | SortOrder
     updatedAt?: SortOrder
     asset?: DimAssetOrderByWithRelationInput
     condominium?: DimCondominiumOrderByWithRelationInput
@@ -28409,7 +28409,7 @@ export namespace Prisma {
     status?: StringFilter<"FactCondoPayment"> | string
     paidOn?: DateTimeNullableFilter<"FactCondoPayment"> | Date | string | null
     developmentId?: BigIntNullableFilter<"FactCondoPayment"> | bigint | number | null
-    costCentreId?: BigIntNullableFilter<"FactCondoPayment"> | bigint | number | null
+    costCenterId?: BigIntNullableFilter<"FactCondoPayment"> | bigint | number | null
     updatedAt?: DateTimeFilter<"FactCondoPayment"> | Date | string
     asset?: XOR<DimAssetScalarRelationFilter, DimAssetWhereInput>
     condominium?: XOR<DimCondominiumScalarRelationFilter, DimCondominiumWhereInput>
@@ -28427,7 +28427,7 @@ export namespace Prisma {
     status?: SortOrder
     paidOn?: SortOrderInput | SortOrder
     developmentId?: SortOrderInput | SortOrder
-    costCentreId?: SortOrderInput | SortOrder
+    costCenterId?: SortOrderInput | SortOrder
     updatedAt?: SortOrder
     _count?: FactCondoPaymentCountOrderByAggregateInput
     _avg?: FactCondoPaymentAvgOrderByAggregateInput
@@ -28450,7 +28450,7 @@ export namespace Prisma {
     status?: StringWithAggregatesFilter<"FactCondoPayment"> | string
     paidOn?: DateTimeNullableWithAggregatesFilter<"FactCondoPayment"> | Date | string | null
     developmentId?: BigIntNullableWithAggregatesFilter<"FactCondoPayment"> | bigint | number | null
-    costCentreId?: BigIntNullableWithAggregatesFilter<"FactCondoPayment"> | bigint | number | null
+    costCenterId?: BigIntNullableWithAggregatesFilter<"FactCondoPayment"> | bigint | number | null
     updatedAt?: DateTimeWithAggregatesFilter<"FactCondoPayment"> | Date | string
   }
 
@@ -28468,7 +28468,7 @@ export namespace Prisma {
     condoFeeMonthly?: DecimalFilter<"FactAssetMonthlyCost"> | Decimal | DecimalJsLike | number | string
     totalMonthlyCost?: DecimalFilter<"FactAssetMonthlyCost"> | Decimal | DecimalJsLike | number | string
     developmentId?: BigIntNullableFilter<"FactAssetMonthlyCost"> | bigint | number | null
-    costCentreId?: BigIntNullableFilter<"FactAssetMonthlyCost"> | bigint | number | null
+    costCenterId?: BigIntNullableFilter<"FactAssetMonthlyCost"> | bigint | number | null
     updatedAt?: DateTimeFilter<"FactAssetMonthlyCost"> | Date | string
     asset?: XOR<DimAssetScalarRelationFilter, DimAssetWhereInput>
     date?: XOR<DimDateScalarRelationFilter, DimDateWhereInput>
@@ -28485,7 +28485,7 @@ export namespace Prisma {
     condoFeeMonthly?: SortOrder
     totalMonthlyCost?: SortOrder
     developmentId?: SortOrderInput | SortOrder
-    costCentreId?: SortOrderInput | SortOrder
+    costCenterId?: SortOrderInput | SortOrder
     updatedAt?: SortOrder
     asset?: DimAssetOrderByWithRelationInput
     date?: DimDateOrderByWithRelationInput
@@ -28506,7 +28506,7 @@ export namespace Prisma {
     condoFeeMonthly?: DecimalFilter<"FactAssetMonthlyCost"> | Decimal | DecimalJsLike | number | string
     totalMonthlyCost?: DecimalFilter<"FactAssetMonthlyCost"> | Decimal | DecimalJsLike | number | string
     developmentId?: BigIntNullableFilter<"FactAssetMonthlyCost"> | bigint | number | null
-    costCentreId?: BigIntNullableFilter<"FactAssetMonthlyCost"> | bigint | number | null
+    costCenterId?: BigIntNullableFilter<"FactAssetMonthlyCost"> | bigint | number | null
     updatedAt?: DateTimeFilter<"FactAssetMonthlyCost"> | Date | string
     asset?: XOR<DimAssetScalarRelationFilter, DimAssetWhereInput>
     date?: XOR<DimDateScalarRelationFilter, DimDateWhereInput>
@@ -28523,7 +28523,7 @@ export namespace Prisma {
     condoFeeMonthly?: SortOrder
     totalMonthlyCost?: SortOrder
     developmentId?: SortOrderInput | SortOrder
-    costCentreId?: SortOrderInput | SortOrder
+    costCenterId?: SortOrderInput | SortOrder
     updatedAt?: SortOrder
     _count?: FactAssetMonthlyCostCountOrderByAggregateInput
     _avg?: FactAssetMonthlyCostAvgOrderByAggregateInput
@@ -28546,7 +28546,7 @@ export namespace Prisma {
     condoFeeMonthly?: DecimalWithAggregatesFilter<"FactAssetMonthlyCost"> | Decimal | DecimalJsLike | number | string
     totalMonthlyCost?: DecimalWithAggregatesFilter<"FactAssetMonthlyCost"> | Decimal | DecimalJsLike | number | string
     developmentId?: BigIntNullableWithAggregatesFilter<"FactAssetMonthlyCost"> | bigint | number | null
-    costCentreId?: BigIntNullableWithAggregatesFilter<"FactAssetMonthlyCost"> | bigint | number | null
+    costCenterId?: BigIntNullableWithAggregatesFilter<"FactAssetMonthlyCost"> | bigint | number | null
     updatedAt?: DateTimeWithAggregatesFilter<"FactAssetMonthlyCost"> | Date | string
   }
 
@@ -28566,7 +28566,7 @@ export namespace Prisma {
     activeTenantId?: BigIntNullableFilter<"FactAssetMonthlySnapshot"> | bigint | number | null
     activeBaseRent?: DecimalNullableFilter<"FactAssetMonthlySnapshot"> | Decimal | DecimalJsLike | number | string | null
     developmentId?: BigIntNullableFilter<"FactAssetMonthlySnapshot"> | bigint | number | null
-    costCentreId?: BigIntNullableFilter<"FactAssetMonthlySnapshot"> | bigint | number | null
+    costCenterId?: BigIntNullableFilter<"FactAssetMonthlySnapshot"> | bigint | number | null
     propertyType?: StringFilter<"FactAssetMonthlySnapshot"> | string
     region?: StringNullableFilter<"FactAssetMonthlySnapshot"> | string | null
     updatedAt?: DateTimeFilter<"FactAssetMonthlySnapshot"> | Date | string
@@ -28587,7 +28587,7 @@ export namespace Prisma {
     activeTenantId?: SortOrderInput | SortOrder
     activeBaseRent?: SortOrderInput | SortOrder
     developmentId?: SortOrderInput | SortOrder
-    costCentreId?: SortOrderInput | SortOrder
+    costCenterId?: SortOrderInput | SortOrder
     propertyType?: SortOrder
     region?: SortOrderInput | SortOrder
     updatedAt?: SortOrder
@@ -28612,7 +28612,7 @@ export namespace Prisma {
     activeTenantId?: BigIntNullableFilter<"FactAssetMonthlySnapshot"> | bigint | number | null
     activeBaseRent?: DecimalNullableFilter<"FactAssetMonthlySnapshot"> | Decimal | DecimalJsLike | number | string | null
     developmentId?: BigIntNullableFilter<"FactAssetMonthlySnapshot"> | bigint | number | null
-    costCentreId?: BigIntNullableFilter<"FactAssetMonthlySnapshot"> | bigint | number | null
+    costCenterId?: BigIntNullableFilter<"FactAssetMonthlySnapshot"> | bigint | number | null
     propertyType?: StringFilter<"FactAssetMonthlySnapshot"> | string
     region?: StringNullableFilter<"FactAssetMonthlySnapshot"> | string | null
     updatedAt?: DateTimeFilter<"FactAssetMonthlySnapshot"> | Date | string
@@ -28633,7 +28633,7 @@ export namespace Prisma {
     activeTenantId?: SortOrderInput | SortOrder
     activeBaseRent?: SortOrderInput | SortOrder
     developmentId?: SortOrderInput | SortOrder
-    costCentreId?: SortOrderInput | SortOrder
+    costCenterId?: SortOrderInput | SortOrder
     propertyType?: SortOrder
     region?: SortOrderInput | SortOrder
     updatedAt?: SortOrder
@@ -28660,7 +28660,7 @@ export namespace Prisma {
     activeTenantId?: BigIntNullableWithAggregatesFilter<"FactAssetMonthlySnapshot"> | bigint | number | null
     activeBaseRent?: DecimalNullableWithAggregatesFilter<"FactAssetMonthlySnapshot"> | Decimal | DecimalJsLike | number | string | null
     developmentId?: BigIntNullableWithAggregatesFilter<"FactAssetMonthlySnapshot"> | bigint | number | null
-    costCentreId?: BigIntNullableWithAggregatesFilter<"FactAssetMonthlySnapshot"> | bigint | number | null
+    costCenterId?: BigIntNullableWithAggregatesFilter<"FactAssetMonthlySnapshot"> | bigint | number | null
     propertyType?: StringWithAggregatesFilter<"FactAssetMonthlySnapshot"> | string
     region?: StringNullableWithAggregatesFilter<"FactAssetMonthlySnapshot"> | string | null
     updatedAt?: DateTimeWithAggregatesFilter<"FactAssetMonthlySnapshot"> | Date | string
@@ -29794,8 +29794,8 @@ export namespace Prisma {
     energyClass?: string | null
     primaryOwnerCode?: string | null
     primaryOwnerName?: string | null
-    currentTenantId?: bigint | number | null
-    currentTenantName?: string | null
+    tenantId?: bigint | number | null
+    tenantName?: string | null
     updatedAt?: Date | string
     rentBillings?: FactRentBillingCreateNestedManyWithoutAssetInput
     condoPayments?: FactCondoPaymentCreateNestedManyWithoutAssetInput
@@ -29870,8 +29870,8 @@ export namespace Prisma {
     energyClass?: string | null
     primaryOwnerCode?: string | null
     primaryOwnerName?: string | null
-    currentTenantId?: bigint | number | null
-    currentTenantName?: string | null
+    tenantId?: bigint | number | null
+    tenantName?: string | null
     updatedAt?: Date | string
     rentBillings?: FactRentBillingUncheckedCreateNestedManyWithoutAssetInput
     condoPayments?: FactCondoPaymentUncheckedCreateNestedManyWithoutAssetInput
@@ -29946,8 +29946,8 @@ export namespace Prisma {
     energyClass?: NullableStringFieldUpdateOperationsInput | string | null
     primaryOwnerCode?: NullableStringFieldUpdateOperationsInput | string | null
     primaryOwnerName?: NullableStringFieldUpdateOperationsInput | string | null
-    currentTenantId?: NullableBigIntFieldUpdateOperationsInput | bigint | number | null
-    currentTenantName?: NullableStringFieldUpdateOperationsInput | string | null
+    tenantId?: NullableBigIntFieldUpdateOperationsInput | bigint | number | null
+    tenantName?: NullableStringFieldUpdateOperationsInput | string | null
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     rentBillings?: FactRentBillingUpdateManyWithoutAssetNestedInput
     condoPayments?: FactCondoPaymentUpdateManyWithoutAssetNestedInput
@@ -30022,8 +30022,8 @@ export namespace Prisma {
     energyClass?: NullableStringFieldUpdateOperationsInput | string | null
     primaryOwnerCode?: NullableStringFieldUpdateOperationsInput | string | null
     primaryOwnerName?: NullableStringFieldUpdateOperationsInput | string | null
-    currentTenantId?: NullableBigIntFieldUpdateOperationsInput | bigint | number | null
-    currentTenantName?: NullableStringFieldUpdateOperationsInput | string | null
+    tenantId?: NullableBigIntFieldUpdateOperationsInput | bigint | number | null
+    tenantName?: NullableStringFieldUpdateOperationsInput | string | null
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     rentBillings?: FactRentBillingUncheckedUpdateManyWithoutAssetNestedInput
     condoPayments?: FactCondoPaymentUncheckedUpdateManyWithoutAssetNestedInput
@@ -30098,8 +30098,8 @@ export namespace Prisma {
     energyClass?: string | null
     primaryOwnerCode?: string | null
     primaryOwnerName?: string | null
-    currentTenantId?: bigint | number | null
-    currentTenantName?: string | null
+    tenantId?: bigint | number | null
+    tenantName?: string | null
     updatedAt?: Date | string
   }
 
@@ -30162,8 +30162,8 @@ export namespace Prisma {
     energyClass?: NullableStringFieldUpdateOperationsInput | string | null
     primaryOwnerCode?: NullableStringFieldUpdateOperationsInput | string | null
     primaryOwnerName?: NullableStringFieldUpdateOperationsInput | string | null
-    currentTenantId?: NullableBigIntFieldUpdateOperationsInput | bigint | number | null
-    currentTenantName?: NullableStringFieldUpdateOperationsInput | string | null
+    tenantId?: NullableBigIntFieldUpdateOperationsInput | bigint | number | null
+    tenantName?: NullableStringFieldUpdateOperationsInput | string | null
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
@@ -30226,8 +30226,8 @@ export namespace Prisma {
     energyClass?: NullableStringFieldUpdateOperationsInput | string | null
     primaryOwnerCode?: NullableStringFieldUpdateOperationsInput | string | null
     primaryOwnerName?: NullableStringFieldUpdateOperationsInput | string | null
-    currentTenantId?: NullableBigIntFieldUpdateOperationsInput | bigint | number | null
-    currentTenantName?: NullableStringFieldUpdateOperationsInput | string | null
+    tenantId?: NullableBigIntFieldUpdateOperationsInput | bigint | number | null
+    tenantName?: NullableStringFieldUpdateOperationsInput | string | null
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
@@ -30383,56 +30383,56 @@ export namespace Prisma {
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
-  export type DimCostCentreCreateInput = {
-    costCentreId: bigint | number
+  export type DimCostCenterCreateInput = {
+    costCenterId: bigint | number
     code: string
     name: string
     annualBudget?: Decimal | DecimalJsLike | number | string | null
     updatedAt?: Date | string
   }
 
-  export type DimCostCentreUncheckedCreateInput = {
-    costCentreId: bigint | number
+  export type DimCostCenterUncheckedCreateInput = {
+    costCenterId: bigint | number
     code: string
     name: string
     annualBudget?: Decimal | DecimalJsLike | number | string | null
     updatedAt?: Date | string
   }
 
-  export type DimCostCentreUpdateInput = {
-    costCentreId?: BigIntFieldUpdateOperationsInput | bigint | number
+  export type DimCostCenterUpdateInput = {
+    costCenterId?: BigIntFieldUpdateOperationsInput | bigint | number
     code?: StringFieldUpdateOperationsInput | string
     name?: StringFieldUpdateOperationsInput | string
     annualBudget?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
-  export type DimCostCentreUncheckedUpdateInput = {
-    costCentreId?: BigIntFieldUpdateOperationsInput | bigint | number
+  export type DimCostCenterUncheckedUpdateInput = {
+    costCenterId?: BigIntFieldUpdateOperationsInput | bigint | number
     code?: StringFieldUpdateOperationsInput | string
     name?: StringFieldUpdateOperationsInput | string
     annualBudget?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
-  export type DimCostCentreCreateManyInput = {
-    costCentreId: bigint | number
+  export type DimCostCenterCreateManyInput = {
+    costCenterId: bigint | number
     code: string
     name: string
     annualBudget?: Decimal | DecimalJsLike | number | string | null
     updatedAt?: Date | string
   }
 
-  export type DimCostCentreUpdateManyMutationInput = {
-    costCentreId?: BigIntFieldUpdateOperationsInput | bigint | number
+  export type DimCostCenterUpdateManyMutationInput = {
+    costCenterId?: BigIntFieldUpdateOperationsInput | bigint | number
     code?: StringFieldUpdateOperationsInput | string
     name?: StringFieldUpdateOperationsInput | string
     annualBudget?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
-  export type DimCostCentreUncheckedUpdateManyInput = {
-    costCentreId?: BigIntFieldUpdateOperationsInput | bigint | number
+  export type DimCostCenterUncheckedUpdateManyInput = {
+    costCenterId?: BigIntFieldUpdateOperationsInput | bigint | number
     code?: StringFieldUpdateOperationsInput | string
     name?: StringFieldUpdateOperationsInput | string
     annualBudget?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
@@ -30518,7 +30518,7 @@ export namespace Prisma {
     propertyType: string
     assetState: string
     developmentId?: bigint | number | null
-    costCentreId?: bigint | number | null
+    costCenterId?: bigint | number | null
     region?: string | null
     leaseTermType: string
     leaseStart: Date | string
@@ -30544,7 +30544,7 @@ export namespace Prisma {
     propertyType: string
     assetState: string
     developmentId?: bigint | number | null
-    costCentreId?: bigint | number | null
+    costCenterId?: bigint | number | null
     region?: string | null
     leaseTermType: string
     leaseStart: Date | string
@@ -30564,7 +30564,7 @@ export namespace Prisma {
     propertyType?: StringFieldUpdateOperationsInput | string
     assetState?: StringFieldUpdateOperationsInput | string
     developmentId?: NullableBigIntFieldUpdateOperationsInput | bigint | number | null
-    costCentreId?: NullableBigIntFieldUpdateOperationsInput | bigint | number | null
+    costCenterId?: NullableBigIntFieldUpdateOperationsInput | bigint | number | null
     region?: NullableStringFieldUpdateOperationsInput | string | null
     leaseTermType?: StringFieldUpdateOperationsInput | string
     leaseStart?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -30590,7 +30590,7 @@ export namespace Prisma {
     propertyType?: StringFieldUpdateOperationsInput | string
     assetState?: StringFieldUpdateOperationsInput | string
     developmentId?: NullableBigIntFieldUpdateOperationsInput | bigint | number | null
-    costCentreId?: NullableBigIntFieldUpdateOperationsInput | bigint | number | null
+    costCenterId?: NullableBigIntFieldUpdateOperationsInput | bigint | number | null
     region?: NullableStringFieldUpdateOperationsInput | string | null
     leaseTermType?: StringFieldUpdateOperationsInput | string
     leaseStart?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -30613,7 +30613,7 @@ export namespace Prisma {
     propertyType: string
     assetState: string
     developmentId?: bigint | number | null
-    costCentreId?: bigint | number | null
+    costCenterId?: bigint | number | null
     region?: string | null
     leaseTermType: string
     leaseStart: Date | string
@@ -30633,7 +30633,7 @@ export namespace Prisma {
     propertyType?: StringFieldUpdateOperationsInput | string
     assetState?: StringFieldUpdateOperationsInput | string
     developmentId?: NullableBigIntFieldUpdateOperationsInput | bigint | number | null
-    costCentreId?: NullableBigIntFieldUpdateOperationsInput | bigint | number | null
+    costCenterId?: NullableBigIntFieldUpdateOperationsInput | bigint | number | null
     region?: NullableStringFieldUpdateOperationsInput | string | null
     leaseTermType?: StringFieldUpdateOperationsInput | string
     leaseStart?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -30656,7 +30656,7 @@ export namespace Prisma {
     propertyType?: StringFieldUpdateOperationsInput | string
     assetState?: StringFieldUpdateOperationsInput | string
     developmentId?: NullableBigIntFieldUpdateOperationsInput | bigint | number | null
-    costCentreId?: NullableBigIntFieldUpdateOperationsInput | bigint | number | null
+    costCenterId?: NullableBigIntFieldUpdateOperationsInput | bigint | number | null
     region?: NullableStringFieldUpdateOperationsInput | string | null
     leaseTermType?: StringFieldUpdateOperationsInput | string
     leaseStart?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -30672,7 +30672,7 @@ export namespace Prisma {
     status: string
     paidOn?: Date | string | null
     developmentId?: bigint | number | null
-    costCentreId?: bigint | number | null
+    costCenterId?: bigint | number | null
     updatedAt?: Date | string
     asset: DimAssetCreateNestedOneWithoutCondoPaymentsInput
     condominium: DimCondominiumCreateNestedOneWithoutCondoPaymentsInput
@@ -30690,7 +30690,7 @@ export namespace Prisma {
     status: string
     paidOn?: Date | string | null
     developmentId?: bigint | number | null
-    costCentreId?: bigint | number | null
+    costCenterId?: bigint | number | null
     updatedAt?: Date | string
   }
 
@@ -30702,7 +30702,7 @@ export namespace Prisma {
     status?: StringFieldUpdateOperationsInput | string
     paidOn?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     developmentId?: NullableBigIntFieldUpdateOperationsInput | bigint | number | null
-    costCentreId?: NullableBigIntFieldUpdateOperationsInput | bigint | number | null
+    costCenterId?: NullableBigIntFieldUpdateOperationsInput | bigint | number | null
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     asset?: DimAssetUpdateOneRequiredWithoutCondoPaymentsNestedInput
     condominium?: DimCondominiumUpdateOneRequiredWithoutCondoPaymentsNestedInput
@@ -30720,7 +30720,7 @@ export namespace Prisma {
     status?: StringFieldUpdateOperationsInput | string
     paidOn?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     developmentId?: NullableBigIntFieldUpdateOperationsInput | bigint | number | null
-    costCentreId?: NullableBigIntFieldUpdateOperationsInput | bigint | number | null
+    costCenterId?: NullableBigIntFieldUpdateOperationsInput | bigint | number | null
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
@@ -30735,7 +30735,7 @@ export namespace Prisma {
     status: string
     paidOn?: Date | string | null
     developmentId?: bigint | number | null
-    costCentreId?: bigint | number | null
+    costCenterId?: bigint | number | null
     updatedAt?: Date | string
   }
 
@@ -30747,7 +30747,7 @@ export namespace Prisma {
     status?: StringFieldUpdateOperationsInput | string
     paidOn?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     developmentId?: NullableBigIntFieldUpdateOperationsInput | bigint | number | null
-    costCentreId?: NullableBigIntFieldUpdateOperationsInput | bigint | number | null
+    costCenterId?: NullableBigIntFieldUpdateOperationsInput | bigint | number | null
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
@@ -30762,7 +30762,7 @@ export namespace Prisma {
     status?: StringFieldUpdateOperationsInput | string
     paidOn?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     developmentId?: NullableBigIntFieldUpdateOperationsInput | bigint | number | null
-    costCentreId?: NullableBigIntFieldUpdateOperationsInput | bigint | number | null
+    costCenterId?: NullableBigIntFieldUpdateOperationsInput | bigint | number | null
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
@@ -30775,7 +30775,7 @@ export namespace Prisma {
     condoFeeMonthly: Decimal | DecimalJsLike | number | string
     totalMonthlyCost: Decimal | DecimalJsLike | number | string
     developmentId?: bigint | number | null
-    costCentreId?: bigint | number | null
+    costCenterId?: bigint | number | null
     updatedAt?: Date | string
     asset: DimAssetCreateNestedOneWithoutAssetCostsInput
     date: DimDateCreateNestedOneWithoutAssetCostsInput
@@ -30792,7 +30792,7 @@ export namespace Prisma {
     condoFeeMonthly: Decimal | DecimalJsLike | number | string
     totalMonthlyCost: Decimal | DecimalJsLike | number | string
     developmentId?: bigint | number | null
-    costCentreId?: bigint | number | null
+    costCenterId?: bigint | number | null
     updatedAt?: Date | string
   }
 
@@ -30805,7 +30805,7 @@ export namespace Prisma {
     condoFeeMonthly?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     totalMonthlyCost?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     developmentId?: NullableBigIntFieldUpdateOperationsInput | bigint | number | null
-    costCentreId?: NullableBigIntFieldUpdateOperationsInput | bigint | number | null
+    costCenterId?: NullableBigIntFieldUpdateOperationsInput | bigint | number | null
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     asset?: DimAssetUpdateOneRequiredWithoutAssetCostsNestedInput
     date?: DimDateUpdateOneRequiredWithoutAssetCostsNestedInput
@@ -30822,7 +30822,7 @@ export namespace Prisma {
     condoFeeMonthly?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     totalMonthlyCost?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     developmentId?: NullableBigIntFieldUpdateOperationsInput | bigint | number | null
-    costCentreId?: NullableBigIntFieldUpdateOperationsInput | bigint | number | null
+    costCenterId?: NullableBigIntFieldUpdateOperationsInput | bigint | number | null
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
@@ -30837,7 +30837,7 @@ export namespace Prisma {
     condoFeeMonthly: Decimal | DecimalJsLike | number | string
     totalMonthlyCost: Decimal | DecimalJsLike | number | string
     developmentId?: bigint | number | null
-    costCentreId?: bigint | number | null
+    costCenterId?: bigint | number | null
     updatedAt?: Date | string
   }
 
@@ -30850,7 +30850,7 @@ export namespace Prisma {
     condoFeeMonthly?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     totalMonthlyCost?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     developmentId?: NullableBigIntFieldUpdateOperationsInput | bigint | number | null
-    costCentreId?: NullableBigIntFieldUpdateOperationsInput | bigint | number | null
+    costCenterId?: NullableBigIntFieldUpdateOperationsInput | bigint | number | null
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
@@ -30865,7 +30865,7 @@ export namespace Prisma {
     condoFeeMonthly?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     totalMonthlyCost?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     developmentId?: NullableBigIntFieldUpdateOperationsInput | bigint | number | null
-    costCentreId?: NullableBigIntFieldUpdateOperationsInput | bigint | number | null
+    costCenterId?: NullableBigIntFieldUpdateOperationsInput | bigint | number | null
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
@@ -30880,7 +30880,7 @@ export namespace Prisma {
     activeTenantId?: bigint | number | null
     activeBaseRent?: Decimal | DecimalJsLike | number | string | null
     developmentId?: bigint | number | null
-    costCentreId?: bigint | number | null
+    costCenterId?: bigint | number | null
     propertyType: string
     region?: string | null
     updatedAt?: Date | string
@@ -30901,7 +30901,7 @@ export namespace Prisma {
     activeTenantId?: bigint | number | null
     activeBaseRent?: Decimal | DecimalJsLike | number | string | null
     developmentId?: bigint | number | null
-    costCentreId?: bigint | number | null
+    costCenterId?: bigint | number | null
     propertyType: string
     region?: string | null
     updatedAt?: Date | string
@@ -30918,7 +30918,7 @@ export namespace Prisma {
     activeTenantId?: NullableBigIntFieldUpdateOperationsInput | bigint | number | null
     activeBaseRent?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     developmentId?: NullableBigIntFieldUpdateOperationsInput | bigint | number | null
-    costCentreId?: NullableBigIntFieldUpdateOperationsInput | bigint | number | null
+    costCenterId?: NullableBigIntFieldUpdateOperationsInput | bigint | number | null
     propertyType?: StringFieldUpdateOperationsInput | string
     region?: NullableStringFieldUpdateOperationsInput | string | null
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -30939,7 +30939,7 @@ export namespace Prisma {
     activeTenantId?: NullableBigIntFieldUpdateOperationsInput | bigint | number | null
     activeBaseRent?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     developmentId?: NullableBigIntFieldUpdateOperationsInput | bigint | number | null
-    costCentreId?: NullableBigIntFieldUpdateOperationsInput | bigint | number | null
+    costCenterId?: NullableBigIntFieldUpdateOperationsInput | bigint | number | null
     propertyType?: StringFieldUpdateOperationsInput | string
     region?: NullableStringFieldUpdateOperationsInput | string | null
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -30958,7 +30958,7 @@ export namespace Prisma {
     activeTenantId?: bigint | number | null
     activeBaseRent?: Decimal | DecimalJsLike | number | string | null
     developmentId?: bigint | number | null
-    costCentreId?: bigint | number | null
+    costCenterId?: bigint | number | null
     propertyType: string
     region?: string | null
     updatedAt?: Date | string
@@ -30975,7 +30975,7 @@ export namespace Prisma {
     activeTenantId?: NullableBigIntFieldUpdateOperationsInput | bigint | number | null
     activeBaseRent?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     developmentId?: NullableBigIntFieldUpdateOperationsInput | bigint | number | null
-    costCentreId?: NullableBigIntFieldUpdateOperationsInput | bigint | number | null
+    costCenterId?: NullableBigIntFieldUpdateOperationsInput | bigint | number | null
     propertyType?: StringFieldUpdateOperationsInput | string
     region?: NullableStringFieldUpdateOperationsInput | string | null
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -30994,7 +30994,7 @@ export namespace Prisma {
     activeTenantId?: NullableBigIntFieldUpdateOperationsInput | bigint | number | null
     activeBaseRent?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     developmentId?: NullableBigIntFieldUpdateOperationsInput | bigint | number | null
-    costCentreId?: NullableBigIntFieldUpdateOperationsInput | bigint | number | null
+    costCenterId?: NullableBigIntFieldUpdateOperationsInput | bigint | number | null
     propertyType?: StringFieldUpdateOperationsInput | string
     region?: NullableStringFieldUpdateOperationsInput | string | null
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -32517,8 +32517,8 @@ export namespace Prisma {
     energyClass?: SortOrder
     primaryOwnerCode?: SortOrder
     primaryOwnerName?: SortOrder
-    currentTenantId?: SortOrder
-    currentTenantName?: SortOrder
+    tenantId?: SortOrder
+    tenantName?: SortOrder
     updatedAt?: SortOrder
   }
 
@@ -32543,7 +32543,7 @@ export namespace Prisma {
     impairments?: SortOrder
     referenceValue?: SortOrder
     docAvailableCount?: SortOrder
-    currentTenantId?: SortOrder
+    tenantId?: SortOrder
   }
 
   export type DimAssetMaxOrderByAggregateInput = {
@@ -32605,8 +32605,8 @@ export namespace Prisma {
     energyClass?: SortOrder
     primaryOwnerCode?: SortOrder
     primaryOwnerName?: SortOrder
-    currentTenantId?: SortOrder
-    currentTenantName?: SortOrder
+    tenantId?: SortOrder
+    tenantName?: SortOrder
     updatedAt?: SortOrder
   }
 
@@ -32669,8 +32669,8 @@ export namespace Prisma {
     energyClass?: SortOrder
     primaryOwnerCode?: SortOrder
     primaryOwnerName?: SortOrder
-    currentTenantId?: SortOrder
-    currentTenantName?: SortOrder
+    tenantId?: SortOrder
+    tenantName?: SortOrder
     updatedAt?: SortOrder
   }
 
@@ -32695,7 +32695,7 @@ export namespace Prisma {
     impairments?: SortOrder
     referenceValue?: SortOrder
     docAvailableCount?: SortOrder
-    currentTenantId?: SortOrder
+    tenantId?: SortOrder
   }
 
   export type BigIntWithAggregatesFilter<$PrismaModel = never> = {
@@ -32894,37 +32894,37 @@ export namespace Prisma {
     developmentId?: SortOrder
   }
 
-  export type DimCostCentreCountOrderByAggregateInput = {
-    costCentreId?: SortOrder
+  export type DimCostCenterCountOrderByAggregateInput = {
+    costCenterId?: SortOrder
     code?: SortOrder
     name?: SortOrder
     annualBudget?: SortOrder
     updatedAt?: SortOrder
   }
 
-  export type DimCostCentreAvgOrderByAggregateInput = {
-    costCentreId?: SortOrder
+  export type DimCostCenterAvgOrderByAggregateInput = {
+    costCenterId?: SortOrder
     annualBudget?: SortOrder
   }
 
-  export type DimCostCentreMaxOrderByAggregateInput = {
-    costCentreId?: SortOrder
+  export type DimCostCenterMaxOrderByAggregateInput = {
+    costCenterId?: SortOrder
     code?: SortOrder
     name?: SortOrder
     annualBudget?: SortOrder
     updatedAt?: SortOrder
   }
 
-  export type DimCostCentreMinOrderByAggregateInput = {
-    costCentreId?: SortOrder
+  export type DimCostCenterMinOrderByAggregateInput = {
+    costCenterId?: SortOrder
     code?: SortOrder
     name?: SortOrder
     annualBudget?: SortOrder
     updatedAt?: SortOrder
   }
 
-  export type DimCostCentreSumOrderByAggregateInput = {
-    costCentreId?: SortOrder
+  export type DimCostCenterSumOrderByAggregateInput = {
+    costCenterId?: SortOrder
     annualBudget?: SortOrder
   }
 
@@ -33010,7 +33010,7 @@ export namespace Prisma {
     propertyType?: SortOrder
     assetState?: SortOrder
     developmentId?: SortOrder
-    costCentreId?: SortOrder
+    costCenterId?: SortOrder
     region?: SortOrder
     leaseTermType?: SortOrder
     leaseStart?: SortOrder
@@ -33027,7 +33027,7 @@ export namespace Prisma {
     amountDue?: SortOrder
     amountPaid?: SortOrder
     developmentId?: SortOrder
-    costCentreId?: SortOrder
+    costCenterId?: SortOrder
   }
 
   export type FactRentBillingMaxOrderByAggregateInput = {
@@ -33045,7 +33045,7 @@ export namespace Prisma {
     propertyType?: SortOrder
     assetState?: SortOrder
     developmentId?: SortOrder
-    costCentreId?: SortOrder
+    costCenterId?: SortOrder
     region?: SortOrder
     leaseTermType?: SortOrder
     leaseStart?: SortOrder
@@ -33068,7 +33068,7 @@ export namespace Prisma {
     propertyType?: SortOrder
     assetState?: SortOrder
     developmentId?: SortOrder
-    costCentreId?: SortOrder
+    costCenterId?: SortOrder
     region?: SortOrder
     leaseTermType?: SortOrder
     leaseStart?: SortOrder
@@ -33085,7 +33085,7 @@ export namespace Prisma {
     amountDue?: SortOrder
     amountPaid?: SortOrder
     developmentId?: SortOrder
-    costCentreId?: SortOrder
+    costCenterId?: SortOrder
   }
 
   export type DecimalWithAggregatesFilter<$PrismaModel = never> = {
@@ -33126,7 +33126,7 @@ export namespace Prisma {
     status?: SortOrder
     paidOn?: SortOrder
     developmentId?: SortOrder
-    costCentreId?: SortOrder
+    costCenterId?: SortOrder
     updatedAt?: SortOrder
   }
 
@@ -33138,7 +33138,7 @@ export namespace Prisma {
     amountDue?: SortOrder
     amountPaid?: SortOrder
     developmentId?: SortOrder
-    costCentreId?: SortOrder
+    costCenterId?: SortOrder
   }
 
   export type FactCondoPaymentMaxOrderByAggregateInput = {
@@ -33152,7 +33152,7 @@ export namespace Prisma {
     status?: SortOrder
     paidOn?: SortOrder
     developmentId?: SortOrder
-    costCentreId?: SortOrder
+    costCenterId?: SortOrder
     updatedAt?: SortOrder
   }
 
@@ -33167,7 +33167,7 @@ export namespace Prisma {
     status?: SortOrder
     paidOn?: SortOrder
     developmentId?: SortOrder
-    costCentreId?: SortOrder
+    costCenterId?: SortOrder
     updatedAt?: SortOrder
   }
 
@@ -33179,7 +33179,7 @@ export namespace Prisma {
     amountDue?: SortOrder
     amountPaid?: SortOrder
     developmentId?: SortOrder
-    costCentreId?: SortOrder
+    costCenterId?: SortOrder
   }
 
   export type FactAssetMonthlyCostAssetIdCostMonthCompoundUniqueInput = {
@@ -33198,7 +33198,7 @@ export namespace Prisma {
     condoFeeMonthly?: SortOrder
     totalMonthlyCost?: SortOrder
     developmentId?: SortOrder
-    costCentreId?: SortOrder
+    costCenterId?: SortOrder
     updatedAt?: SortOrder
   }
 
@@ -33212,7 +33212,7 @@ export namespace Prisma {
     condoFeeMonthly?: SortOrder
     totalMonthlyCost?: SortOrder
     developmentId?: SortOrder
-    costCentreId?: SortOrder
+    costCenterId?: SortOrder
   }
 
   export type FactAssetMonthlyCostMaxOrderByAggregateInput = {
@@ -33226,7 +33226,7 @@ export namespace Prisma {
     condoFeeMonthly?: SortOrder
     totalMonthlyCost?: SortOrder
     developmentId?: SortOrder
-    costCentreId?: SortOrder
+    costCenterId?: SortOrder
     updatedAt?: SortOrder
   }
 
@@ -33241,7 +33241,7 @@ export namespace Prisma {
     condoFeeMonthly?: SortOrder
     totalMonthlyCost?: SortOrder
     developmentId?: SortOrder
-    costCentreId?: SortOrder
+    costCenterId?: SortOrder
     updatedAt?: SortOrder
   }
 
@@ -33255,7 +33255,7 @@ export namespace Prisma {
     condoFeeMonthly?: SortOrder
     totalMonthlyCost?: SortOrder
     developmentId?: SortOrder
-    costCentreId?: SortOrder
+    costCenterId?: SortOrder
   }
 
   export type FactAssetMonthlySnapshotAssetIdSnapshotMonthCompoundUniqueInput = {
@@ -33276,7 +33276,7 @@ export namespace Prisma {
     activeTenantId?: SortOrder
     activeBaseRent?: SortOrder
     developmentId?: SortOrder
-    costCentreId?: SortOrder
+    costCenterId?: SortOrder
     propertyType?: SortOrder
     region?: SortOrder
     updatedAt?: SortOrder
@@ -33293,7 +33293,7 @@ export namespace Prisma {
     activeTenantId?: SortOrder
     activeBaseRent?: SortOrder
     developmentId?: SortOrder
-    costCentreId?: SortOrder
+    costCenterId?: SortOrder
   }
 
   export type FactAssetMonthlySnapshotMaxOrderByAggregateInput = {
@@ -33309,7 +33309,7 @@ export namespace Prisma {
     activeTenantId?: SortOrder
     activeBaseRent?: SortOrder
     developmentId?: SortOrder
-    costCentreId?: SortOrder
+    costCenterId?: SortOrder
     propertyType?: SortOrder
     region?: SortOrder
     updatedAt?: SortOrder
@@ -33328,7 +33328,7 @@ export namespace Prisma {
     activeTenantId?: SortOrder
     activeBaseRent?: SortOrder
     developmentId?: SortOrder
-    costCentreId?: SortOrder
+    costCenterId?: SortOrder
     propertyType?: SortOrder
     region?: SortOrder
     updatedAt?: SortOrder
@@ -33345,7 +33345,7 @@ export namespace Prisma {
     activeTenantId?: SortOrder
     activeBaseRent?: SortOrder
     developmentId?: SortOrder
-    costCentreId?: SortOrder
+    costCenterId?: SortOrder
   }
 
   export type MartRentTrendAssetIdLeaseIdCompoundUniqueInput = {
@@ -35675,7 +35675,7 @@ export namespace Prisma {
     propertyType: string
     assetState: string
     developmentId?: bigint | number | null
-    costCentreId?: bigint | number | null
+    costCenterId?: bigint | number | null
     region?: string | null
     leaseTermType: string
     leaseStart: Date | string
@@ -35699,7 +35699,7 @@ export namespace Prisma {
     propertyType: string
     assetState: string
     developmentId?: bigint | number | null
-    costCentreId?: bigint | number | null
+    costCenterId?: bigint | number | null
     region?: string | null
     leaseTermType: string
     leaseStart: Date | string
@@ -35725,7 +35725,7 @@ export namespace Prisma {
     status: string
     paidOn?: Date | string | null
     developmentId?: bigint | number | null
-    costCentreId?: bigint | number | null
+    costCenterId?: bigint | number | null
     updatedAt?: Date | string
     asset: DimAssetCreateNestedOneWithoutCondoPaymentsInput
     condominium: DimCondominiumCreateNestedOneWithoutCondoPaymentsInput
@@ -35741,7 +35741,7 @@ export namespace Prisma {
     status: string
     paidOn?: Date | string | null
     developmentId?: bigint | number | null
-    costCentreId?: bigint | number | null
+    costCenterId?: bigint | number | null
     updatedAt?: Date | string
   }
 
@@ -35764,7 +35764,7 @@ export namespace Prisma {
     condoFeeMonthly: Decimal | DecimalJsLike | number | string
     totalMonthlyCost: Decimal | DecimalJsLike | number | string
     developmentId?: bigint | number | null
-    costCentreId?: bigint | number | null
+    costCenterId?: bigint | number | null
     updatedAt?: Date | string
     asset: DimAssetCreateNestedOneWithoutAssetCostsInput
   }
@@ -35779,7 +35779,7 @@ export namespace Prisma {
     condoFeeMonthly: Decimal | DecimalJsLike | number | string
     totalMonthlyCost: Decimal | DecimalJsLike | number | string
     developmentId?: bigint | number | null
-    costCentreId?: bigint | number | null
+    costCenterId?: bigint | number | null
     updatedAt?: Date | string
   }
 
@@ -35804,7 +35804,7 @@ export namespace Prisma {
     activeTenantId?: bigint | number | null
     activeBaseRent?: Decimal | DecimalJsLike | number | string | null
     developmentId?: bigint | number | null
-    costCentreId?: bigint | number | null
+    costCenterId?: bigint | number | null
     propertyType: string
     region?: string | null
     updatedAt?: Date | string
@@ -35823,7 +35823,7 @@ export namespace Prisma {
     activeTenantId?: bigint | number | null
     activeBaseRent?: Decimal | DecimalJsLike | number | string | null
     developmentId?: bigint | number | null
-    costCentreId?: bigint | number | null
+    costCenterId?: bigint | number | null
     propertyType: string
     region?: string | null
     updatedAt?: Date | string
@@ -35873,7 +35873,7 @@ export namespace Prisma {
     propertyType?: StringFilter<"FactRentBilling"> | string
     assetState?: StringFilter<"FactRentBilling"> | string
     developmentId?: BigIntNullableFilter<"FactRentBilling"> | bigint | number | null
-    costCentreId?: BigIntNullableFilter<"FactRentBilling"> | bigint | number | null
+    costCenterId?: BigIntNullableFilter<"FactRentBilling"> | bigint | number | null
     region?: StringNullableFilter<"FactRentBilling"> | string | null
     leaseTermType?: StringFilter<"FactRentBilling"> | string
     leaseStart?: DateTimeFilter<"FactRentBilling"> | Date | string
@@ -35911,7 +35911,7 @@ export namespace Prisma {
     status?: StringFilter<"FactCondoPayment"> | string
     paidOn?: DateTimeNullableFilter<"FactCondoPayment"> | Date | string | null
     developmentId?: BigIntNullableFilter<"FactCondoPayment"> | bigint | number | null
-    costCentreId?: BigIntNullableFilter<"FactCondoPayment"> | bigint | number | null
+    costCenterId?: BigIntNullableFilter<"FactCondoPayment"> | bigint | number | null
     updatedAt?: DateTimeFilter<"FactCondoPayment"> | Date | string
   }
 
@@ -35945,7 +35945,7 @@ export namespace Prisma {
     condoFeeMonthly?: DecimalFilter<"FactAssetMonthlyCost"> | Decimal | DecimalJsLike | number | string
     totalMonthlyCost?: DecimalFilter<"FactAssetMonthlyCost"> | Decimal | DecimalJsLike | number | string
     developmentId?: BigIntNullableFilter<"FactAssetMonthlyCost"> | bigint | number | null
-    costCentreId?: BigIntNullableFilter<"FactAssetMonthlyCost"> | bigint | number | null
+    costCenterId?: BigIntNullableFilter<"FactAssetMonthlyCost"> | bigint | number | null
     updatedAt?: DateTimeFilter<"FactAssetMonthlyCost"> | Date | string
   }
 
@@ -35981,7 +35981,7 @@ export namespace Prisma {
     activeTenantId?: BigIntNullableFilter<"FactAssetMonthlySnapshot"> | bigint | number | null
     activeBaseRent?: DecimalNullableFilter<"FactAssetMonthlySnapshot"> | Decimal | DecimalJsLike | number | string | null
     developmentId?: BigIntNullableFilter<"FactAssetMonthlySnapshot"> | bigint | number | null
-    costCentreId?: BigIntNullableFilter<"FactAssetMonthlySnapshot"> | bigint | number | null
+    costCenterId?: BigIntNullableFilter<"FactAssetMonthlySnapshot"> | bigint | number | null
     propertyType?: StringFilter<"FactAssetMonthlySnapshot"> | string
     region?: StringNullableFilter<"FactAssetMonthlySnapshot"> | string | null
     updatedAt?: DateTimeFilter<"FactAssetMonthlySnapshot"> | Date | string
@@ -35999,7 +35999,7 @@ export namespace Prisma {
     propertyType: string
     assetState: string
     developmentId?: bigint | number | null
-    costCentreId?: bigint | number | null
+    costCenterId?: bigint | number | null
     region?: string | null
     leaseTermType: string
     leaseStart: Date | string
@@ -36023,7 +36023,7 @@ export namespace Prisma {
     propertyType: string
     assetState: string
     developmentId?: bigint | number | null
-    costCentreId?: bigint | number | null
+    costCenterId?: bigint | number | null
     region?: string | null
     leaseTermType: string
     leaseStart: Date | string
@@ -36049,7 +36049,7 @@ export namespace Prisma {
     status: string
     paidOn?: Date | string | null
     developmentId?: bigint | number | null
-    costCentreId?: bigint | number | null
+    costCenterId?: bigint | number | null
     updatedAt?: Date | string
     condominium: DimCondominiumCreateNestedOneWithoutCondoPaymentsInput
     date: DimDateCreateNestedOneWithoutCondoPaymentsInput
@@ -36065,7 +36065,7 @@ export namespace Prisma {
     status: string
     paidOn?: Date | string | null
     developmentId?: bigint | number | null
-    costCentreId?: bigint | number | null
+    costCenterId?: bigint | number | null
     updatedAt?: Date | string
   }
 
@@ -36088,7 +36088,7 @@ export namespace Prisma {
     condoFeeMonthly: Decimal | DecimalJsLike | number | string
     totalMonthlyCost: Decimal | DecimalJsLike | number | string
     developmentId?: bigint | number | null
-    costCentreId?: bigint | number | null
+    costCenterId?: bigint | number | null
     updatedAt?: Date | string
     date: DimDateCreateNestedOneWithoutAssetCostsInput
   }
@@ -36103,7 +36103,7 @@ export namespace Prisma {
     condoFeeMonthly: Decimal | DecimalJsLike | number | string
     totalMonthlyCost: Decimal | DecimalJsLike | number | string
     developmentId?: bigint | number | null
-    costCentreId?: bigint | number | null
+    costCenterId?: bigint | number | null
     updatedAt?: Date | string
   }
 
@@ -36128,7 +36128,7 @@ export namespace Prisma {
     activeTenantId?: bigint | number | null
     activeBaseRent?: Decimal | DecimalJsLike | number | string | null
     developmentId?: bigint | number | null
-    costCentreId?: bigint | number | null
+    costCenterId?: bigint | number | null
     propertyType: string
     region?: string | null
     updatedAt?: Date | string
@@ -36147,7 +36147,7 @@ export namespace Prisma {
     activeTenantId?: bigint | number | null
     activeBaseRent?: Decimal | DecimalJsLike | number | string | null
     developmentId?: bigint | number | null
-    costCentreId?: bigint | number | null
+    costCenterId?: bigint | number | null
     propertyType: string
     region?: string | null
     updatedAt?: Date | string
@@ -36912,7 +36912,7 @@ export namespace Prisma {
     propertyType: string
     assetState: string
     developmentId?: bigint | number | null
-    costCentreId?: bigint | number | null
+    costCenterId?: bigint | number | null
     region?: string | null
     leaseTermType: string
     leaseStart: Date | string
@@ -36936,7 +36936,7 @@ export namespace Prisma {
     propertyType: string
     assetState: string
     developmentId?: bigint | number | null
-    costCentreId?: bigint | number | null
+    costCenterId?: bigint | number | null
     region?: string | null
     leaseTermType: string
     leaseStart: Date | string
@@ -37106,7 +37106,7 @@ export namespace Prisma {
     status: string
     paidOn?: Date | string | null
     developmentId?: bigint | number | null
-    costCentreId?: bigint | number | null
+    costCenterId?: bigint | number | null
     updatedAt?: Date | string
     asset: DimAssetCreateNestedOneWithoutCondoPaymentsInput
     date: DimDateCreateNestedOneWithoutCondoPaymentsInput
@@ -37122,7 +37122,7 @@ export namespace Prisma {
     status: string
     paidOn?: Date | string | null
     developmentId?: bigint | number | null
-    costCentreId?: bigint | number | null
+    costCenterId?: bigint | number | null
     updatedAt?: Date | string
   }
 
@@ -37211,8 +37211,8 @@ export namespace Prisma {
     energyClass?: string | null
     primaryOwnerCode?: string | null
     primaryOwnerName?: string | null
-    currentTenantId?: bigint | number | null
-    currentTenantName?: string | null
+    tenantId?: bigint | number | null
+    tenantName?: string | null
     updatedAt?: Date | string
     condoPayments?: FactCondoPaymentCreateNestedManyWithoutAssetInput
     assetCosts?: FactAssetMonthlyCostCreateNestedManyWithoutAssetInput
@@ -37286,8 +37286,8 @@ export namespace Prisma {
     energyClass?: string | null
     primaryOwnerCode?: string | null
     primaryOwnerName?: string | null
-    currentTenantId?: bigint | number | null
-    currentTenantName?: string | null
+    tenantId?: bigint | number | null
+    tenantName?: string | null
     updatedAt?: Date | string
     condoPayments?: FactCondoPaymentUncheckedCreateNestedManyWithoutAssetInput
     assetCosts?: FactAssetMonthlyCostUncheckedCreateNestedManyWithoutAssetInput
@@ -37443,8 +37443,8 @@ export namespace Prisma {
     energyClass?: NullableStringFieldUpdateOperationsInput | string | null
     primaryOwnerCode?: NullableStringFieldUpdateOperationsInput | string | null
     primaryOwnerName?: NullableStringFieldUpdateOperationsInput | string | null
-    currentTenantId?: NullableBigIntFieldUpdateOperationsInput | bigint | number | null
-    currentTenantName?: NullableStringFieldUpdateOperationsInput | string | null
+    tenantId?: NullableBigIntFieldUpdateOperationsInput | bigint | number | null
+    tenantName?: NullableStringFieldUpdateOperationsInput | string | null
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     condoPayments?: FactCondoPaymentUpdateManyWithoutAssetNestedInput
     assetCosts?: FactAssetMonthlyCostUpdateManyWithoutAssetNestedInput
@@ -37518,8 +37518,8 @@ export namespace Prisma {
     energyClass?: NullableStringFieldUpdateOperationsInput | string | null
     primaryOwnerCode?: NullableStringFieldUpdateOperationsInput | string | null
     primaryOwnerName?: NullableStringFieldUpdateOperationsInput | string | null
-    currentTenantId?: NullableBigIntFieldUpdateOperationsInput | bigint | number | null
-    currentTenantName?: NullableStringFieldUpdateOperationsInput | string | null
+    tenantId?: NullableBigIntFieldUpdateOperationsInput | bigint | number | null
+    tenantName?: NullableStringFieldUpdateOperationsInput | string | null
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     condoPayments?: FactCondoPaymentUncheckedUpdateManyWithoutAssetNestedInput
     assetCosts?: FactAssetMonthlyCostUncheckedUpdateManyWithoutAssetNestedInput
@@ -37671,8 +37671,8 @@ export namespace Prisma {
     energyClass?: string | null
     primaryOwnerCode?: string | null
     primaryOwnerName?: string | null
-    currentTenantId?: bigint | number | null
-    currentTenantName?: string | null
+    tenantId?: bigint | number | null
+    tenantName?: string | null
     updatedAt?: Date | string
     rentBillings?: FactRentBillingCreateNestedManyWithoutAssetInput
     assetCosts?: FactAssetMonthlyCostCreateNestedManyWithoutAssetInput
@@ -37746,8 +37746,8 @@ export namespace Prisma {
     energyClass?: string | null
     primaryOwnerCode?: string | null
     primaryOwnerName?: string | null
-    currentTenantId?: bigint | number | null
-    currentTenantName?: string | null
+    tenantId?: bigint | number | null
+    tenantName?: string | null
     updatedAt?: Date | string
     rentBillings?: FactRentBillingUncheckedCreateNestedManyWithoutAssetInput
     assetCosts?: FactAssetMonthlyCostUncheckedCreateNestedManyWithoutAssetInput
@@ -37899,8 +37899,8 @@ export namespace Prisma {
     energyClass?: NullableStringFieldUpdateOperationsInput | string | null
     primaryOwnerCode?: NullableStringFieldUpdateOperationsInput | string | null
     primaryOwnerName?: NullableStringFieldUpdateOperationsInput | string | null
-    currentTenantId?: NullableBigIntFieldUpdateOperationsInput | bigint | number | null
-    currentTenantName?: NullableStringFieldUpdateOperationsInput | string | null
+    tenantId?: NullableBigIntFieldUpdateOperationsInput | bigint | number | null
+    tenantName?: NullableStringFieldUpdateOperationsInput | string | null
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     rentBillings?: FactRentBillingUpdateManyWithoutAssetNestedInput
     assetCosts?: FactAssetMonthlyCostUpdateManyWithoutAssetNestedInput
@@ -37974,8 +37974,8 @@ export namespace Prisma {
     energyClass?: NullableStringFieldUpdateOperationsInput | string | null
     primaryOwnerCode?: NullableStringFieldUpdateOperationsInput | string | null
     primaryOwnerName?: NullableStringFieldUpdateOperationsInput | string | null
-    currentTenantId?: NullableBigIntFieldUpdateOperationsInput | bigint | number | null
-    currentTenantName?: NullableStringFieldUpdateOperationsInput | string | null
+    tenantId?: NullableBigIntFieldUpdateOperationsInput | bigint | number | null
+    tenantName?: NullableStringFieldUpdateOperationsInput | string | null
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     rentBillings?: FactRentBillingUncheckedUpdateManyWithoutAssetNestedInput
     assetCosts?: FactAssetMonthlyCostUncheckedUpdateManyWithoutAssetNestedInput
@@ -38123,8 +38123,8 @@ export namespace Prisma {
     energyClass?: string | null
     primaryOwnerCode?: string | null
     primaryOwnerName?: string | null
-    currentTenantId?: bigint | number | null
-    currentTenantName?: string | null
+    tenantId?: bigint | number | null
+    tenantName?: string | null
     updatedAt?: Date | string
     rentBillings?: FactRentBillingCreateNestedManyWithoutAssetInput
     condoPayments?: FactCondoPaymentCreateNestedManyWithoutAssetInput
@@ -38198,8 +38198,8 @@ export namespace Prisma {
     energyClass?: string | null
     primaryOwnerCode?: string | null
     primaryOwnerName?: string | null
-    currentTenantId?: bigint | number | null
-    currentTenantName?: string | null
+    tenantId?: bigint | number | null
+    tenantName?: string | null
     updatedAt?: Date | string
     rentBillings?: FactRentBillingUncheckedCreateNestedManyWithoutAssetInput
     condoPayments?: FactCondoPaymentUncheckedCreateNestedManyWithoutAssetInput
@@ -38328,8 +38328,8 @@ export namespace Prisma {
     energyClass?: NullableStringFieldUpdateOperationsInput | string | null
     primaryOwnerCode?: NullableStringFieldUpdateOperationsInput | string | null
     primaryOwnerName?: NullableStringFieldUpdateOperationsInput | string | null
-    currentTenantId?: NullableBigIntFieldUpdateOperationsInput | bigint | number | null
-    currentTenantName?: NullableStringFieldUpdateOperationsInput | string | null
+    tenantId?: NullableBigIntFieldUpdateOperationsInput | bigint | number | null
+    tenantName?: NullableStringFieldUpdateOperationsInput | string | null
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     rentBillings?: FactRentBillingUpdateManyWithoutAssetNestedInput
     condoPayments?: FactCondoPaymentUpdateManyWithoutAssetNestedInput
@@ -38403,8 +38403,8 @@ export namespace Prisma {
     energyClass?: NullableStringFieldUpdateOperationsInput | string | null
     primaryOwnerCode?: NullableStringFieldUpdateOperationsInput | string | null
     primaryOwnerName?: NullableStringFieldUpdateOperationsInput | string | null
-    currentTenantId?: NullableBigIntFieldUpdateOperationsInput | bigint | number | null
-    currentTenantName?: NullableStringFieldUpdateOperationsInput | string | null
+    tenantId?: NullableBigIntFieldUpdateOperationsInput | bigint | number | null
+    tenantName?: NullableStringFieldUpdateOperationsInput | string | null
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     rentBillings?: FactRentBillingUncheckedUpdateManyWithoutAssetNestedInput
     condoPayments?: FactCondoPaymentUncheckedUpdateManyWithoutAssetNestedInput
@@ -38523,8 +38523,8 @@ export namespace Prisma {
     energyClass?: string | null
     primaryOwnerCode?: string | null
     primaryOwnerName?: string | null
-    currentTenantId?: bigint | number | null
-    currentTenantName?: string | null
+    tenantId?: bigint | number | null
+    tenantName?: string | null
     updatedAt?: Date | string
     rentBillings?: FactRentBillingCreateNestedManyWithoutAssetInput
     condoPayments?: FactCondoPaymentCreateNestedManyWithoutAssetInput
@@ -38598,8 +38598,8 @@ export namespace Prisma {
     energyClass?: string | null
     primaryOwnerCode?: string | null
     primaryOwnerName?: string | null
-    currentTenantId?: bigint | number | null
-    currentTenantName?: string | null
+    tenantId?: bigint | number | null
+    tenantName?: string | null
     updatedAt?: Date | string
     rentBillings?: FactRentBillingUncheckedCreateNestedManyWithoutAssetInput
     condoPayments?: FactCondoPaymentUncheckedCreateNestedManyWithoutAssetInput
@@ -38728,8 +38728,8 @@ export namespace Prisma {
     energyClass?: NullableStringFieldUpdateOperationsInput | string | null
     primaryOwnerCode?: NullableStringFieldUpdateOperationsInput | string | null
     primaryOwnerName?: NullableStringFieldUpdateOperationsInput | string | null
-    currentTenantId?: NullableBigIntFieldUpdateOperationsInput | bigint | number | null
-    currentTenantName?: NullableStringFieldUpdateOperationsInput | string | null
+    tenantId?: NullableBigIntFieldUpdateOperationsInput | bigint | number | null
+    tenantName?: NullableStringFieldUpdateOperationsInput | string | null
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     rentBillings?: FactRentBillingUpdateManyWithoutAssetNestedInput
     condoPayments?: FactCondoPaymentUpdateManyWithoutAssetNestedInput
@@ -38803,8 +38803,8 @@ export namespace Prisma {
     energyClass?: NullableStringFieldUpdateOperationsInput | string | null
     primaryOwnerCode?: NullableStringFieldUpdateOperationsInput | string | null
     primaryOwnerName?: NullableStringFieldUpdateOperationsInput | string | null
-    currentTenantId?: NullableBigIntFieldUpdateOperationsInput | bigint | number | null
-    currentTenantName?: NullableStringFieldUpdateOperationsInput | string | null
+    tenantId?: NullableBigIntFieldUpdateOperationsInput | bigint | number | null
+    tenantName?: NullableStringFieldUpdateOperationsInput | string | null
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     rentBillings?: FactRentBillingUncheckedUpdateManyWithoutAssetNestedInput
     condoPayments?: FactCondoPaymentUncheckedUpdateManyWithoutAssetNestedInput
@@ -38923,8 +38923,8 @@ export namespace Prisma {
     energyClass?: string | null
     primaryOwnerCode?: string | null
     primaryOwnerName?: string | null
-    currentTenantId?: bigint | number | null
-    currentTenantName?: string | null
+    tenantId?: bigint | number | null
+    tenantName?: string | null
     updatedAt?: Date | string
     rentBillings?: FactRentBillingCreateNestedManyWithoutAssetInput
     condoPayments?: FactCondoPaymentCreateNestedManyWithoutAssetInput
@@ -38998,8 +38998,8 @@ export namespace Prisma {
     energyClass?: string | null
     primaryOwnerCode?: string | null
     primaryOwnerName?: string | null
-    currentTenantId?: bigint | number | null
-    currentTenantName?: string | null
+    tenantId?: bigint | number | null
+    tenantName?: string | null
     updatedAt?: Date | string
     rentBillings?: FactRentBillingUncheckedCreateNestedManyWithoutAssetInput
     condoPayments?: FactCondoPaymentUncheckedCreateNestedManyWithoutAssetInput
@@ -39089,8 +39089,8 @@ export namespace Prisma {
     energyClass?: NullableStringFieldUpdateOperationsInput | string | null
     primaryOwnerCode?: NullableStringFieldUpdateOperationsInput | string | null
     primaryOwnerName?: NullableStringFieldUpdateOperationsInput | string | null
-    currentTenantId?: NullableBigIntFieldUpdateOperationsInput | bigint | number | null
-    currentTenantName?: NullableStringFieldUpdateOperationsInput | string | null
+    tenantId?: NullableBigIntFieldUpdateOperationsInput | bigint | number | null
+    tenantName?: NullableStringFieldUpdateOperationsInput | string | null
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     rentBillings?: FactRentBillingUpdateManyWithoutAssetNestedInput
     condoPayments?: FactCondoPaymentUpdateManyWithoutAssetNestedInput
@@ -39164,8 +39164,8 @@ export namespace Prisma {
     energyClass?: NullableStringFieldUpdateOperationsInput | string | null
     primaryOwnerCode?: NullableStringFieldUpdateOperationsInput | string | null
     primaryOwnerName?: NullableStringFieldUpdateOperationsInput | string | null
-    currentTenantId?: NullableBigIntFieldUpdateOperationsInput | bigint | number | null
-    currentTenantName?: NullableStringFieldUpdateOperationsInput | string | null
+    tenantId?: NullableBigIntFieldUpdateOperationsInput | bigint | number | null
+    tenantName?: NullableStringFieldUpdateOperationsInput | string | null
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     rentBillings?: FactRentBillingUncheckedUpdateManyWithoutAssetNestedInput
     condoPayments?: FactCondoPaymentUncheckedUpdateManyWithoutAssetNestedInput
@@ -39239,8 +39239,8 @@ export namespace Prisma {
     energyClass?: string | null
     primaryOwnerCode?: string | null
     primaryOwnerName?: string | null
-    currentTenantId?: bigint | number | null
-    currentTenantName?: string | null
+    tenantId?: bigint | number | null
+    tenantName?: string | null
     updatedAt?: Date | string
     rentBillings?: FactRentBillingCreateNestedManyWithoutAssetInput
     condoPayments?: FactCondoPaymentCreateNestedManyWithoutAssetInput
@@ -39314,8 +39314,8 @@ export namespace Prisma {
     energyClass?: string | null
     primaryOwnerCode?: string | null
     primaryOwnerName?: string | null
-    currentTenantId?: bigint | number | null
-    currentTenantName?: string | null
+    tenantId?: bigint | number | null
+    tenantName?: string | null
     updatedAt?: Date | string
     rentBillings?: FactRentBillingUncheckedCreateNestedManyWithoutAssetInput
     condoPayments?: FactCondoPaymentUncheckedCreateNestedManyWithoutAssetInput
@@ -39405,8 +39405,8 @@ export namespace Prisma {
     energyClass?: NullableStringFieldUpdateOperationsInput | string | null
     primaryOwnerCode?: NullableStringFieldUpdateOperationsInput | string | null
     primaryOwnerName?: NullableStringFieldUpdateOperationsInput | string | null
-    currentTenantId?: NullableBigIntFieldUpdateOperationsInput | bigint | number | null
-    currentTenantName?: NullableStringFieldUpdateOperationsInput | string | null
+    tenantId?: NullableBigIntFieldUpdateOperationsInput | bigint | number | null
+    tenantName?: NullableStringFieldUpdateOperationsInput | string | null
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     rentBillings?: FactRentBillingUpdateManyWithoutAssetNestedInput
     condoPayments?: FactCondoPaymentUpdateManyWithoutAssetNestedInput
@@ -39480,8 +39480,8 @@ export namespace Prisma {
     energyClass?: NullableStringFieldUpdateOperationsInput | string | null
     primaryOwnerCode?: NullableStringFieldUpdateOperationsInput | string | null
     primaryOwnerName?: NullableStringFieldUpdateOperationsInput | string | null
-    currentTenantId?: NullableBigIntFieldUpdateOperationsInput | bigint | number | null
-    currentTenantName?: NullableStringFieldUpdateOperationsInput | string | null
+    tenantId?: NullableBigIntFieldUpdateOperationsInput | bigint | number | null
+    tenantName?: NullableStringFieldUpdateOperationsInput | string | null
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     rentBillings?: FactRentBillingUncheckedUpdateManyWithoutAssetNestedInput
     condoPayments?: FactCondoPaymentUncheckedUpdateManyWithoutAssetNestedInput
@@ -39555,8 +39555,8 @@ export namespace Prisma {
     energyClass?: string | null
     primaryOwnerCode?: string | null
     primaryOwnerName?: string | null
-    currentTenantId?: bigint | number | null
-    currentTenantName?: string | null
+    tenantId?: bigint | number | null
+    tenantName?: string | null
     updatedAt?: Date | string
     rentBillings?: FactRentBillingCreateNestedManyWithoutAssetInput
     condoPayments?: FactCondoPaymentCreateNestedManyWithoutAssetInput
@@ -39630,8 +39630,8 @@ export namespace Prisma {
     energyClass?: string | null
     primaryOwnerCode?: string | null
     primaryOwnerName?: string | null
-    currentTenantId?: bigint | number | null
-    currentTenantName?: string | null
+    tenantId?: bigint | number | null
+    tenantName?: string | null
     updatedAt?: Date | string
     rentBillings?: FactRentBillingUncheckedCreateNestedManyWithoutAssetInput
     condoPayments?: FactCondoPaymentUncheckedCreateNestedManyWithoutAssetInput
@@ -39748,8 +39748,8 @@ export namespace Prisma {
     energyClass?: NullableStringFieldUpdateOperationsInput | string | null
     primaryOwnerCode?: NullableStringFieldUpdateOperationsInput | string | null
     primaryOwnerName?: NullableStringFieldUpdateOperationsInput | string | null
-    currentTenantId?: NullableBigIntFieldUpdateOperationsInput | bigint | number | null
-    currentTenantName?: NullableStringFieldUpdateOperationsInput | string | null
+    tenantId?: NullableBigIntFieldUpdateOperationsInput | bigint | number | null
+    tenantName?: NullableStringFieldUpdateOperationsInput | string | null
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     rentBillings?: FactRentBillingUpdateManyWithoutAssetNestedInput
     condoPayments?: FactCondoPaymentUpdateManyWithoutAssetNestedInput
@@ -39823,8 +39823,8 @@ export namespace Prisma {
     energyClass?: NullableStringFieldUpdateOperationsInput | string | null
     primaryOwnerCode?: NullableStringFieldUpdateOperationsInput | string | null
     primaryOwnerName?: NullableStringFieldUpdateOperationsInput | string | null
-    currentTenantId?: NullableBigIntFieldUpdateOperationsInput | bigint | number | null
-    currentTenantName?: NullableStringFieldUpdateOperationsInput | string | null
+    tenantId?: NullableBigIntFieldUpdateOperationsInput | bigint | number | null
+    tenantName?: NullableStringFieldUpdateOperationsInput | string | null
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     rentBillings?: FactRentBillingUncheckedUpdateManyWithoutAssetNestedInput
     condoPayments?: FactCondoPaymentUncheckedUpdateManyWithoutAssetNestedInput
@@ -39931,8 +39931,8 @@ export namespace Prisma {
     energyClass?: string | null
     primaryOwnerCode?: string | null
     primaryOwnerName?: string | null
-    currentTenantId?: bigint | number | null
-    currentTenantName?: string | null
+    tenantId?: bigint | number | null
+    tenantName?: string | null
     updatedAt?: Date | string
     rentBillings?: FactRentBillingCreateNestedManyWithoutAssetInput
     condoPayments?: FactCondoPaymentCreateNestedManyWithoutAssetInput
@@ -40006,8 +40006,8 @@ export namespace Prisma {
     energyClass?: string | null
     primaryOwnerCode?: string | null
     primaryOwnerName?: string | null
-    currentTenantId?: bigint | number | null
-    currentTenantName?: string | null
+    tenantId?: bigint | number | null
+    tenantName?: string | null
     updatedAt?: Date | string
     rentBillings?: FactRentBillingUncheckedCreateNestedManyWithoutAssetInput
     condoPayments?: FactCondoPaymentUncheckedCreateNestedManyWithoutAssetInput
@@ -40097,8 +40097,8 @@ export namespace Prisma {
     energyClass?: NullableStringFieldUpdateOperationsInput | string | null
     primaryOwnerCode?: NullableStringFieldUpdateOperationsInput | string | null
     primaryOwnerName?: NullableStringFieldUpdateOperationsInput | string | null
-    currentTenantId?: NullableBigIntFieldUpdateOperationsInput | bigint | number | null
-    currentTenantName?: NullableStringFieldUpdateOperationsInput | string | null
+    tenantId?: NullableBigIntFieldUpdateOperationsInput | bigint | number | null
+    tenantName?: NullableStringFieldUpdateOperationsInput | string | null
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     rentBillings?: FactRentBillingUpdateManyWithoutAssetNestedInput
     condoPayments?: FactCondoPaymentUpdateManyWithoutAssetNestedInput
@@ -40172,8 +40172,8 @@ export namespace Prisma {
     energyClass?: NullableStringFieldUpdateOperationsInput | string | null
     primaryOwnerCode?: NullableStringFieldUpdateOperationsInput | string | null
     primaryOwnerName?: NullableStringFieldUpdateOperationsInput | string | null
-    currentTenantId?: NullableBigIntFieldUpdateOperationsInput | bigint | number | null
-    currentTenantName?: NullableStringFieldUpdateOperationsInput | string | null
+    tenantId?: NullableBigIntFieldUpdateOperationsInput | bigint | number | null
+    tenantName?: NullableStringFieldUpdateOperationsInput | string | null
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     rentBillings?: FactRentBillingUncheckedUpdateManyWithoutAssetNestedInput
     condoPayments?: FactCondoPaymentUncheckedUpdateManyWithoutAssetNestedInput
@@ -40247,8 +40247,8 @@ export namespace Prisma {
     energyClass?: string | null
     primaryOwnerCode?: string | null
     primaryOwnerName?: string | null
-    currentTenantId?: bigint | number | null
-    currentTenantName?: string | null
+    tenantId?: bigint | number | null
+    tenantName?: string | null
     updatedAt?: Date | string
     rentBillings?: FactRentBillingCreateNestedManyWithoutAssetInput
     condoPayments?: FactCondoPaymentCreateNestedManyWithoutAssetInput
@@ -40322,8 +40322,8 @@ export namespace Prisma {
     energyClass?: string | null
     primaryOwnerCode?: string | null
     primaryOwnerName?: string | null
-    currentTenantId?: bigint | number | null
-    currentTenantName?: string | null
+    tenantId?: bigint | number | null
+    tenantName?: string | null
     updatedAt?: Date | string
     rentBillings?: FactRentBillingUncheckedCreateNestedManyWithoutAssetInput
     condoPayments?: FactCondoPaymentUncheckedCreateNestedManyWithoutAssetInput
@@ -40413,8 +40413,8 @@ export namespace Prisma {
     energyClass?: NullableStringFieldUpdateOperationsInput | string | null
     primaryOwnerCode?: NullableStringFieldUpdateOperationsInput | string | null
     primaryOwnerName?: NullableStringFieldUpdateOperationsInput | string | null
-    currentTenantId?: NullableBigIntFieldUpdateOperationsInput | bigint | number | null
-    currentTenantName?: NullableStringFieldUpdateOperationsInput | string | null
+    tenantId?: NullableBigIntFieldUpdateOperationsInput | bigint | number | null
+    tenantName?: NullableStringFieldUpdateOperationsInput | string | null
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     rentBillings?: FactRentBillingUpdateManyWithoutAssetNestedInput
     condoPayments?: FactCondoPaymentUpdateManyWithoutAssetNestedInput
@@ -40488,8 +40488,8 @@ export namespace Prisma {
     energyClass?: NullableStringFieldUpdateOperationsInput | string | null
     primaryOwnerCode?: NullableStringFieldUpdateOperationsInput | string | null
     primaryOwnerName?: NullableStringFieldUpdateOperationsInput | string | null
-    currentTenantId?: NullableBigIntFieldUpdateOperationsInput | bigint | number | null
-    currentTenantName?: NullableStringFieldUpdateOperationsInput | string | null
+    tenantId?: NullableBigIntFieldUpdateOperationsInput | bigint | number | null
+    tenantName?: NullableStringFieldUpdateOperationsInput | string | null
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     rentBillings?: FactRentBillingUncheckedUpdateManyWithoutAssetNestedInput
     condoPayments?: FactCondoPaymentUncheckedUpdateManyWithoutAssetNestedInput
@@ -40563,8 +40563,8 @@ export namespace Prisma {
     energyClass?: string | null
     primaryOwnerCode?: string | null
     primaryOwnerName?: string | null
-    currentTenantId?: bigint | number | null
-    currentTenantName?: string | null
+    tenantId?: bigint | number | null
+    tenantName?: string | null
     updatedAt?: Date | string
     rentBillings?: FactRentBillingCreateNestedManyWithoutAssetInput
     condoPayments?: FactCondoPaymentCreateNestedManyWithoutAssetInput
@@ -40638,8 +40638,8 @@ export namespace Prisma {
     energyClass?: string | null
     primaryOwnerCode?: string | null
     primaryOwnerName?: string | null
-    currentTenantId?: bigint | number | null
-    currentTenantName?: string | null
+    tenantId?: bigint | number | null
+    tenantName?: string | null
     updatedAt?: Date | string
     rentBillings?: FactRentBillingUncheckedCreateNestedManyWithoutAssetInput
     condoPayments?: FactCondoPaymentUncheckedCreateNestedManyWithoutAssetInput
@@ -40756,8 +40756,8 @@ export namespace Prisma {
     energyClass?: NullableStringFieldUpdateOperationsInput | string | null
     primaryOwnerCode?: NullableStringFieldUpdateOperationsInput | string | null
     primaryOwnerName?: NullableStringFieldUpdateOperationsInput | string | null
-    currentTenantId?: NullableBigIntFieldUpdateOperationsInput | bigint | number | null
-    currentTenantName?: NullableStringFieldUpdateOperationsInput | string | null
+    tenantId?: NullableBigIntFieldUpdateOperationsInput | bigint | number | null
+    tenantName?: NullableStringFieldUpdateOperationsInput | string | null
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     rentBillings?: FactRentBillingUpdateManyWithoutAssetNestedInput
     condoPayments?: FactCondoPaymentUpdateManyWithoutAssetNestedInput
@@ -40831,8 +40831,8 @@ export namespace Prisma {
     energyClass?: NullableStringFieldUpdateOperationsInput | string | null
     primaryOwnerCode?: NullableStringFieldUpdateOperationsInput | string | null
     primaryOwnerName?: NullableStringFieldUpdateOperationsInput | string | null
-    currentTenantId?: NullableBigIntFieldUpdateOperationsInput | bigint | number | null
-    currentTenantName?: NullableStringFieldUpdateOperationsInput | string | null
+    tenantId?: NullableBigIntFieldUpdateOperationsInput | bigint | number | null
+    tenantName?: NullableStringFieldUpdateOperationsInput | string | null
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     rentBillings?: FactRentBillingUncheckedUpdateManyWithoutAssetNestedInput
     condoPayments?: FactCondoPaymentUncheckedUpdateManyWithoutAssetNestedInput
@@ -40939,8 +40939,8 @@ export namespace Prisma {
     energyClass?: string | null
     primaryOwnerCode?: string | null
     primaryOwnerName?: string | null
-    currentTenantId?: bigint | number | null
-    currentTenantName?: string | null
+    tenantId?: bigint | number | null
+    tenantName?: string | null
     updatedAt?: Date | string
     rentBillings?: FactRentBillingCreateNestedManyWithoutAssetInput
     condoPayments?: FactCondoPaymentCreateNestedManyWithoutAssetInput
@@ -41014,8 +41014,8 @@ export namespace Prisma {
     energyClass?: string | null
     primaryOwnerCode?: string | null
     primaryOwnerName?: string | null
-    currentTenantId?: bigint | number | null
-    currentTenantName?: string | null
+    tenantId?: bigint | number | null
+    tenantName?: string | null
     updatedAt?: Date | string
     rentBillings?: FactRentBillingUncheckedCreateNestedManyWithoutAssetInput
     condoPayments?: FactCondoPaymentUncheckedCreateNestedManyWithoutAssetInput
@@ -41105,8 +41105,8 @@ export namespace Prisma {
     energyClass?: NullableStringFieldUpdateOperationsInput | string | null
     primaryOwnerCode?: NullableStringFieldUpdateOperationsInput | string | null
     primaryOwnerName?: NullableStringFieldUpdateOperationsInput | string | null
-    currentTenantId?: NullableBigIntFieldUpdateOperationsInput | bigint | number | null
-    currentTenantName?: NullableStringFieldUpdateOperationsInput | string | null
+    tenantId?: NullableBigIntFieldUpdateOperationsInput | bigint | number | null
+    tenantName?: NullableStringFieldUpdateOperationsInput | string | null
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     rentBillings?: FactRentBillingUpdateManyWithoutAssetNestedInput
     condoPayments?: FactCondoPaymentUpdateManyWithoutAssetNestedInput
@@ -41180,8 +41180,8 @@ export namespace Prisma {
     energyClass?: NullableStringFieldUpdateOperationsInput | string | null
     primaryOwnerCode?: NullableStringFieldUpdateOperationsInput | string | null
     primaryOwnerName?: NullableStringFieldUpdateOperationsInput | string | null
-    currentTenantId?: NullableBigIntFieldUpdateOperationsInput | bigint | number | null
-    currentTenantName?: NullableStringFieldUpdateOperationsInput | string | null
+    tenantId?: NullableBigIntFieldUpdateOperationsInput | bigint | number | null
+    tenantName?: NullableStringFieldUpdateOperationsInput | string | null
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     rentBillings?: FactRentBillingUncheckedUpdateManyWithoutAssetNestedInput
     condoPayments?: FactCondoPaymentUncheckedUpdateManyWithoutAssetNestedInput
@@ -41255,8 +41255,8 @@ export namespace Prisma {
     energyClass?: string | null
     primaryOwnerCode?: string | null
     primaryOwnerName?: string | null
-    currentTenantId?: bigint | number | null
-    currentTenantName?: string | null
+    tenantId?: bigint | number | null
+    tenantName?: string | null
     updatedAt?: Date | string
     rentBillings?: FactRentBillingCreateNestedManyWithoutAssetInput
     condoPayments?: FactCondoPaymentCreateNestedManyWithoutAssetInput
@@ -41330,8 +41330,8 @@ export namespace Prisma {
     energyClass?: string | null
     primaryOwnerCode?: string | null
     primaryOwnerName?: string | null
-    currentTenantId?: bigint | number | null
-    currentTenantName?: string | null
+    tenantId?: bigint | number | null
+    tenantName?: string | null
     updatedAt?: Date | string
     rentBillings?: FactRentBillingUncheckedCreateNestedManyWithoutAssetInput
     condoPayments?: FactCondoPaymentUncheckedCreateNestedManyWithoutAssetInput
@@ -41421,8 +41421,8 @@ export namespace Prisma {
     energyClass?: NullableStringFieldUpdateOperationsInput | string | null
     primaryOwnerCode?: NullableStringFieldUpdateOperationsInput | string | null
     primaryOwnerName?: NullableStringFieldUpdateOperationsInput | string | null
-    currentTenantId?: NullableBigIntFieldUpdateOperationsInput | bigint | number | null
-    currentTenantName?: NullableStringFieldUpdateOperationsInput | string | null
+    tenantId?: NullableBigIntFieldUpdateOperationsInput | bigint | number | null
+    tenantName?: NullableStringFieldUpdateOperationsInput | string | null
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     rentBillings?: FactRentBillingUpdateManyWithoutAssetNestedInput
     condoPayments?: FactCondoPaymentUpdateManyWithoutAssetNestedInput
@@ -41496,8 +41496,8 @@ export namespace Prisma {
     energyClass?: NullableStringFieldUpdateOperationsInput | string | null
     primaryOwnerCode?: NullableStringFieldUpdateOperationsInput | string | null
     primaryOwnerName?: NullableStringFieldUpdateOperationsInput | string | null
-    currentTenantId?: NullableBigIntFieldUpdateOperationsInput | bigint | number | null
-    currentTenantName?: NullableStringFieldUpdateOperationsInput | string | null
+    tenantId?: NullableBigIntFieldUpdateOperationsInput | bigint | number | null
+    tenantName?: NullableStringFieldUpdateOperationsInput | string | null
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     rentBillings?: FactRentBillingUncheckedUpdateManyWithoutAssetNestedInput
     condoPayments?: FactCondoPaymentUncheckedUpdateManyWithoutAssetNestedInput
@@ -41526,7 +41526,7 @@ export namespace Prisma {
     propertyType: string
     assetState: string
     developmentId?: bigint | number | null
-    costCentreId?: bigint | number | null
+    costCenterId?: bigint | number | null
     region?: string | null
     leaseTermType: string
     leaseStart: Date | string
@@ -41544,7 +41544,7 @@ export namespace Prisma {
     status: string
     paidOn?: Date | string | null
     developmentId?: bigint | number | null
-    costCentreId?: bigint | number | null
+    costCenterId?: bigint | number | null
     updatedAt?: Date | string
   }
 
@@ -41558,7 +41558,7 @@ export namespace Prisma {
     condoFeeMonthly: Decimal | DecimalJsLike | number | string
     totalMonthlyCost: Decimal | DecimalJsLike | number | string
     developmentId?: bigint | number | null
-    costCentreId?: bigint | number | null
+    costCenterId?: bigint | number | null
     updatedAt?: Date | string
   }
 
@@ -41574,7 +41574,7 @@ export namespace Prisma {
     activeTenantId?: bigint | number | null
     activeBaseRent?: Decimal | DecimalJsLike | number | string | null
     developmentId?: bigint | number | null
-    costCentreId?: bigint | number | null
+    costCenterId?: bigint | number | null
     propertyType: string
     region?: string | null
     updatedAt?: Date | string
@@ -41592,7 +41592,7 @@ export namespace Prisma {
     propertyType?: StringFieldUpdateOperationsInput | string
     assetState?: StringFieldUpdateOperationsInput | string
     developmentId?: NullableBigIntFieldUpdateOperationsInput | bigint | number | null
-    costCentreId?: NullableBigIntFieldUpdateOperationsInput | bigint | number | null
+    costCenterId?: NullableBigIntFieldUpdateOperationsInput | bigint | number | null
     region?: NullableStringFieldUpdateOperationsInput | string | null
     leaseTermType?: StringFieldUpdateOperationsInput | string
     leaseStart?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -41616,7 +41616,7 @@ export namespace Prisma {
     propertyType?: StringFieldUpdateOperationsInput | string
     assetState?: StringFieldUpdateOperationsInput | string
     developmentId?: NullableBigIntFieldUpdateOperationsInput | bigint | number | null
-    costCentreId?: NullableBigIntFieldUpdateOperationsInput | bigint | number | null
+    costCenterId?: NullableBigIntFieldUpdateOperationsInput | bigint | number | null
     region?: NullableStringFieldUpdateOperationsInput | string | null
     leaseTermType?: StringFieldUpdateOperationsInput | string
     leaseStart?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -41638,7 +41638,7 @@ export namespace Prisma {
     propertyType?: StringFieldUpdateOperationsInput | string
     assetState?: StringFieldUpdateOperationsInput | string
     developmentId?: NullableBigIntFieldUpdateOperationsInput | bigint | number | null
-    costCentreId?: NullableBigIntFieldUpdateOperationsInput | bigint | number | null
+    costCenterId?: NullableBigIntFieldUpdateOperationsInput | bigint | number | null
     region?: NullableStringFieldUpdateOperationsInput | string | null
     leaseTermType?: StringFieldUpdateOperationsInput | string
     leaseStart?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -41654,7 +41654,7 @@ export namespace Prisma {
     status?: StringFieldUpdateOperationsInput | string
     paidOn?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     developmentId?: NullableBigIntFieldUpdateOperationsInput | bigint | number | null
-    costCentreId?: NullableBigIntFieldUpdateOperationsInput | bigint | number | null
+    costCenterId?: NullableBigIntFieldUpdateOperationsInput | bigint | number | null
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     asset?: DimAssetUpdateOneRequiredWithoutCondoPaymentsNestedInput
     condominium?: DimCondominiumUpdateOneRequiredWithoutCondoPaymentsNestedInput
@@ -41670,7 +41670,7 @@ export namespace Prisma {
     status?: StringFieldUpdateOperationsInput | string
     paidOn?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     developmentId?: NullableBigIntFieldUpdateOperationsInput | bigint | number | null
-    costCentreId?: NullableBigIntFieldUpdateOperationsInput | bigint | number | null
+    costCenterId?: NullableBigIntFieldUpdateOperationsInput | bigint | number | null
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
@@ -41684,7 +41684,7 @@ export namespace Prisma {
     status?: StringFieldUpdateOperationsInput | string
     paidOn?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     developmentId?: NullableBigIntFieldUpdateOperationsInput | bigint | number | null
-    costCentreId?: NullableBigIntFieldUpdateOperationsInput | bigint | number | null
+    costCenterId?: NullableBigIntFieldUpdateOperationsInput | bigint | number | null
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
@@ -41697,7 +41697,7 @@ export namespace Prisma {
     condoFeeMonthly?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     totalMonthlyCost?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     developmentId?: NullableBigIntFieldUpdateOperationsInput | bigint | number | null
-    costCentreId?: NullableBigIntFieldUpdateOperationsInput | bigint | number | null
+    costCenterId?: NullableBigIntFieldUpdateOperationsInput | bigint | number | null
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     asset?: DimAssetUpdateOneRequiredWithoutAssetCostsNestedInput
   }
@@ -41712,7 +41712,7 @@ export namespace Prisma {
     condoFeeMonthly?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     totalMonthlyCost?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     developmentId?: NullableBigIntFieldUpdateOperationsInput | bigint | number | null
-    costCentreId?: NullableBigIntFieldUpdateOperationsInput | bigint | number | null
+    costCenterId?: NullableBigIntFieldUpdateOperationsInput | bigint | number | null
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
@@ -41726,7 +41726,7 @@ export namespace Prisma {
     condoFeeMonthly?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     totalMonthlyCost?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     developmentId?: NullableBigIntFieldUpdateOperationsInput | bigint | number | null
-    costCentreId?: NullableBigIntFieldUpdateOperationsInput | bigint | number | null
+    costCenterId?: NullableBigIntFieldUpdateOperationsInput | bigint | number | null
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
@@ -41741,7 +41741,7 @@ export namespace Prisma {
     activeTenantId?: NullableBigIntFieldUpdateOperationsInput | bigint | number | null
     activeBaseRent?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     developmentId?: NullableBigIntFieldUpdateOperationsInput | bigint | number | null
-    costCentreId?: NullableBigIntFieldUpdateOperationsInput | bigint | number | null
+    costCenterId?: NullableBigIntFieldUpdateOperationsInput | bigint | number | null
     propertyType?: StringFieldUpdateOperationsInput | string
     region?: NullableStringFieldUpdateOperationsInput | string | null
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -41760,7 +41760,7 @@ export namespace Prisma {
     activeTenantId?: NullableBigIntFieldUpdateOperationsInput | bigint | number | null
     activeBaseRent?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     developmentId?: NullableBigIntFieldUpdateOperationsInput | bigint | number | null
-    costCentreId?: NullableBigIntFieldUpdateOperationsInput | bigint | number | null
+    costCenterId?: NullableBigIntFieldUpdateOperationsInput | bigint | number | null
     propertyType?: StringFieldUpdateOperationsInput | string
     region?: NullableStringFieldUpdateOperationsInput | string | null
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -41778,7 +41778,7 @@ export namespace Prisma {
     activeTenantId?: NullableBigIntFieldUpdateOperationsInput | bigint | number | null
     activeBaseRent?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     developmentId?: NullableBigIntFieldUpdateOperationsInput | bigint | number | null
-    costCentreId?: NullableBigIntFieldUpdateOperationsInput | bigint | number | null
+    costCenterId?: NullableBigIntFieldUpdateOperationsInput | bigint | number | null
     propertyType?: StringFieldUpdateOperationsInput | string
     region?: NullableStringFieldUpdateOperationsInput | string | null
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -41798,7 +41798,7 @@ export namespace Prisma {
     propertyType: string
     assetState: string
     developmentId?: bigint | number | null
-    costCentreId?: bigint | number | null
+    costCenterId?: bigint | number | null
     region?: string | null
     leaseTermType: string
     leaseStart: Date | string
@@ -41816,7 +41816,7 @@ export namespace Prisma {
     status: string
     paidOn?: Date | string | null
     developmentId?: bigint | number | null
-    costCentreId?: bigint | number | null
+    costCenterId?: bigint | number | null
     updatedAt?: Date | string
   }
 
@@ -41830,7 +41830,7 @@ export namespace Prisma {
     condoFeeMonthly: Decimal | DecimalJsLike | number | string
     totalMonthlyCost: Decimal | DecimalJsLike | number | string
     developmentId?: bigint | number | null
-    costCentreId?: bigint | number | null
+    costCenterId?: bigint | number | null
     updatedAt?: Date | string
   }
 
@@ -41846,7 +41846,7 @@ export namespace Prisma {
     activeTenantId?: bigint | number | null
     activeBaseRent?: Decimal | DecimalJsLike | number | string | null
     developmentId?: bigint | number | null
-    costCentreId?: bigint | number | null
+    costCenterId?: bigint | number | null
     propertyType: string
     region?: string | null
     updatedAt?: Date | string
@@ -41967,7 +41967,7 @@ export namespace Prisma {
     propertyType?: StringFieldUpdateOperationsInput | string
     assetState?: StringFieldUpdateOperationsInput | string
     developmentId?: NullableBigIntFieldUpdateOperationsInput | bigint | number | null
-    costCentreId?: NullableBigIntFieldUpdateOperationsInput | bigint | number | null
+    costCenterId?: NullableBigIntFieldUpdateOperationsInput | bigint | number | null
     region?: NullableStringFieldUpdateOperationsInput | string | null
     leaseTermType?: StringFieldUpdateOperationsInput | string
     leaseStart?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -41991,7 +41991,7 @@ export namespace Prisma {
     propertyType?: StringFieldUpdateOperationsInput | string
     assetState?: StringFieldUpdateOperationsInput | string
     developmentId?: NullableBigIntFieldUpdateOperationsInput | bigint | number | null
-    costCentreId?: NullableBigIntFieldUpdateOperationsInput | bigint | number | null
+    costCenterId?: NullableBigIntFieldUpdateOperationsInput | bigint | number | null
     region?: NullableStringFieldUpdateOperationsInput | string | null
     leaseTermType?: StringFieldUpdateOperationsInput | string
     leaseStart?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -42013,7 +42013,7 @@ export namespace Prisma {
     propertyType?: StringFieldUpdateOperationsInput | string
     assetState?: StringFieldUpdateOperationsInput | string
     developmentId?: NullableBigIntFieldUpdateOperationsInput | bigint | number | null
-    costCentreId?: NullableBigIntFieldUpdateOperationsInput | bigint | number | null
+    costCenterId?: NullableBigIntFieldUpdateOperationsInput | bigint | number | null
     region?: NullableStringFieldUpdateOperationsInput | string | null
     leaseTermType?: StringFieldUpdateOperationsInput | string
     leaseStart?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -42029,7 +42029,7 @@ export namespace Prisma {
     status?: StringFieldUpdateOperationsInput | string
     paidOn?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     developmentId?: NullableBigIntFieldUpdateOperationsInput | bigint | number | null
-    costCentreId?: NullableBigIntFieldUpdateOperationsInput | bigint | number | null
+    costCenterId?: NullableBigIntFieldUpdateOperationsInput | bigint | number | null
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     condominium?: DimCondominiumUpdateOneRequiredWithoutCondoPaymentsNestedInput
     date?: DimDateUpdateOneRequiredWithoutCondoPaymentsNestedInput
@@ -42045,7 +42045,7 @@ export namespace Prisma {
     status?: StringFieldUpdateOperationsInput | string
     paidOn?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     developmentId?: NullableBigIntFieldUpdateOperationsInput | bigint | number | null
-    costCentreId?: NullableBigIntFieldUpdateOperationsInput | bigint | number | null
+    costCenterId?: NullableBigIntFieldUpdateOperationsInput | bigint | number | null
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
@@ -42059,7 +42059,7 @@ export namespace Prisma {
     status?: StringFieldUpdateOperationsInput | string
     paidOn?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     developmentId?: NullableBigIntFieldUpdateOperationsInput | bigint | number | null
-    costCentreId?: NullableBigIntFieldUpdateOperationsInput | bigint | number | null
+    costCenterId?: NullableBigIntFieldUpdateOperationsInput | bigint | number | null
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
@@ -42072,7 +42072,7 @@ export namespace Prisma {
     condoFeeMonthly?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     totalMonthlyCost?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     developmentId?: NullableBigIntFieldUpdateOperationsInput | bigint | number | null
-    costCentreId?: NullableBigIntFieldUpdateOperationsInput | bigint | number | null
+    costCenterId?: NullableBigIntFieldUpdateOperationsInput | bigint | number | null
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     date?: DimDateUpdateOneRequiredWithoutAssetCostsNestedInput
   }
@@ -42087,7 +42087,7 @@ export namespace Prisma {
     condoFeeMonthly?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     totalMonthlyCost?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     developmentId?: NullableBigIntFieldUpdateOperationsInput | bigint | number | null
-    costCentreId?: NullableBigIntFieldUpdateOperationsInput | bigint | number | null
+    costCenterId?: NullableBigIntFieldUpdateOperationsInput | bigint | number | null
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
@@ -42101,7 +42101,7 @@ export namespace Prisma {
     condoFeeMonthly?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     totalMonthlyCost?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     developmentId?: NullableBigIntFieldUpdateOperationsInput | bigint | number | null
-    costCentreId?: NullableBigIntFieldUpdateOperationsInput | bigint | number | null
+    costCenterId?: NullableBigIntFieldUpdateOperationsInput | bigint | number | null
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
@@ -42116,7 +42116,7 @@ export namespace Prisma {
     activeTenantId?: NullableBigIntFieldUpdateOperationsInput | bigint | number | null
     activeBaseRent?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     developmentId?: NullableBigIntFieldUpdateOperationsInput | bigint | number | null
-    costCentreId?: NullableBigIntFieldUpdateOperationsInput | bigint | number | null
+    costCenterId?: NullableBigIntFieldUpdateOperationsInput | bigint | number | null
     propertyType?: StringFieldUpdateOperationsInput | string
     region?: NullableStringFieldUpdateOperationsInput | string | null
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -42135,7 +42135,7 @@ export namespace Prisma {
     activeTenantId?: NullableBigIntFieldUpdateOperationsInput | bigint | number | null
     activeBaseRent?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     developmentId?: NullableBigIntFieldUpdateOperationsInput | bigint | number | null
-    costCentreId?: NullableBigIntFieldUpdateOperationsInput | bigint | number | null
+    costCenterId?: NullableBigIntFieldUpdateOperationsInput | bigint | number | null
     propertyType?: StringFieldUpdateOperationsInput | string
     region?: NullableStringFieldUpdateOperationsInput | string | null
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -42153,7 +42153,7 @@ export namespace Prisma {
     activeTenantId?: NullableBigIntFieldUpdateOperationsInput | bigint | number | null
     activeBaseRent?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     developmentId?: NullableBigIntFieldUpdateOperationsInput | bigint | number | null
-    costCentreId?: NullableBigIntFieldUpdateOperationsInput | bigint | number | null
+    costCenterId?: NullableBigIntFieldUpdateOperationsInput | bigint | number | null
     propertyType?: StringFieldUpdateOperationsInput | string
     region?: NullableStringFieldUpdateOperationsInput | string | null
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -42482,7 +42482,7 @@ export namespace Prisma {
     propertyType: string
     assetState: string
     developmentId?: bigint | number | null
-    costCentreId?: bigint | number | null
+    costCenterId?: bigint | number | null
     region?: string | null
     leaseTermType: string
     leaseStart: Date | string
@@ -42540,7 +42540,7 @@ export namespace Prisma {
     propertyType?: StringFieldUpdateOperationsInput | string
     assetState?: StringFieldUpdateOperationsInput | string
     developmentId?: NullableBigIntFieldUpdateOperationsInput | bigint | number | null
-    costCentreId?: NullableBigIntFieldUpdateOperationsInput | bigint | number | null
+    costCenterId?: NullableBigIntFieldUpdateOperationsInput | bigint | number | null
     region?: NullableStringFieldUpdateOperationsInput | string | null
     leaseTermType?: StringFieldUpdateOperationsInput | string
     leaseStart?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -42564,7 +42564,7 @@ export namespace Prisma {
     propertyType?: StringFieldUpdateOperationsInput | string
     assetState?: StringFieldUpdateOperationsInput | string
     developmentId?: NullableBigIntFieldUpdateOperationsInput | bigint | number | null
-    costCentreId?: NullableBigIntFieldUpdateOperationsInput | bigint | number | null
+    costCenterId?: NullableBigIntFieldUpdateOperationsInput | bigint | number | null
     region?: NullableStringFieldUpdateOperationsInput | string | null
     leaseTermType?: StringFieldUpdateOperationsInput | string
     leaseStart?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -42586,7 +42586,7 @@ export namespace Prisma {
     propertyType?: StringFieldUpdateOperationsInput | string
     assetState?: StringFieldUpdateOperationsInput | string
     developmentId?: NullableBigIntFieldUpdateOperationsInput | bigint | number | null
-    costCentreId?: NullableBigIntFieldUpdateOperationsInput | bigint | number | null
+    costCenterId?: NullableBigIntFieldUpdateOperationsInput | bigint | number | null
     region?: NullableStringFieldUpdateOperationsInput | string | null
     leaseTermType?: StringFieldUpdateOperationsInput | string
     leaseStart?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -42718,7 +42718,7 @@ export namespace Prisma {
     status: string
     paidOn?: Date | string | null
     developmentId?: bigint | number | null
-    costCentreId?: bigint | number | null
+    costCenterId?: bigint | number | null
     updatedAt?: Date | string
   }
 
@@ -42730,7 +42730,7 @@ export namespace Prisma {
     status?: StringFieldUpdateOperationsInput | string
     paidOn?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     developmentId?: NullableBigIntFieldUpdateOperationsInput | bigint | number | null
-    costCentreId?: NullableBigIntFieldUpdateOperationsInput | bigint | number | null
+    costCenterId?: NullableBigIntFieldUpdateOperationsInput | bigint | number | null
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     asset?: DimAssetUpdateOneRequiredWithoutCondoPaymentsNestedInput
     date?: DimDateUpdateOneRequiredWithoutCondoPaymentsNestedInput
@@ -42746,7 +42746,7 @@ export namespace Prisma {
     status?: StringFieldUpdateOperationsInput | string
     paidOn?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     developmentId?: NullableBigIntFieldUpdateOperationsInput | bigint | number | null
-    costCentreId?: NullableBigIntFieldUpdateOperationsInput | bigint | number | null
+    costCenterId?: NullableBigIntFieldUpdateOperationsInput | bigint | number | null
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
@@ -42760,7 +42760,7 @@ export namespace Prisma {
     status?: StringFieldUpdateOperationsInput | string
     paidOn?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     developmentId?: NullableBigIntFieldUpdateOperationsInput | bigint | number | null
-    costCentreId?: NullableBigIntFieldUpdateOperationsInput | bigint | number | null
+    costCenterId?: NullableBigIntFieldUpdateOperationsInput | bigint | number | null
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 

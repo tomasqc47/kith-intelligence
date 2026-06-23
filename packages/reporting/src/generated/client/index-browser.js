@@ -194,8 +194,8 @@ exports.Prisma.DimAssetScalarFieldEnum = {
   energyClass: 'energyClass',
   primaryOwnerCode: 'primaryOwnerCode',
   primaryOwnerName: 'primaryOwnerName',
-  currentTenantId: 'currentTenantId',
-  currentTenantName: 'currentTenantName',
+  tenantId: 'tenantId',
+  tenantName: 'tenantName',
   updatedAt: 'updatedAt'
 };
 
@@ -219,8 +219,8 @@ exports.Prisma.DimDevelopmentScalarFieldEnum = {
   updatedAt: 'updatedAt'
 };
 
-exports.Prisma.DimCostCentreScalarFieldEnum = {
-  costCentreId: 'costCentreId',
+exports.Prisma.DimCostCenterScalarFieldEnum = {
+  costCenterId: 'costCenterId',
   code: 'code',
   name: 'name',
   annualBudget: 'annualBudget',
@@ -251,7 +251,7 @@ exports.Prisma.FactRentBillingScalarFieldEnum = {
   propertyType: 'propertyType',
   assetState: 'assetState',
   developmentId: 'developmentId',
-  costCentreId: 'costCentreId',
+  costCenterId: 'costCenterId',
   region: 'region',
   leaseTermType: 'leaseTermType',
   leaseStart: 'leaseStart',
@@ -270,7 +270,7 @@ exports.Prisma.FactCondoPaymentScalarFieldEnum = {
   status: 'status',
   paidOn: 'paidOn',
   developmentId: 'developmentId',
-  costCentreId: 'costCentreId',
+  costCenterId: 'costCenterId',
   updatedAt: 'updatedAt'
 };
 
@@ -285,7 +285,7 @@ exports.Prisma.FactAssetMonthlyCostScalarFieldEnum = {
   condoFeeMonthly: 'condoFeeMonthly',
   totalMonthlyCost: 'totalMonthlyCost',
   developmentId: 'developmentId',
-  costCentreId: 'costCentreId',
+  costCenterId: 'costCenterId',
   updatedAt: 'updatedAt'
 };
 
@@ -302,7 +302,7 @@ exports.Prisma.FactAssetMonthlySnapshotScalarFieldEnum = {
   activeTenantId: 'activeTenantId',
   activeBaseRent: 'activeBaseRent',
   developmentId: 'developmentId',
-  costCentreId: 'costCentreId',
+  costCenterId: 'costCenterId',
   propertyType: 'propertyType',
   region: 'region',
   updatedAt: 'updatedAt'
@@ -499,7 +499,7 @@ exports.Prisma.ModelName = {
   DimAsset: 'DimAsset',
   DimTenant: 'DimTenant',
   DimDevelopment: 'DimDevelopment',
-  DimCostCentre: 'DimCostCentre',
+  DimCostCenter: 'DimCostCenter',
   DimCondominium: 'DimCondominium',
   FactRentBilling: 'FactRentBilling',
   FactCondoPayment: 'FactCondoPayment',

@@ -6,7 +6,7 @@ export interface EtlRowCounts {
   dim_assets:                   number
   dim_tenants:                  number
   dim_developments:             number
-  dim_cost_centres:             number
+  dim_cost_centers:             number
   dim_condominiums:             number
   fact_rent_billings:           number
   fact_condo_payments:          number
@@ -28,7 +28,7 @@ export function emptyRowCounts(): EtlRowCounts {
     dim_assets:                   0,
     dim_tenants:                  0,
     dim_developments:             0,
-    dim_cost_centres:             0,
+    dim_cost_centers:             0,
     dim_condominiums:             0,
     fact_rent_billings:           0,
     fact_condo_payments:          0,

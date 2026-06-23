@@ -128,7 +128,7 @@ const rows = assets.map((a: any) => {
   )[0]?.owner ?? null
 
   const activeLeaseAsset = a.leaseAssets[0] ?? null
-  const currentTenant    = activeLeaseAsset?.lease?.tenant ?? null
+  const tenant    = activeLeaseAsset?.lease?.tenant ?? null
   const docAvailableCount = a.documents.filter((d: any) => d.isAvailable).length
   const referenceValue = resolveReferenceValue(
     a.sellingPrice   ? Number(a.sellingPrice)   : null,
@@ -195,8 +195,8 @@ const rows = assets.map((a: any) => {
     energyClass:        a.energyCertificate?.class ?? null,
     primaryOwnerCode:   primaryOwner?.code ?? null,
     primaryOwnerName:   primaryOwner?.name ?? null,
-    currentTenantId:    currentTenant?.tenantId   ?? null,
-    currentTenantName:  currentTenant?.name        ?? null,
+    tenantId:           tenant?.tenantId   ?? null,
+    tenantName:         tenant?.name        ?? null,
   }
 
   return { assetId: a.assetId, data }
@@ -280,27 +280,27 @@ export async function upsertDimDevelopments(db: DbClient): Promise<number> {
   return result
 }
 
-// ─── 1e. dim_cost_centres ─────────────────────────────────────────────────────
+// ─── 1e. dim_cost_centers ─────────────────────────────────────────────────────
 
-export async function upsertDimCostCentres(db: DbClient): Promise<number> {
-  log.info('Upserting dim_cost_centres...')
+export async function upsertDimCostCenters(db: DbClient): Promise<number> {
+  log.info('Upserting dim_cost_centers...')
 
   await (db as any).$executeRawUnsafe(`
-    INSERT INTO dashboard.dim_cost_centres (
-      cost_centre_id, code, name, annual_budget, updated_at
+    INSERT INTO dashboard.dim_cost_centers (
+      cost_center_id, code, name, annual_budget, updated_at
     )
     SELECT
       cost_center_id, code, name, annual_budget, now()
     FROM public.cost_centers
-    ON CONFLICT (cost_centre_id) DO UPDATE SET
+    ON CONFLICT (cost_center_id) DO UPDATE SET
       code          = EXCLUDED.code,
       name          = EXCLUDED.name,
       annual_budget = EXCLUDED.annual_budget,
       updated_at    = now()
   `)
 
-  const result = await (db as any).dimCostCentre.count()
-  log.info(`dim_cost_centres: ${result} rows total`)
+  const result = await (db as any).dimCostCenter.count()
+  log.info(`dim_cost_centers: ${result} rows total`)
   return result
 }
 
@@ -338,7 +338,7 @@ export async function runPhase1(db: DbClient): Promise<Record<string, number>> {
     dim_assets:       await upsertDimAssets(db),
     dim_tenants:      await upsertDimTenants(db),
     dim_developments: await upsertDimDevelopments(db),
-    dim_cost_centres: await upsertDimCostCentres(db),
+    dim_cost_centers: await upsertDimCostCenters(db),
     dim_condominiums: await upsertDimCondominiums(db),
   }
   log.info('=== Phase 1 complete ===')
