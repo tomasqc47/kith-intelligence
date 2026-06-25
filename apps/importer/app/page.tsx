@@ -142,19 +142,23 @@ export default function ImportPage() {
 
   // ── ETL ─────────────────────────────────────────────────────────────────────
 
-  async function triggerEtl() {
+async function triggerEtl() {
     setEtlLoading(true);
     setEtlError(null);
     setEtlTriggered(false);
 
     try {
-const res = await fetch(`${API_URL}/etl/trigger`, { method: "POST" });
+      const res = await fetch(`${API_URL}/etl/trigger`, {
+        method: "POST",
+        headers: {
+          'Authorization': `Bearer ${process.env.NEXT_PUBLIC_ETL_SECRET}`
+        }
+      });
       if (!res.ok) {
         const data = await res.json().catch(() => ({}));
         throw new Error(data?.error ?? `HTTP ${res.status}`);
       }
       setEtlTriggered(true);
-      // Fetch status after a short delay so the run record exists
       setTimeout(fetchEtlStatus, 800);
     } catch (err) {
       setEtlError(err instanceof Error ? err.message : "Unknown error");
@@ -162,7 +166,6 @@ const res = await fetch(`${API_URL}/etl/trigger`, { method: "POST" });
       setEtlLoading(false);
     }
   }
-
   async function fetchEtlStatus() {
     try {
 const res = await fetch(`${API_URL}/etl/status`);

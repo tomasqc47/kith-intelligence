@@ -15,7 +15,7 @@ app.use(
   cors({
     origin: ["http://localhost:3001", "http://localhost:3002"],
     allowMethods: ["GET", "POST", "OPTIONS"],
-    allowHeaders: ["Content-Type"],
+    allowHeaders: ["Content-Type", "Authorization"],
   })
 );
 

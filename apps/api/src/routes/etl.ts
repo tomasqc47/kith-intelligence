@@ -4,6 +4,18 @@ import { prisma } from '@kith/reporting'
 
 export const etlRouter = new Hono()
 
+
+etlRouter.use('*', async (c, next) => {
+  const secret = process.env.ETL_SECRET
+  if (secret) {
+    const auth = c.req.header('Authorization')
+    if (auth !== `Bearer ${secret}`) {
+      return c.json({ error: 'Unauthorized' }, 401)
+    }
+  }
+  await next()
+})
+
 etlRouter.post('/trigger', async (c) => {
   runEtl('MANUAL').catch(console.error)
   return c.json({ message: 'ETL started' }, 202)

@@ -196,6 +196,7 @@ exports.Prisma.DimAssetScalarFieldEnum = {
   primaryOwnerName: 'primaryOwnerName',
   tenantId: 'tenantId',
   tenantName: 'tenantName',
+  startOfManagement: 'startOfManagement',
   updatedAt: 'updatedAt'
 };
 

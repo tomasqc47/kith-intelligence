@@ -19,52 +19,53 @@ export async function computeAssetTenantHistory(db: DbClient): Promise<number> {
   log.info('Computing mart_asset_tenant_history...')
 
   const rows: {
-    assetId:      bigint
-    tenantId:     bigint
-    leaseId:      bigint
-    contractCode: string | null
-    leaseStart:   Date
-    leaseEnd:     Date | null
-    termType:     string
-    totalBilled:  number
-    totalPaid:    number
-    totalDue:     number
-    avgPaid:      number
-    firstRent:    number
-    lastRent:     number
+    assetId:          bigint
+    tenantId:         bigint
+    leaseId:          bigint
+    contractCode:     string | null
+    leaseStart:       Date
+    leaseEnd:         Date | null
+    termType:         string
+    totalBilled:      number
+    totalPaid:        number
+    totalAmountPaid:  number
+    totalAmountLost:  number
+    avgPaid:          number
+    firstRent:        number
+    lastRent:         number
   }[] = await (db as any).$queryRawUnsafe(`
-   SELECT
-  asset_id        AS "assetId",
-  tenant_id       AS "tenantId",
-  lease_id        AS "leaseId",
-  contract_code   AS "contractCode",
-  lease_start     AS "leaseStart",
-  lease_end       AS "leaseEnd",
-  lease_term_type AS "termType",
-  COUNT(*)::int                                         AS "totalBilled",
-  COUNT(*) FILTER (WHERE status = 'PAID')::int          AS "totalPaid",
-  SUM(amount_due)::float                               AS "totalDue",
-  AVG(amount_paid)::float                              AS "avgPaid",
-  MIN(first_rent)::float                               AS "firstRent",
-  MIN(last_rent)::float                                AS "lastRent"
-FROM (
-  SELECT
-    frb.*,
-    FIRST_VALUE(frb.amount_due) OVER w AS first_rent,
-    LAST_VALUE(frb.amount_due)  OVER w AS last_rent
-  FROM dashboard.fact_rent_billings frb
-  WINDOW w AS (
-    PARTITION BY frb.asset_id, frb.lease_id
-    ORDER BY frb.billing_month
-    ROWS BETWEEN UNBOUNDED PRECEDING AND UNBOUNDED FOLLOWING
-  )
-) sub
-GROUP BY
-  asset_id, tenant_id, lease_id,
-  contract_code, lease_start, lease_end, lease_term_type
+    SELECT
+      asset_id        AS "assetId",
+      tenant_id       AS "tenantId",
+      lease_id        AS "leaseId",
+      contract_code   AS "contractCode",
+      lease_start     AS "leaseStart",
+      lease_end       AS "leaseEnd",
+      lease_term_type AS "termType",
+      COUNT(*)::int                                                    AS "totalBilled",
+      COUNT(*) FILTER (WHERE status = 'PAID')::int                    AS "totalPaid",
+      SUM(amount_paid)::float                                         AS "totalAmountPaid",
+      SUM(amount_due)::float                                          AS "totalAmountLost",
+      AVG(amount_paid) FILTER (WHERE status = 'PAID')::float          AS "avgPaid",
+      MIN(first_rent)::float                                          AS "firstRent",
+      MIN(last_rent)::float                                           AS "lastRent"
+    FROM (
+      SELECT
+        frb.*,
+        FIRST_VALUE(frb.amount_paid + frb.amount_due) OVER w AS first_rent,
+        LAST_VALUE(frb.amount_paid + frb.amount_due)  OVER w AS last_rent
+      FROM dashboard.fact_rent_billings frb
+      WINDOW w AS (
+        PARTITION BY frb.asset_id, frb.lease_id
+        ORDER BY frb.billing_month
+        ROWS BETWEEN UNBOUNDED PRECEDING AND UNBOUNDED FOLLOWING
+      )
+    ) sub
+    GROUP BY
+      asset_id, tenant_id, lease_id,
+      contract_code, lease_start, lease_end, lease_term_type
   `)
 
-  // Determine which lease is current per asset
   const currentLeases: { assetId: bigint; leaseId: bigint }[] =
     await (db as any).$queryRawUnsafe(`
       SELECT la.asset_id AS "assetId", l.lease_id AS "leaseId"
@@ -73,32 +74,31 @@ GROUP BY
       WHERE l.lease_end IS NULL
          OR l.lease_end >= now()
     `)
+
   const currentLeaseMap = new Map(
     currentLeases.map(c => [`${c.assetId}:${c.leaseId}`, true])
   )
 
   let count = 0
   for (const r of rows) {
-    const isCurrent   = currentLeaseMap.has(`${r.assetId}:${r.leaseId}`)
-    const totalAmountPaid = r.avgPaid * r.totalBilled
-    const totalAmountLost = Math.max(0, r.totalDue - totalAmountPaid)
+    const isCurrent = currentLeaseMap.has(`${r.assetId}:${r.leaseId}`)
 
     const data = {
-      assetId:          r.assetId,
-      tenantId:         r.tenantId,
-      leaseId:          r.leaseId,
-      contractCode:     r.contractCode,
-      leaseStart:       r.leaseStart,
-      leaseEnd:         r.leaseEnd,
-      termType:         r.termType,
+      assetId:           r.assetId,
+      tenantId:          r.tenantId,
+      leaseId:           r.leaseId,
+      contractCode:      r.contractCode,
+      leaseStart:        r.leaseStart,
+      leaseEnd:          r.leaseEnd,
+      termType:          r.termType,
       isCurrent,
       totalMonthsBilled: r.totalBilled,
       totalMonthsPaid:   r.totalPaid,
-      totalAmountPaid,
-      totalAmountLost,
-      avgMonthlyRent:   r.avgPaid,
-      firstRent:        r.firstRent,
-      lastRent:         r.lastRent,
+      totalAmountPaid:   r.totalAmountPaid,
+      totalAmountLost:   Math.max(0, r.totalAmountLost),
+      avgMonthlyRent:    r.avgPaid ?? 0,
+      firstRent:         r.firstRent ?? 0,
+      lastRent:          r.lastRent ?? 0,
     }
 
     await (db as any).martAssetTenantHistory.upsert({
@@ -112,7 +112,6 @@ GROUP BY
   log.info(`mart_asset_tenant_history: ${count} rows upserted`)
   return count
 }
-
 // ─── 5b. mart_asset_value_history ────────────────────────────────────────────
 
 export async function computeAssetValueHistory(db: DbClient): Promise<number> {

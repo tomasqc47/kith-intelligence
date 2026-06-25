@@ -1,0 +1,10 @@
+{
+  "buildCommand": "pnpm build --filter=@kith/api",
+  "outputDirectory": "apps/api/dist",
+  "crons": [
+    {
+      "path": "/etl/trigger",
+      "schedule": "0 2 * * *"
+    }
+  ]
+}

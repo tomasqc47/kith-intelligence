@@ -154,6 +154,9 @@ export function mapRows(rawRows: RawAssetRow[]): MapRowsResult {
         skipped++
         return
       }
+// ── START OF MANAGEMENT ─────────────────────────────────────────────────
+const startOfManagementRaw = safeDate(row['start_of_management'])
+const startOfManagement = startOfManagementRaw ?? new Date(Date.UTC(2025, 0, 1))  // fallback to Jan 1, 2025
 
       // ── OWNER ────────────────────────────────────────────────────────────────
       // Col 33: "owners" contains "1440 - EMERGE – MERE DEVELOPERS SA"
@@ -278,6 +281,8 @@ appraisalDate: parseAppraisalDate(row['appraised_year']),
         financingGuarantee:    safeBoolean(row['financing_guarantee']),
         description:           safeString(row['description']),
         observations:          safeString(row['observations']),
+
+        startOfManagement
       })
 
       // ── APPRAISAL ────────────────────────────────────────────────────────────
@@ -387,14 +392,27 @@ if (appraisedValue && appraisalDate) {
       const contractCode = rawCode ? safeKey(rawCode) : `AUTO-${moaiCode}`;
       const leaseStart    = safeDate(row['lease_start'])
       const leaseTermType = safeString(row['lease_term_type'])
+      const rawLeaseEnd = safeDate(row['lease_end'])
+      const renewalMonths = safeNumber(row['renewal_term_months'])
+  ? Math.round(safeNumber(row['renewal_term_months'])!)
+  : undefined
+
+
+const baseRentByYear = new Map<number, number>()
+for (const { colKey, year } of baseRentYearCols) {
+  const value = safeNumber(row[colKey]) ?? safeNumber(row[`jan_${year}`])
+  if (value != null) baseRentByYear.set(year, value)
+}
+
 const baseRent = [...baseRentYearCols].reverse()
-  .map(({ colKey, year }) =>
-    safeNumber(row[colKey]) ?? (year === 2025 ? safeNumber(row['jan_2025']) : undefined)
-  )
+  .map(({ year }) => baseRentByYear.get(year))
   .find(v => v != null)
 
       if (tenantName && leaseStart && leaseTermType) {
+
         const normTermType = normaliseLeaseTermType(leaseTermType)
+                const leaseEnd = resolveLeaseEnd(rawLeaseEnd, normTermType, renewalMonths)
+
         if (normTermType) {
           
           // Tenant de-dup: prefer sapClientId as key, fall back to name.
@@ -419,10 +437,10 @@ const baseRent = [...baseRentYearCols].reverse()
               tenantName,                        // always set — fallback for import-to-db
               assetMoaiCode: moaiCode,
               leaseStart,
-              leaseEnd:          safeDate(row['lease_end']),
+              leaseEnd,
               termType:          normTermType,
               initialTermMonths: safeNumber(row['initial_term_months']) ? Math.round(safeNumber(row['initial_term_months'])!) : undefined,
-              renewalTermMonths: safeNumber(row['renewal_term_months']) ? Math.round(safeNumber(row['renewal_term_months'])!) : undefined,
+              renewalTermMonths: renewalMonths,
               breakTermMonths:   safeNumber(row['break_term_months'])   ? Math.round(safeNumber(row['break_term_months'])!)   : undefined,
               termsDescription:  safeString(row['terms_description']),
               depositAmount: safeNumber(row['deposit_amount']),
@@ -445,9 +463,8 @@ const baseRent = [...baseRentYearCols].reverse()
             // ── BASE RENT HISTORY ──────────────────────────────────────────────────
 
 }
-for (const { colKey, year } of baseRentYearCols) {
-  const yr = safeNumber(row[colKey])
-          ?? (year === 2025 ? safeNumber(row['jan_2025']) : undefined)
+for (const { year } of baseRentYearCols) {
+  const yr = baseRentByYear.get(year)
   if (!yr) continue
   leaseAssetBaseRents.push({
     contractCode,
@@ -460,36 +477,65 @@ for (const { colKey, year } of baseRentYearCols) {
     baseRent: yr,
     currency: 'EUR',
   })
-          }
+}
 
           // ── RENT BILLINGS ─────────────────────────────────────────────────
          // ── RENT BILLINGS ─────────────────────────────────────────────────
+// ── RENT BILLINGS ─────────────────────────────────────────────────
 for (const { colKey, year, month } of billingMonthCols) {
-  const amount = safeNumber(row[colKey])
-  if (amount == null || amount <= 0) continue
+const billingDate = new Date(Date.UTC(year, month - 1, 1))
+ const leaseStartUTC = leaseStart ? new Date(Date.UTC(leaseStart.getUTCFullYear(), leaseStart.getUTCMonth(), 1)) : null
+  const leaseEndUTC = leaseEnd ? new Date(Date.UTC(leaseEnd.getUTCFullYear(), leaseEnd.getUTCMonth(), 1)) : null
+  if (leaseStartUTC && billingDate < leaseStartUTC) continue
+  if (leaseEndUTC && billingDate > leaseEndUTC) continue
 
-  const billingDate = new Date(year, month - 1, 1)
   const isFuture = billingDate > now
+  const amount = safeNumber(row[colKey])
+  const effectiveBaseRent = baseRentByYear.get(year) ?? baseRent
 
-  // Determine status: future months are SCHEDULED regardless of amount
-  // Past/current months with a value are treated as SCHEDULED too —
-  // the finance team updates status to PAID manually or via a separate process.
-  // You can change this logic (e.g. auto-mark as PAID if amount > 0 and past).
-  const status = isFuture ? 'SCHEDULED' : 'PAID'
-
-  rentBillings.push({
-    contractCode,
-    tenantKey,
-    tenantSapClientId: sapClientId,
-    tenantName,
-    leaseStart,
-    assetMoaiCode: moaiCode,
-    billingMonth:  billingDate,
-    amountDue:     amount,
-    amountPaid:    0,
-    currency:      'EUR',
-    status,
-  })
+  if (isFuture) {
+    rentBillings.push({
+      contractCode,
+      tenantKey,
+      tenantSapClientId: sapClientId,
+      tenantName,
+      leaseStart,
+      assetMoaiCode: moaiCode,
+      billingMonth:  billingDate,
+      amountDue:     0,
+      amountPaid:    0,
+      currency:      'EUR',
+      status:        'SCHEDULED',
+    })
+  } else if (amount != null && amount > 0) {
+    rentBillings.push({
+      contractCode,
+      tenantKey,
+      tenantSapClientId: sapClientId,
+      tenantName,
+      leaseStart,
+      assetMoaiCode: moaiCode,
+      billingMonth:  billingDate,
+      amountDue:     0,
+      amountPaid:    amount,
+      currency:      'EUR',
+      status:        'PAID',
+    })
+  } else if (effectiveBaseRent != null) {
+    rentBillings.push({
+      contractCode,
+      tenantKey,
+      tenantSapClientId: sapClientId,
+      tenantName,
+      leaseStart,
+      assetMoaiCode: moaiCode,
+      billingMonth:  billingDate,
+      amountDue:     effectiveBaseRent,
+      amountPaid:    0,
+      currency:      'EUR',
+      status:        'OVERDUE',
+    })
+  }
 }
         }
       }
@@ -608,6 +654,32 @@ function extractOwnerName(raw: string): string {
   return idx >= 0 ? raw.slice(idx + 1).trim() : raw.trim()
 }
 
+function resolveLeaseEnd(
+  rawEnd:         Date | undefined,
+  termType:       string | undefined,
+  renewalMonths:  number | undefined,
+): Date | undefined {
+  if (!rawEnd) return undefined
+
+  const now = new Date()
+
+  // Se não é renovável, ou não tem renewal_term_months, devolve a data original
+  if (termType !== 'RENEWABLE' || !renewalMonths || renewalMonths <= 0) {
+    return rawEnd
+  }
+
+  // Se a data já é futura, não precisamos de fazer nada
+  if (rawEnd > now) return rawEnd
+
+  // Rolar a data para a frente até ser futura
+let rolledEnd = new Date(Date.UTC(rawEnd.getUTCFullYear(), rawEnd.getUTCMonth(), rawEnd.getUTCDate()))
+while (rolledEnd <= now) {
+  rolledEnd = new Date(Date.UTC(rolledEnd.getUTCFullYear(), rolledEnd.getUTCMonth() + renewalMonths, rolledEnd.getUTCDate()))
+}
+
+  return rolledEnd
+}
+
 // Handles "- " or "-   " as zero/null (common in Portuguese spreadsheets)
 function safePositiveNumber(raw: string | undefined): number | undefined {
   if (!raw) return undefined
@@ -623,9 +695,9 @@ function parseAppraisalDate(raw: unknown): Date | undefined {
     return isNaN(raw.getTime()) ? undefined : raw
   }
 
-  if (typeof raw === 'number' && Number.isInteger(raw) && raw > 1900 && raw < 2100) {
-    return new Date(raw, 0, 1)
-  }
+ if (typeof raw === 'number' && Number.isInteger(raw) && raw > 1900 && raw < 2100) {
+  return new Date(Date.UTC(raw, 0, 1))
+}
 
   const d = new Date(String(raw))
   return isNaN(d.getTime()) ? undefined : d

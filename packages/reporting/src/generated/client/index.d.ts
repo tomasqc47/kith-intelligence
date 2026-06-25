@@ -4147,6 +4147,7 @@ export namespace Prisma {
     primaryOwnerName: string | null
     tenantId: bigint | null
     tenantName: string | null
+    startOfManagement: Date | null
     updatedAt: Date | null
   }
 
@@ -4211,6 +4212,7 @@ export namespace Prisma {
     primaryOwnerName: string | null
     tenantId: bigint | null
     tenantName: string | null
+    startOfManagement: Date | null
     updatedAt: Date | null
   }
 
@@ -4275,6 +4277,7 @@ export namespace Prisma {
     primaryOwnerName: number
     tenantId: number
     tenantName: number
+    startOfManagement: number
     updatedAt: number
     _all: number
   }
@@ -4389,6 +4392,7 @@ export namespace Prisma {
     primaryOwnerName?: true
     tenantId?: true
     tenantName?: true
+    startOfManagement?: true
     updatedAt?: true
   }
 
@@ -4453,6 +4457,7 @@ export namespace Prisma {
     primaryOwnerName?: true
     tenantId?: true
     tenantName?: true
+    startOfManagement?: true
     updatedAt?: true
   }
 
@@ -4517,6 +4522,7 @@ export namespace Prisma {
     primaryOwnerName?: true
     tenantId?: true
     tenantName?: true
+    startOfManagement?: true
     updatedAt?: true
     _all?: true
   }
@@ -4668,6 +4674,7 @@ export namespace Prisma {
     primaryOwnerName: string | null
     tenantId: bigint | null
     tenantName: string | null
+    startOfManagement: Date | null
     updatedAt: Date
     _count: DimAssetCountAggregateOutputType | null
     _avg: DimAssetAvgAggregateOutputType | null
@@ -4751,6 +4758,7 @@ export namespace Prisma {
     primaryOwnerName?: boolean
     tenantId?: boolean
     tenantName?: boolean
+    startOfManagement?: boolean
     updatedAt?: boolean
     rentBillings?: boolean | DimAsset$rentBillingsArgs<ExtArgs>
     condoPayments?: boolean | DimAsset$condoPaymentsArgs<ExtArgs>
@@ -4828,6 +4836,7 @@ export namespace Prisma {
     primaryOwnerName?: boolean
     tenantId?: boolean
     tenantName?: boolean
+    startOfManagement?: boolean
     updatedAt?: boolean
   }, ExtArgs["result"]["dimAsset"]>
 
@@ -4892,6 +4901,7 @@ export namespace Prisma {
     primaryOwnerName?: boolean
     tenantId?: boolean
     tenantName?: boolean
+    startOfManagement?: boolean
     updatedAt?: boolean
   }, ExtArgs["result"]["dimAsset"]>
 
@@ -4956,10 +4966,11 @@ export namespace Prisma {
     primaryOwnerName?: boolean
     tenantId?: boolean
     tenantName?: boolean
+    startOfManagement?: boolean
     updatedAt?: boolean
   }
 
-  export type DimAssetOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"assetId" | "moaiCode" | "company" | "assetClassCode" | "assetClassName" | "propertyType" | "propertyUse" | "state" | "strategy" | "developmentId" | "developmentName" | "lot" | "floor" | "streetAddress" | "postalCode" | "subRegion1" | "subRegion2" | "region" | "country" | "latitude" | "longitude" | "costCenterId" | "costCenterCode" | "costCenterName" | "grossFloorAreaSqm" | "netAreaSqm" | "landAreaSqm" | "constructionYear" | "bookValue" | "appraisalValue" | "appraisalDate" | "sellingPrice" | "taxableValue" | "annualImiValue" | "annualInsurance" | "annualMaintenance" | "monthlyCondoCost" | "impairments" | "referenceValue" | "okToSell" | "financingGuarantee" | "hasGarage" | "hasParkingSpot" | "hasAirConditioning" | "hasSolarPanels" | "hasHeatPump" | "hasWallbox" | "hasBalcony" | "hasTerrace" | "hasEquippedKitchen" | "hasCentralHeating" | "hasCctv" | "hasDoorman" | "hasHomeAutomation" | "docAvailableCount" | "energyClass" | "primaryOwnerCode" | "primaryOwnerName" | "tenantId" | "tenantName" | "updatedAt", ExtArgs["result"]["dimAsset"]>
+  export type DimAssetOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"assetId" | "moaiCode" | "company" | "assetClassCode" | "assetClassName" | "propertyType" | "propertyUse" | "state" | "strategy" | "developmentId" | "developmentName" | "lot" | "floor" | "streetAddress" | "postalCode" | "subRegion1" | "subRegion2" | "region" | "country" | "latitude" | "longitude" | "costCenterId" | "costCenterCode" | "costCenterName" | "grossFloorAreaSqm" | "netAreaSqm" | "landAreaSqm" | "constructionYear" | "bookValue" | "appraisalValue" | "appraisalDate" | "sellingPrice" | "taxableValue" | "annualImiValue" | "annualInsurance" | "annualMaintenance" | "monthlyCondoCost" | "impairments" | "referenceValue" | "okToSell" | "financingGuarantee" | "hasGarage" | "hasParkingSpot" | "hasAirConditioning" | "hasSolarPanels" | "hasHeatPump" | "hasWallbox" | "hasBalcony" | "hasTerrace" | "hasEquippedKitchen" | "hasCentralHeating" | "hasCctv" | "hasDoorman" | "hasHomeAutomation" | "docAvailableCount" | "energyClass" | "primaryOwnerCode" | "primaryOwnerName" | "tenantId" | "tenantName" | "startOfManagement" | "updatedAt", ExtArgs["result"]["dimAsset"]>
   export type DimAssetInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     rentBillings?: boolean | DimAsset$rentBillingsArgs<ExtArgs>
     condoPayments?: boolean | DimAsset$condoPaymentsArgs<ExtArgs>
@@ -5055,6 +5066,7 @@ export namespace Prisma {
       primaryOwnerName: string | null
       tenantId: bigint | null
       tenantName: string | null
+      startOfManagement: Date | null
       updatedAt: Date
     }, ExtArgs["result"]["dimAsset"]>
     composites: {}
@@ -5551,6 +5563,7 @@ export namespace Prisma {
     readonly primaryOwnerName: FieldRef<"DimAsset", 'String'>
     readonly tenantId: FieldRef<"DimAsset", 'BigInt'>
     readonly tenantName: FieldRef<"DimAsset", 'String'>
+    readonly startOfManagement: FieldRef<"DimAsset", 'DateTime'>
     readonly updatedAt: FieldRef<"DimAsset", 'DateTime'>
   }
     
@@ -27018,6 +27031,7 @@ export namespace Prisma {
     primaryOwnerName: 'primaryOwnerName',
     tenantId: 'tenantId',
     tenantName: 'tenantName',
+    startOfManagement: 'startOfManagement',
     updatedAt: 'updatedAt'
   };
 
@@ -27657,6 +27671,7 @@ export namespace Prisma {
     primaryOwnerName?: StringNullableFilter<"DimAsset"> | string | null
     tenantId?: BigIntNullableFilter<"DimAsset"> | bigint | number | null
     tenantName?: StringNullableFilter<"DimAsset"> | string | null
+    startOfManagement?: DateTimeNullableFilter<"DimAsset"> | Date | string | null
     updatedAt?: DateTimeFilter<"DimAsset"> | Date | string
     rentBillings?: FactRentBillingListRelationFilter
     condoPayments?: FactCondoPaymentListRelationFilter
@@ -27733,6 +27748,7 @@ export namespace Prisma {
     primaryOwnerName?: SortOrderInput | SortOrder
     tenantId?: SortOrderInput | SortOrder
     tenantName?: SortOrderInput | SortOrder
+    startOfManagement?: SortOrderInput | SortOrder
     updatedAt?: SortOrder
     rentBillings?: FactRentBillingOrderByRelationAggregateInput
     condoPayments?: FactCondoPaymentOrderByRelationAggregateInput
@@ -27812,6 +27828,7 @@ export namespace Prisma {
     primaryOwnerName?: StringNullableFilter<"DimAsset"> | string | null
     tenantId?: BigIntNullableFilter<"DimAsset"> | bigint | number | null
     tenantName?: StringNullableFilter<"DimAsset"> | string | null
+    startOfManagement?: DateTimeNullableFilter<"DimAsset"> | Date | string | null
     updatedAt?: DateTimeFilter<"DimAsset"> | Date | string
     rentBillings?: FactRentBillingListRelationFilter
     condoPayments?: FactCondoPaymentListRelationFilter
@@ -27888,6 +27905,7 @@ export namespace Prisma {
     primaryOwnerName?: SortOrderInput | SortOrder
     tenantId?: SortOrderInput | SortOrder
     tenantName?: SortOrderInput | SortOrder
+    startOfManagement?: SortOrderInput | SortOrder
     updatedAt?: SortOrder
     _count?: DimAssetCountOrderByAggregateInput
     _avg?: DimAssetAvgOrderByAggregateInput
@@ -27960,6 +27978,7 @@ export namespace Prisma {
     primaryOwnerName?: StringNullableWithAggregatesFilter<"DimAsset"> | string | null
     tenantId?: BigIntNullableWithAggregatesFilter<"DimAsset"> | bigint | number | null
     tenantName?: StringNullableWithAggregatesFilter<"DimAsset"> | string | null
+    startOfManagement?: DateTimeNullableWithAggregatesFilter<"DimAsset"> | Date | string | null
     updatedAt?: DateTimeWithAggregatesFilter<"DimAsset"> | Date | string
   }
 
@@ -29796,6 +29815,7 @@ export namespace Prisma {
     primaryOwnerName?: string | null
     tenantId?: bigint | number | null
     tenantName?: string | null
+    startOfManagement?: Date | string | null
     updatedAt?: Date | string
     rentBillings?: FactRentBillingCreateNestedManyWithoutAssetInput
     condoPayments?: FactCondoPaymentCreateNestedManyWithoutAssetInput
@@ -29872,6 +29892,7 @@ export namespace Prisma {
     primaryOwnerName?: string | null
     tenantId?: bigint | number | null
     tenantName?: string | null
+    startOfManagement?: Date | string | null
     updatedAt?: Date | string
     rentBillings?: FactRentBillingUncheckedCreateNestedManyWithoutAssetInput
     condoPayments?: FactCondoPaymentUncheckedCreateNestedManyWithoutAssetInput
@@ -29948,6 +29969,7 @@ export namespace Prisma {
     primaryOwnerName?: NullableStringFieldUpdateOperationsInput | string | null
     tenantId?: NullableBigIntFieldUpdateOperationsInput | bigint | number | null
     tenantName?: NullableStringFieldUpdateOperationsInput | string | null
+    startOfManagement?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     rentBillings?: FactRentBillingUpdateManyWithoutAssetNestedInput
     condoPayments?: FactCondoPaymentUpdateManyWithoutAssetNestedInput
@@ -30024,6 +30046,7 @@ export namespace Prisma {
     primaryOwnerName?: NullableStringFieldUpdateOperationsInput | string | null
     tenantId?: NullableBigIntFieldUpdateOperationsInput | bigint | number | null
     tenantName?: NullableStringFieldUpdateOperationsInput | string | null
+    startOfManagement?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     rentBillings?: FactRentBillingUncheckedUpdateManyWithoutAssetNestedInput
     condoPayments?: FactCondoPaymentUncheckedUpdateManyWithoutAssetNestedInput
@@ -30100,6 +30123,7 @@ export namespace Prisma {
     primaryOwnerName?: string | null
     tenantId?: bigint | number | null
     tenantName?: string | null
+    startOfManagement?: Date | string | null
     updatedAt?: Date | string
   }
 
@@ -30164,6 +30188,7 @@ export namespace Prisma {
     primaryOwnerName?: NullableStringFieldUpdateOperationsInput | string | null
     tenantId?: NullableBigIntFieldUpdateOperationsInput | bigint | number | null
     tenantName?: NullableStringFieldUpdateOperationsInput | string | null
+    startOfManagement?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
@@ -30228,6 +30253,7 @@ export namespace Prisma {
     primaryOwnerName?: NullableStringFieldUpdateOperationsInput | string | null
     tenantId?: NullableBigIntFieldUpdateOperationsInput | bigint | number | null
     tenantName?: NullableStringFieldUpdateOperationsInput | string | null
+    startOfManagement?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
@@ -32519,6 +32545,7 @@ export namespace Prisma {
     primaryOwnerName?: SortOrder
     tenantId?: SortOrder
     tenantName?: SortOrder
+    startOfManagement?: SortOrder
     updatedAt?: SortOrder
   }
 
@@ -32607,6 +32634,7 @@ export namespace Prisma {
     primaryOwnerName?: SortOrder
     tenantId?: SortOrder
     tenantName?: SortOrder
+    startOfManagement?: SortOrder
     updatedAt?: SortOrder
   }
 
@@ -32671,6 +32699,7 @@ export namespace Prisma {
     primaryOwnerName?: SortOrder
     tenantId?: SortOrder
     tenantName?: SortOrder
+    startOfManagement?: SortOrder
     updatedAt?: SortOrder
   }
 
@@ -37213,6 +37242,7 @@ export namespace Prisma {
     primaryOwnerName?: string | null
     tenantId?: bigint | number | null
     tenantName?: string | null
+    startOfManagement?: Date | string | null
     updatedAt?: Date | string
     condoPayments?: FactCondoPaymentCreateNestedManyWithoutAssetInput
     assetCosts?: FactAssetMonthlyCostCreateNestedManyWithoutAssetInput
@@ -37288,6 +37318,7 @@ export namespace Prisma {
     primaryOwnerName?: string | null
     tenantId?: bigint | number | null
     tenantName?: string | null
+    startOfManagement?: Date | string | null
     updatedAt?: Date | string
     condoPayments?: FactCondoPaymentUncheckedCreateNestedManyWithoutAssetInput
     assetCosts?: FactAssetMonthlyCostUncheckedCreateNestedManyWithoutAssetInput
@@ -37445,6 +37476,7 @@ export namespace Prisma {
     primaryOwnerName?: NullableStringFieldUpdateOperationsInput | string | null
     tenantId?: NullableBigIntFieldUpdateOperationsInput | bigint | number | null
     tenantName?: NullableStringFieldUpdateOperationsInput | string | null
+    startOfManagement?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     condoPayments?: FactCondoPaymentUpdateManyWithoutAssetNestedInput
     assetCosts?: FactAssetMonthlyCostUpdateManyWithoutAssetNestedInput
@@ -37520,6 +37552,7 @@ export namespace Prisma {
     primaryOwnerName?: NullableStringFieldUpdateOperationsInput | string | null
     tenantId?: NullableBigIntFieldUpdateOperationsInput | bigint | number | null
     tenantName?: NullableStringFieldUpdateOperationsInput | string | null
+    startOfManagement?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     condoPayments?: FactCondoPaymentUncheckedUpdateManyWithoutAssetNestedInput
     assetCosts?: FactAssetMonthlyCostUncheckedUpdateManyWithoutAssetNestedInput
@@ -37673,6 +37706,7 @@ export namespace Prisma {
     primaryOwnerName?: string | null
     tenantId?: bigint | number | null
     tenantName?: string | null
+    startOfManagement?: Date | string | null
     updatedAt?: Date | string
     rentBillings?: FactRentBillingCreateNestedManyWithoutAssetInput
     assetCosts?: FactAssetMonthlyCostCreateNestedManyWithoutAssetInput
@@ -37748,6 +37782,7 @@ export namespace Prisma {
     primaryOwnerName?: string | null
     tenantId?: bigint | number | null
     tenantName?: string | null
+    startOfManagement?: Date | string | null
     updatedAt?: Date | string
     rentBillings?: FactRentBillingUncheckedCreateNestedManyWithoutAssetInput
     assetCosts?: FactAssetMonthlyCostUncheckedCreateNestedManyWithoutAssetInput
@@ -37901,6 +37936,7 @@ export namespace Prisma {
     primaryOwnerName?: NullableStringFieldUpdateOperationsInput | string | null
     tenantId?: NullableBigIntFieldUpdateOperationsInput | bigint | number | null
     tenantName?: NullableStringFieldUpdateOperationsInput | string | null
+    startOfManagement?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     rentBillings?: FactRentBillingUpdateManyWithoutAssetNestedInput
     assetCosts?: FactAssetMonthlyCostUpdateManyWithoutAssetNestedInput
@@ -37976,6 +38012,7 @@ export namespace Prisma {
     primaryOwnerName?: NullableStringFieldUpdateOperationsInput | string | null
     tenantId?: NullableBigIntFieldUpdateOperationsInput | bigint | number | null
     tenantName?: NullableStringFieldUpdateOperationsInput | string | null
+    startOfManagement?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     rentBillings?: FactRentBillingUncheckedUpdateManyWithoutAssetNestedInput
     assetCosts?: FactAssetMonthlyCostUncheckedUpdateManyWithoutAssetNestedInput
@@ -38125,6 +38162,7 @@ export namespace Prisma {
     primaryOwnerName?: string | null
     tenantId?: bigint | number | null
     tenantName?: string | null
+    startOfManagement?: Date | string | null
     updatedAt?: Date | string
     rentBillings?: FactRentBillingCreateNestedManyWithoutAssetInput
     condoPayments?: FactCondoPaymentCreateNestedManyWithoutAssetInput
@@ -38200,6 +38238,7 @@ export namespace Prisma {
     primaryOwnerName?: string | null
     tenantId?: bigint | number | null
     tenantName?: string | null
+    startOfManagement?: Date | string | null
     updatedAt?: Date | string
     rentBillings?: FactRentBillingUncheckedCreateNestedManyWithoutAssetInput
     condoPayments?: FactCondoPaymentUncheckedCreateNestedManyWithoutAssetInput
@@ -38330,6 +38369,7 @@ export namespace Prisma {
     primaryOwnerName?: NullableStringFieldUpdateOperationsInput | string | null
     tenantId?: NullableBigIntFieldUpdateOperationsInput | bigint | number | null
     tenantName?: NullableStringFieldUpdateOperationsInput | string | null
+    startOfManagement?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     rentBillings?: FactRentBillingUpdateManyWithoutAssetNestedInput
     condoPayments?: FactCondoPaymentUpdateManyWithoutAssetNestedInput
@@ -38405,6 +38445,7 @@ export namespace Prisma {
     primaryOwnerName?: NullableStringFieldUpdateOperationsInput | string | null
     tenantId?: NullableBigIntFieldUpdateOperationsInput | bigint | number | null
     tenantName?: NullableStringFieldUpdateOperationsInput | string | null
+    startOfManagement?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     rentBillings?: FactRentBillingUncheckedUpdateManyWithoutAssetNestedInput
     condoPayments?: FactCondoPaymentUncheckedUpdateManyWithoutAssetNestedInput
@@ -38525,6 +38566,7 @@ export namespace Prisma {
     primaryOwnerName?: string | null
     tenantId?: bigint | number | null
     tenantName?: string | null
+    startOfManagement?: Date | string | null
     updatedAt?: Date | string
     rentBillings?: FactRentBillingCreateNestedManyWithoutAssetInput
     condoPayments?: FactCondoPaymentCreateNestedManyWithoutAssetInput
@@ -38600,6 +38642,7 @@ export namespace Prisma {
     primaryOwnerName?: string | null
     tenantId?: bigint | number | null
     tenantName?: string | null
+    startOfManagement?: Date | string | null
     updatedAt?: Date | string
     rentBillings?: FactRentBillingUncheckedCreateNestedManyWithoutAssetInput
     condoPayments?: FactCondoPaymentUncheckedCreateNestedManyWithoutAssetInput
@@ -38730,6 +38773,7 @@ export namespace Prisma {
     primaryOwnerName?: NullableStringFieldUpdateOperationsInput | string | null
     tenantId?: NullableBigIntFieldUpdateOperationsInput | bigint | number | null
     tenantName?: NullableStringFieldUpdateOperationsInput | string | null
+    startOfManagement?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     rentBillings?: FactRentBillingUpdateManyWithoutAssetNestedInput
     condoPayments?: FactCondoPaymentUpdateManyWithoutAssetNestedInput
@@ -38805,6 +38849,7 @@ export namespace Prisma {
     primaryOwnerName?: NullableStringFieldUpdateOperationsInput | string | null
     tenantId?: NullableBigIntFieldUpdateOperationsInput | bigint | number | null
     tenantName?: NullableStringFieldUpdateOperationsInput | string | null
+    startOfManagement?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     rentBillings?: FactRentBillingUncheckedUpdateManyWithoutAssetNestedInput
     condoPayments?: FactCondoPaymentUncheckedUpdateManyWithoutAssetNestedInput
@@ -38925,6 +38970,7 @@ export namespace Prisma {
     primaryOwnerName?: string | null
     tenantId?: bigint | number | null
     tenantName?: string | null
+    startOfManagement?: Date | string | null
     updatedAt?: Date | string
     rentBillings?: FactRentBillingCreateNestedManyWithoutAssetInput
     condoPayments?: FactCondoPaymentCreateNestedManyWithoutAssetInput
@@ -39000,6 +39046,7 @@ export namespace Prisma {
     primaryOwnerName?: string | null
     tenantId?: bigint | number | null
     tenantName?: string | null
+    startOfManagement?: Date | string | null
     updatedAt?: Date | string
     rentBillings?: FactRentBillingUncheckedCreateNestedManyWithoutAssetInput
     condoPayments?: FactCondoPaymentUncheckedCreateNestedManyWithoutAssetInput
@@ -39091,6 +39138,7 @@ export namespace Prisma {
     primaryOwnerName?: NullableStringFieldUpdateOperationsInput | string | null
     tenantId?: NullableBigIntFieldUpdateOperationsInput | bigint | number | null
     tenantName?: NullableStringFieldUpdateOperationsInput | string | null
+    startOfManagement?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     rentBillings?: FactRentBillingUpdateManyWithoutAssetNestedInput
     condoPayments?: FactCondoPaymentUpdateManyWithoutAssetNestedInput
@@ -39166,6 +39214,7 @@ export namespace Prisma {
     primaryOwnerName?: NullableStringFieldUpdateOperationsInput | string | null
     tenantId?: NullableBigIntFieldUpdateOperationsInput | bigint | number | null
     tenantName?: NullableStringFieldUpdateOperationsInput | string | null
+    startOfManagement?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     rentBillings?: FactRentBillingUncheckedUpdateManyWithoutAssetNestedInput
     condoPayments?: FactCondoPaymentUncheckedUpdateManyWithoutAssetNestedInput
@@ -39241,6 +39290,7 @@ export namespace Prisma {
     primaryOwnerName?: string | null
     tenantId?: bigint | number | null
     tenantName?: string | null
+    startOfManagement?: Date | string | null
     updatedAt?: Date | string
     rentBillings?: FactRentBillingCreateNestedManyWithoutAssetInput
     condoPayments?: FactCondoPaymentCreateNestedManyWithoutAssetInput
@@ -39316,6 +39366,7 @@ export namespace Prisma {
     primaryOwnerName?: string | null
     tenantId?: bigint | number | null
     tenantName?: string | null
+    startOfManagement?: Date | string | null
     updatedAt?: Date | string
     rentBillings?: FactRentBillingUncheckedCreateNestedManyWithoutAssetInput
     condoPayments?: FactCondoPaymentUncheckedCreateNestedManyWithoutAssetInput
@@ -39407,6 +39458,7 @@ export namespace Prisma {
     primaryOwnerName?: NullableStringFieldUpdateOperationsInput | string | null
     tenantId?: NullableBigIntFieldUpdateOperationsInput | bigint | number | null
     tenantName?: NullableStringFieldUpdateOperationsInput | string | null
+    startOfManagement?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     rentBillings?: FactRentBillingUpdateManyWithoutAssetNestedInput
     condoPayments?: FactCondoPaymentUpdateManyWithoutAssetNestedInput
@@ -39482,6 +39534,7 @@ export namespace Prisma {
     primaryOwnerName?: NullableStringFieldUpdateOperationsInput | string | null
     tenantId?: NullableBigIntFieldUpdateOperationsInput | bigint | number | null
     tenantName?: NullableStringFieldUpdateOperationsInput | string | null
+    startOfManagement?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     rentBillings?: FactRentBillingUncheckedUpdateManyWithoutAssetNestedInput
     condoPayments?: FactCondoPaymentUncheckedUpdateManyWithoutAssetNestedInput
@@ -39557,6 +39610,7 @@ export namespace Prisma {
     primaryOwnerName?: string | null
     tenantId?: bigint | number | null
     tenantName?: string | null
+    startOfManagement?: Date | string | null
     updatedAt?: Date | string
     rentBillings?: FactRentBillingCreateNestedManyWithoutAssetInput
     condoPayments?: FactCondoPaymentCreateNestedManyWithoutAssetInput
@@ -39632,6 +39686,7 @@ export namespace Prisma {
     primaryOwnerName?: string | null
     tenantId?: bigint | number | null
     tenantName?: string | null
+    startOfManagement?: Date | string | null
     updatedAt?: Date | string
     rentBillings?: FactRentBillingUncheckedCreateNestedManyWithoutAssetInput
     condoPayments?: FactCondoPaymentUncheckedCreateNestedManyWithoutAssetInput
@@ -39750,6 +39805,7 @@ export namespace Prisma {
     primaryOwnerName?: NullableStringFieldUpdateOperationsInput | string | null
     tenantId?: NullableBigIntFieldUpdateOperationsInput | bigint | number | null
     tenantName?: NullableStringFieldUpdateOperationsInput | string | null
+    startOfManagement?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     rentBillings?: FactRentBillingUpdateManyWithoutAssetNestedInput
     condoPayments?: FactCondoPaymentUpdateManyWithoutAssetNestedInput
@@ -39825,6 +39881,7 @@ export namespace Prisma {
     primaryOwnerName?: NullableStringFieldUpdateOperationsInput | string | null
     tenantId?: NullableBigIntFieldUpdateOperationsInput | bigint | number | null
     tenantName?: NullableStringFieldUpdateOperationsInput | string | null
+    startOfManagement?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     rentBillings?: FactRentBillingUncheckedUpdateManyWithoutAssetNestedInput
     condoPayments?: FactCondoPaymentUncheckedUpdateManyWithoutAssetNestedInput
@@ -39933,6 +39990,7 @@ export namespace Prisma {
     primaryOwnerName?: string | null
     tenantId?: bigint | number | null
     tenantName?: string | null
+    startOfManagement?: Date | string | null
     updatedAt?: Date | string
     rentBillings?: FactRentBillingCreateNestedManyWithoutAssetInput
     condoPayments?: FactCondoPaymentCreateNestedManyWithoutAssetInput
@@ -40008,6 +40066,7 @@ export namespace Prisma {
     primaryOwnerName?: string | null
     tenantId?: bigint | number | null
     tenantName?: string | null
+    startOfManagement?: Date | string | null
     updatedAt?: Date | string
     rentBillings?: FactRentBillingUncheckedCreateNestedManyWithoutAssetInput
     condoPayments?: FactCondoPaymentUncheckedCreateNestedManyWithoutAssetInput
@@ -40099,6 +40158,7 @@ export namespace Prisma {
     primaryOwnerName?: NullableStringFieldUpdateOperationsInput | string | null
     tenantId?: NullableBigIntFieldUpdateOperationsInput | bigint | number | null
     tenantName?: NullableStringFieldUpdateOperationsInput | string | null
+    startOfManagement?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     rentBillings?: FactRentBillingUpdateManyWithoutAssetNestedInput
     condoPayments?: FactCondoPaymentUpdateManyWithoutAssetNestedInput
@@ -40174,6 +40234,7 @@ export namespace Prisma {
     primaryOwnerName?: NullableStringFieldUpdateOperationsInput | string | null
     tenantId?: NullableBigIntFieldUpdateOperationsInput | bigint | number | null
     tenantName?: NullableStringFieldUpdateOperationsInput | string | null
+    startOfManagement?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     rentBillings?: FactRentBillingUncheckedUpdateManyWithoutAssetNestedInput
     condoPayments?: FactCondoPaymentUncheckedUpdateManyWithoutAssetNestedInput
@@ -40249,6 +40310,7 @@ export namespace Prisma {
     primaryOwnerName?: string | null
     tenantId?: bigint | number | null
     tenantName?: string | null
+    startOfManagement?: Date | string | null
     updatedAt?: Date | string
     rentBillings?: FactRentBillingCreateNestedManyWithoutAssetInput
     condoPayments?: FactCondoPaymentCreateNestedManyWithoutAssetInput
@@ -40324,6 +40386,7 @@ export namespace Prisma {
     primaryOwnerName?: string | null
     tenantId?: bigint | number | null
     tenantName?: string | null
+    startOfManagement?: Date | string | null
     updatedAt?: Date | string
     rentBillings?: FactRentBillingUncheckedCreateNestedManyWithoutAssetInput
     condoPayments?: FactCondoPaymentUncheckedCreateNestedManyWithoutAssetInput
@@ -40415,6 +40478,7 @@ export namespace Prisma {
     primaryOwnerName?: NullableStringFieldUpdateOperationsInput | string | null
     tenantId?: NullableBigIntFieldUpdateOperationsInput | bigint | number | null
     tenantName?: NullableStringFieldUpdateOperationsInput | string | null
+    startOfManagement?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     rentBillings?: FactRentBillingUpdateManyWithoutAssetNestedInput
     condoPayments?: FactCondoPaymentUpdateManyWithoutAssetNestedInput
@@ -40490,6 +40554,7 @@ export namespace Prisma {
     primaryOwnerName?: NullableStringFieldUpdateOperationsInput | string | null
     tenantId?: NullableBigIntFieldUpdateOperationsInput | bigint | number | null
     tenantName?: NullableStringFieldUpdateOperationsInput | string | null
+    startOfManagement?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     rentBillings?: FactRentBillingUncheckedUpdateManyWithoutAssetNestedInput
     condoPayments?: FactCondoPaymentUncheckedUpdateManyWithoutAssetNestedInput
@@ -40565,6 +40630,7 @@ export namespace Prisma {
     primaryOwnerName?: string | null
     tenantId?: bigint | number | null
     tenantName?: string | null
+    startOfManagement?: Date | string | null
     updatedAt?: Date | string
     rentBillings?: FactRentBillingCreateNestedManyWithoutAssetInput
     condoPayments?: FactCondoPaymentCreateNestedManyWithoutAssetInput
@@ -40640,6 +40706,7 @@ export namespace Prisma {
     primaryOwnerName?: string | null
     tenantId?: bigint | number | null
     tenantName?: string | null
+    startOfManagement?: Date | string | null
     updatedAt?: Date | string
     rentBillings?: FactRentBillingUncheckedCreateNestedManyWithoutAssetInput
     condoPayments?: FactCondoPaymentUncheckedCreateNestedManyWithoutAssetInput
@@ -40758,6 +40825,7 @@ export namespace Prisma {
     primaryOwnerName?: NullableStringFieldUpdateOperationsInput | string | null
     tenantId?: NullableBigIntFieldUpdateOperationsInput | bigint | number | null
     tenantName?: NullableStringFieldUpdateOperationsInput | string | null
+    startOfManagement?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     rentBillings?: FactRentBillingUpdateManyWithoutAssetNestedInput
     condoPayments?: FactCondoPaymentUpdateManyWithoutAssetNestedInput
@@ -40833,6 +40901,7 @@ export namespace Prisma {
     primaryOwnerName?: NullableStringFieldUpdateOperationsInput | string | null
     tenantId?: NullableBigIntFieldUpdateOperationsInput | bigint | number | null
     tenantName?: NullableStringFieldUpdateOperationsInput | string | null
+    startOfManagement?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     rentBillings?: FactRentBillingUncheckedUpdateManyWithoutAssetNestedInput
     condoPayments?: FactCondoPaymentUncheckedUpdateManyWithoutAssetNestedInput
@@ -40941,6 +41010,7 @@ export namespace Prisma {
     primaryOwnerName?: string | null
     tenantId?: bigint | number | null
     tenantName?: string | null
+    startOfManagement?: Date | string | null
     updatedAt?: Date | string
     rentBillings?: FactRentBillingCreateNestedManyWithoutAssetInput
     condoPayments?: FactCondoPaymentCreateNestedManyWithoutAssetInput
@@ -41016,6 +41086,7 @@ export namespace Prisma {
     primaryOwnerName?: string | null
     tenantId?: bigint | number | null
     tenantName?: string | null
+    startOfManagement?: Date | string | null
     updatedAt?: Date | string
     rentBillings?: FactRentBillingUncheckedCreateNestedManyWithoutAssetInput
     condoPayments?: FactCondoPaymentUncheckedCreateNestedManyWithoutAssetInput
@@ -41107,6 +41178,7 @@ export namespace Prisma {
     primaryOwnerName?: NullableStringFieldUpdateOperationsInput | string | null
     tenantId?: NullableBigIntFieldUpdateOperationsInput | bigint | number | null
     tenantName?: NullableStringFieldUpdateOperationsInput | string | null
+    startOfManagement?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     rentBillings?: FactRentBillingUpdateManyWithoutAssetNestedInput
     condoPayments?: FactCondoPaymentUpdateManyWithoutAssetNestedInput
@@ -41182,6 +41254,7 @@ export namespace Prisma {
     primaryOwnerName?: NullableStringFieldUpdateOperationsInput | string | null
     tenantId?: NullableBigIntFieldUpdateOperationsInput | bigint | number | null
     tenantName?: NullableStringFieldUpdateOperationsInput | string | null
+    startOfManagement?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     rentBillings?: FactRentBillingUncheckedUpdateManyWithoutAssetNestedInput
     condoPayments?: FactCondoPaymentUncheckedUpdateManyWithoutAssetNestedInput
@@ -41257,6 +41330,7 @@ export namespace Prisma {
     primaryOwnerName?: string | null
     tenantId?: bigint | number | null
     tenantName?: string | null
+    startOfManagement?: Date | string | null
     updatedAt?: Date | string
     rentBillings?: FactRentBillingCreateNestedManyWithoutAssetInput
     condoPayments?: FactCondoPaymentCreateNestedManyWithoutAssetInput
@@ -41332,6 +41406,7 @@ export namespace Prisma {
     primaryOwnerName?: string | null
     tenantId?: bigint | number | null
     tenantName?: string | null
+    startOfManagement?: Date | string | null
     updatedAt?: Date | string
     rentBillings?: FactRentBillingUncheckedCreateNestedManyWithoutAssetInput
     condoPayments?: FactCondoPaymentUncheckedCreateNestedManyWithoutAssetInput
@@ -41423,6 +41498,7 @@ export namespace Prisma {
     primaryOwnerName?: NullableStringFieldUpdateOperationsInput | string | null
     tenantId?: NullableBigIntFieldUpdateOperationsInput | bigint | number | null
     tenantName?: NullableStringFieldUpdateOperationsInput | string | null
+    startOfManagement?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     rentBillings?: FactRentBillingUpdateManyWithoutAssetNestedInput
     condoPayments?: FactCondoPaymentUpdateManyWithoutAssetNestedInput
@@ -41498,6 +41574,7 @@ export namespace Prisma {
     primaryOwnerName?: NullableStringFieldUpdateOperationsInput | string | null
     tenantId?: NullableBigIntFieldUpdateOperationsInput | bigint | number | null
     tenantName?: NullableStringFieldUpdateOperationsInput | string | null
+    startOfManagement?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     rentBillings?: FactRentBillingUncheckedUpdateManyWithoutAssetNestedInput
     condoPayments?: FactCondoPaymentUncheckedUpdateManyWithoutAssetNestedInput

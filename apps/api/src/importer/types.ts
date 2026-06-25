@@ -73,7 +73,7 @@ export interface MappedAsset {
   googleMapsUrl?: string
 
   // Physical areas (m²)
-  grossFloorAreaSqm?: number
+  grossFloorAreaSqm?: number 
   landAreaSqm?: number
   coveredAreaSqm?: number
   uncoveredAreaSqm?: number
@@ -110,6 +110,10 @@ export interface MappedAsset {
   financingGuarantee?: boolean
   description?: string
   observations?: string
+
+  // Management start Date
+  startOfManagement?: Date
+
 }
 
 // Ownership split per asset — one row per owner per asset.

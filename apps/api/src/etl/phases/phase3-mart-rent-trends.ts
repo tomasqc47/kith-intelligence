@@ -2,11 +2,8 @@
 // Computes linear regression over billing history per asset per lease.
 // Reads from dashboard.fact_rent_billings (already clean).
 // Writes to dashboard.mart_rent_trends.
-
-
 import type { DbClient } from '../utils/types.js'
 import { createLogger } from '../utils/logger.js'
-
 import {
   linearRegression,
   projectRent,
@@ -18,7 +15,6 @@ const log = createLogger('Phase3')
 export async function runPhase3(db: DbClient): Promise<Record<string, number>> {
   log.info('=== Phase 3: Mart Rent Trends ===')
 
-  // Fetch all billing rows grouped by asset + lease, ordered by month
   const billings: {
     assetId:      bigint
     leaseId:      bigint
@@ -40,7 +36,6 @@ export async function runPhase3(db: DbClient): Promise<Record<string, number>> {
     ORDER BY asset_id, lease_id, billing_month ASC
   `)
 
-  // Group by assetId + leaseId
   const groups = new Map<string, typeof billings>()
   for (const row of billings) {
     const key = `${row.assetId}:${row.leaseId}`
@@ -49,41 +44,50 @@ export async function runPhase3(db: DbClient): Promise<Record<string, number>> {
   }
 
   let count = 0
-  for (const [, rows] of groups) {
-     if (rows.length <= 6) {
-      log.info(`Skipping lease ${rows[0].leaseId}: only ${rows.length} months of data.`)
-      continue 
-    }
-    const first = rows[0]
-    const last  = rows[rows.length - 1]
-    const ys    = rows.map(r => r.amountPaid)
-    const dues  = rows.map(r => r.amountDue)
 
-    const { slope, intercept, rSquared } = linearRegression(dues)
-    const direction     = slopeToDirection(slope)
-    const projected12m  = projectRent(intercept, slope, ys.length, 12)
-    const avgMonthlyPaid = ys.reduce((a, b) => a + b, 0) / ys.length
-    const avgMonthlyDue  = dues.reduce((a, b) => a + b, 0) / dues.length
+  for (const [, rows] of groups) {
+const historicalRows = rows.filter(r => 
+  r.billingMonth <= new Date() && r.amountPaid + r.amountDue > 0
+)
+    if (historicalRows.length <= 6) {
+      log.info(`Skipping lease ${rows[0].leaseId}: only ${historicalRows.length} months of historical data.`)
+      continue
+    }
+
+    const first = historicalRows[0]
+    const last  = historicalRows[historicalRows.length - 1]
+
+    const ys   = historicalRows.map(r => r.amountPaid)
+
+    const { slope, intercept, rSquared } = linearRegression(ys)
+    const direction    = slopeToDirection(slope)
+    const projected12m = projectRent(intercept, slope, ys.length, 12)
+
     const totalPaid      = ys.reduce((a, b) => a + b, 0)
-    const totalLost      = dues.reduce((a, b) => a + b, 0) - totalPaid
+    const avgMonthlyPaid = totalPaid / historicalRows.length
+
+    const totalLost = historicalRows
+      .filter(r => r.amountDue > 0)
+      .reduce((a, r) => a + r.amountDue, 0)
+    const avgMonthlyDue = totalLost / historicalRows.length
 
     const data = {
-      assetId:           first.assetId,
-      leaseId:           first.leaseId,
-      tenantId:          first.tenantId,
-      contractCode:      first.contractCode,
-      firstBillingMonth: first.billingMonth,
-      lastBillingMonth:  last.billingMonth,
+      assetId:            first.assetId,
+      leaseId:            first.leaseId,
+      tenantId:           first.tenantId,
+      contractCode:       first.contractCode,
+      firstBillingMonth:  first.billingMonth,
+      lastBillingMonth:   last.billingMonth,
       billingMonthsCount: rows.length,
-      slopeEurPerMonth:  slope,
-      interceptEur:      intercept,
+      slopeEurPerMonth:   slope,
+      interceptEur:       intercept,
       rSquared,
       direction,
-      projectedRent12m:  projected12m,
+      projectedRent12m:   projected12m,
       avgMonthlyPaid,
       avgMonthlyDue,
-      totalPaidAllTime:  totalPaid,
-      totalLostAllTime:  Math.max(0, totalLost),
+      totalPaidAllTime:   totalPaid,
+      totalLostAllTime:   Math.max(0, totalLost),
     }
 
     await (db as any).martRentTrend.upsert({
@@ -91,11 +95,11 @@ export async function runPhase3(db: DbClient): Promise<Record<string, number>> {
       create: data,
       update: {
         ...data,
-        // Don't overwrite assetId/leaseId on update
         assetId: undefined,
         leaseId: undefined,
       },
     })
+
     count++
   }
 

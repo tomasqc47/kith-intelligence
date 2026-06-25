@@ -182,6 +182,8 @@ model DimAsset {
   tenantId   BigInt? @map("tenant_id")
   tenantName String? @map("tenant_name")
 
+  startOfManagement DateTime? @map("start_of_management")
+
   updatedAt DateTime @updatedAt @map("updated_at")
 
   // Relations

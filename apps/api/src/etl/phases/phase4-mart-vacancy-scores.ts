@@ -106,41 +106,61 @@ export async function computeVacancyPeriods(db: DbClient): Promise<number> {
     }
 
     // SOFT vacancies: billing rows that are OVERDUE or WAIVED within an active lease
-    const softRows: { billingMonth: Date; amountDue: number; amountPaid: number }[] =
-      await (db as any).$queryRawUnsafe(`
-        SELECT
-          billing_month  AS "billingMonth",
-          amount_due::float  AS "amountDue",
-          amount_paid::float AS "amountPaid"
-        FROM dashboard.fact_rent_billings
-        WHERE asset_id = $1
-          AND status IN ('OVERDUE', 'WAIVED')
-        ORDER BY billing_month ASC
-      `, assetId)
+    // SOFT vacancies agrupadas por períodos contíguos, não um único bloco global
+const softRows: { billingMonth: Date; amountDue: number; amountPaid: number }[] =
+  await (db as any).$queryRawUnsafe(`
+    SELECT
+      billing_month  AS "billingMonth",
+      amount_due::float  AS "amountDue",
+      amount_paid::float AS "amountPaid"
+    FROM dashboard.fact_rent_billings
+    WHERE asset_id = $1
+      AND status IN ('OVERDUE', 'WAIVED')
+    ORDER BY billing_month ASC
+  `, assetId)
 
-    if (softRows.length > 0) {
-      const startDate = softRows[0].billingMonth
-      const endDate   = softRows[softRows.length - 1].billingMonth
-      const duration  = monthsBetween(startDate, endDate) + 1
-      const rentLost  = softRows.reduce((a, r) => a + (r.amountDue - r.amountPaid), 0)
-      const holdingCost = accumulateCost(costMap, assetId, startDate, endDate)
+if (softRows.length > 0) {
+  // Agrupar em períodos contíguos (gap > 1 mês = novo período)
+  const periods: typeof softRows[] = []
+  let currentPeriod: typeof softRows = [softRows[0]]
 
-      await (db as any).martVacancyPeriod.create({
-        data: {
-          assetId,
-          vacancyType:      'SOFT',
-          startDate,
-          endDate,
-          durationMonths:   duration,
-          isOngoing:        false,
-          holdingCostTotal: holdingCost,
-          rentLostTotal:    Math.max(0, rentLost),
-          precedingLeaseId: null,
-          followingLeaseId: null,
-        },
-      })
-      count++
+  for (let i = 1; i < softRows.length; i++) {
+    const prev = softRows[i - 1].billingMonth
+    const curr = softRows[i].billingMonth
+const monthDiff = (curr.getUTCFullYear() - prev.getUTCFullYear()) * 12 + (curr.getUTCMonth() - prev.getUTCMonth())
+    if (monthDiff <= 1) {
+      currentPeriod.push(softRows[i])
+    } else {
+      periods.push(currentPeriod)
+      currentPeriod = [softRows[i]]
     }
+  }
+  periods.push(currentPeriod)
+
+  for (const period of periods) {
+    const startDate = period[0].billingMonth
+    const endDate   = period[period.length - 1].billingMonth
+    const duration  = monthsBetween(startDate, endDate) + 1
+    const rentLost  = period.reduce((a, r) => a + (r.amountDue - r.amountPaid), 0)
+    const holdingCost = accumulateCost(costMap, assetId, startDate, endDate)
+
+    await (db as any).martVacancyPeriod.create({
+      data: {
+        assetId,
+        vacancyType:      'SOFT',
+        startDate,
+        endDate,
+        durationMonths:   duration,
+        isOngoing:        false,
+        holdingCostTotal: holdingCost,
+        rentLostTotal:    Math.max(0, rentLost),
+        precedingLeaseId: null,
+        followingLeaseId: null,
+      },
+    })
+    count++
+  }
+}
   }
 
   log.info(`mart_vacancy_periods: ${count} rows created`)
@@ -175,12 +195,12 @@ function accumulateCost(
   end:     Date,
 ): number {
   let total = 0
-  const cur = new Date(start.getFullYear(), start.getMonth(), 1)
-  while (cur <= end) {
-    const key = `${assetId}:${cur.getFullYear()}:${cur.getMonth()}`
-    total += costMap.get(key) ?? 0
-    cur.setMonth(cur.getMonth() + 1)
-  }
+let cur = new Date(Date.UTC(start.getUTCFullYear(), start.getUTCMonth(), 1))
+while (cur <= end) {
+  const key = `${assetId}:${cur.getUTCFullYear()}:${cur.getUTCMonth()}`
+  total += costMap.get(key) ?? 0
+  cur = new Date(Date.UTC(cur.getUTCFullYear(), cur.getUTCMonth() + 1, 1))
+}
   return total
 }
 

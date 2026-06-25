@@ -197,6 +197,7 @@ const rows = assets.map((a: any) => {
     primaryOwnerName:   primaryOwner?.name ?? null,
     tenantId:           tenant?.tenantId   ?? null,
     tenantName:         tenant?.name        ?? null,
+    startOfManagement: a.startOfManagement ?? null, 
   }
 
   return { assetId: a.assetId, data }

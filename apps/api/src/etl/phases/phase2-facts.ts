@@ -120,10 +120,8 @@ export async function upsertFactCondoPayments(db: DbClient): Promise<number> {
 // where isFuture = false AND the asset existed (construction_year ≤ year).
 // Condo fee: uses condo_assets.total_monthly_fee if available,
 //            falls back to assets.monthly_condo_cost.
-
 export async function upsertFactAssetMonthlyCosts(db: DbClient): Promise<number> {
   log.info('Upserting fact_asset_monthly_costs...')
-
   await (db as any).$executeRawUnsafe(`
     INSERT INTO dashboard.fact_asset_monthly_costs (
       asset_id, date_id, cost_month,
@@ -136,11 +134,9 @@ export async function upsertFactAssetMonthlyCosts(db: DbClient): Promise<number>
       a.asset_id,
       dd.date_id,
       make_date(dd.year, dd.month, 1)::timestamptz   AS cost_month,
-
       COALESCE(a.annual_imi_value,       0) / 12     AS imi_monthly,
       COALESCE(a.annual_insurance,       0) / 12     AS insurance_monthly,
       COALESCE(a.annual_maintenance_cost,0) / 12     AS maintenance_monthly,
-
       COALESCE(
         (SELECT ca.total_monthly_fee
          FROM public.condo_assets ca
@@ -149,7 +145,6 @@ export async function upsertFactAssetMonthlyCosts(db: DbClient): Promise<number>
         a.monthly_condo_cost,
         0
       )                                              AS condo_fee_monthly,
-
       COALESCE(a.annual_imi_value,       0) / 12
         + COALESCE(a.annual_insurance,   0) / 12
         + COALESCE(a.annual_maintenance_cost, 0) / 12
@@ -161,17 +156,15 @@ export async function upsertFactAssetMonthlyCosts(db: DbClient): Promise<number>
             a.monthly_condo_cost,
             0
           )                                          AS total_monthly_cost,
-
       a.development_id,
       a.cost_center_id,
       now()
-
     FROM public.assets a
     CROSS JOIN dashboard.dim_dates dd
     WHERE dd.is_future = false
-     AND EXTRACT(DAY FROM dd.date)::int = 1
-     AND (a.construction_year IS NULL OR a.construction_year <= dd.year)
-
+      AND EXTRACT(DAY FROM dd.date)::int = 1
+      AND (a.construction_year IS NULL OR a.construction_year <= dd.year)
+      AND dd.date >= a.start_of_management::date
     ON CONFLICT (asset_id, cost_month) DO UPDATE SET
       imi_monthly          = EXCLUDED.imi_monthly,
       insurance_monthly    = EXCLUDED.insurance_monthly,
@@ -180,7 +173,6 @@ export async function upsertFactAssetMonthlyCosts(db: DbClient): Promise<number>
       total_monthly_cost   = EXCLUDED.total_monthly_cost,
       updated_at           = now()
   `)
-
   const result = await (db as any).factAssetMonthlyCost.count()
   log.info(`fact_asset_monthly_costs: ${result} rows total`)
   return result
@@ -282,6 +274,8 @@ export async function upsertFactAssetMonthlySnapshots(db: DbClient): Promise<num
     WHERE dd.is_future = false
      AND EXTRACT(DAY FROM dd.date)::int = 1
      AND (a.construction_year IS NULL OR a.construction_year <= dd.year)
+    AND make_date(dd.year, dd.month, 1) >= a.start_of_management::date
+
 
     ON CONFLICT (asset_id, snapshot_month) DO UPDATE SET
       rent_due         = EXCLUDED.rent_due,

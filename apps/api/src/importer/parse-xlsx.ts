@@ -96,7 +96,7 @@ export function safeDate(value: unknown): Date | undefined {
   // JS Date objects (SheetJS cellDates:true)
   if (value instanceof Date) {
     if (isNaN(value.getTime())) return undefined
-    return value
+  return new Date(Date.UTC(value.getUTCFullYear(), value.getUTCMonth(), value.getUTCDate()))
   }
 
   // Excel date serial (numeric) — days since Dec 30 1899
@@ -110,5 +110,5 @@ export function safeDate(value: unknown): Date | undefined {
   const str = String(value).trim()
   if (!str) return undefined
   const d = new Date(str)
-  return isNaN(d.getTime()) ? undefined : d
-}
+if (isNaN(d.getTime())) return undefined
+return new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate()))}

@@ -77,11 +77,10 @@ export function clamp(value: number, min: number, max: number): number {
 
 // Compute months between two dates (floor)
 export function monthsBetween(start: Date, end: Date): number {
-  const years  = end.getFullYear() - start.getFullYear()
-  const months = end.getMonth()    - start.getMonth()
+  const years  = end.getUTCFullYear() - start.getUTCFullYear()
+  const months = end.getUTCMonth()    - start.getUTCMonth()
   return Math.max(0, years * 12 + months)
 }
-
 // YYYYMM integer from a Date
 export function toDateId(date: Date): number {
   return date.getFullYear() * 100 + (date.getMonth() + 1)

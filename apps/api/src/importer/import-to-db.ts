@@ -49,12 +49,13 @@ async function findLeaseByIdentity(tenantId: bigint, assetId: bigint, leaseStart
   });
   return connection?.leaseId;
 }
+
 function toUtcMidnight(date: Date): Date {
   return new Date(Date.UTC(
-    date.getFullYear(),
-    date.getMonth(),
-    date.getDate(),
-  ));
+    date.getUTCFullYear(),
+    date.getUTCMonth(),
+    date.getUTCDate(),
+  ))
 }
 
 export async function importToDb(data: {
@@ -243,6 +244,7 @@ export async function importToDb(data: {
         financingGuarantee:    asset.financingGuarantee    ?? false,
         description:           asset.description           ?? null,
         observations:          asset.observations          ?? null,
+        startOfManagement:     asset.startOfManagement
       }
       const { moaiCode: _omit, ...assetUpdate } = assetCreate
 
@@ -723,7 +725,7 @@ for (const tenant of tenantsWithoutSap) {
     if (!assetId || !tenantKey) continue
     const tenantId  = tenantIdMap.get(tenantKey)
     if (!tenantId) continue
-    const leaseStart = new Date(la.leaseStart)
+const leaseStart = toUtcMidnight(new Date(la.leaseStart))
     const leaseKey   = `${la.contractCode ?? ''}|${tenantKey}|${leaseStart.toISOString()}`
     const leaseId    = leaseIdMap.get(leaseKey)
     if (!leaseId) continue
@@ -755,7 +757,7 @@ for (const tenant of tenantsWithoutSap) {
     if (!assetId || !tenantKey) continue
     const tenantId  = tenantIdMap.get(tenantKey)
     if (!tenantId) continue
-    const leaseStart = new Date(bar.leaseStart)
+const leaseStart = toUtcMidnight(new Date(bar.leaseStart))
     const leaseKey   = `${bar.contractCode ?? ''}|${tenantKey}|${leaseStart.toISOString()}`
     const leaseId    = leaseIdMap.get(leaseKey)
     if (!leaseId) continue
@@ -778,7 +780,7 @@ for (const tenant of tenantsWithoutSap) {
     if (!tenantKey) continue
     const tenantId  = tenantIdMap.get(tenantKey)
     if (!tenantId) continue
-    const leaseStart = new Date(doc.leaseStart)
+const leaseStart = toUtcMidnight(new Date(doc.leaseStart))
     const leaseKey   = `${doc.contractCode ?? ''}|${tenantKey}|${leaseStart.toISOString()}`
     const leaseId    = leaseIdMap.get(leaseKey)
     if (!leaseId) continue
@@ -809,7 +811,7 @@ for (const tenant of tenantsWithoutSap) {
     if (!assetId || !tenantKey) continue
     const tenantId  = tenantIdMap.get(tenantKey)
     if (!tenantId) continue
-    const leaseStart = new Date(billing.leaseStart)
+const leaseStart = toUtcMidnight(new Date(billing.leaseStart))
     const leaseKey   = `${billing.contractCode ?? ''}|${tenantKey}|${leaseStart.toISOString()}`
     const leaseId    = leaseIdMap.get(leaseKey)
     if (!leaseId) continue
@@ -818,12 +820,12 @@ for (const tenant of tenantsWithoutSap) {
     const billingCreate: Prisma.RentBillingUncheckedCreateInput = {
       leaseId,
       assetId,
-      billingMonth: new Date(billing.billingMonth),
+      billingMonth: toUtcMidnight(new Date(billing.billingMonth)),
       amountDue:    billing.amountDue,
-amountPaid: normaliseBillingStatus(billing.status) === 'PAID' ? billing.amountDue : (billing.amountPaid ?? 0),
+      amountPaid: billing.amountPaid ?? 0,
       currency:     billing.currency   ?? 'EUR',
       status:       normaliseBillingStatus(billing.status),
-      paidOn:       billing.paidOn ? new Date(billing.paidOn) : null,
+      paidOn:       billing.paidOn ? toUtcMidnight(new Date(billing.paidOn)) : null,
       notes:        billing.notes  ?? null,
     }
     
@@ -831,7 +833,7 @@ amountPaid: normaliseBillingStatus(billing.status) === 'PAID' ? billing.amountDu
     billingOps.push(
       prisma.rentBilling.upsert({
         where: {
-          leaseId_assetId_billingMonth: { leaseId, assetId, billingMonth: new Date(billing.billingMonth) },
+          leaseId_assetId_billingMonth: { leaseId, assetId, billingMonth: toUtcMidnight(new Date(billing.billingMonth)) },
         },
         update: billingUpdate,
         create: billingCreate,
