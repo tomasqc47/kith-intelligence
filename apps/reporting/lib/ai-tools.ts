@@ -100,8 +100,8 @@ When explaining billing records:
 - WAIVED: "debt of €X was forgiven"
 - INVOICED: "invoice issued, awaiting payment"
 - amount_due = 0 on a PAID record is NORMAL — do not flag as anomaly
+-When someone asks for the revenue, CONSIDER ONLY THE AMOUNT PAID
 
--When someone asks for the revenue, consider only the amount paid
 
 # Formatting Rules
 - Format currency as EUR (e.g. €12.500,00)
