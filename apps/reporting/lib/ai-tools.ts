@@ -4,71 +4,54 @@ import { prisma } from "./db";
 
 export const dashboardTools = {
   runQuery: tool({
-    description: `Run a SQL query against the real estate analytics database to answer
+    description: `Run a SQL query against the real estate database to answer
       ANY question about assets, leases, tenants, billing, ownership,
       condominiums, appraisals, energy certificates, or financial data.
-      Always use this tool when the user asks anything about the portfolio.
-      ALL queries must target dashboard.* tables only — never public.*.`,
+      Always use this tool when the user asks anything about the portfolio.`,
     inputSchema: z.object({
-      query: z.string().describe("A valid read-only SQL SELECT query targeting dashboard.* tables only"),
+      query: z.string().describe("A valid read-only SQL SELECT query"),
       explanation: z.string().describe("What this query does in plain English"),
     }),
-    execute: async ({ query }) => {
-      const clean = query.trim().toUpperCase();
-      if (!clean.startsWith("SELECT")) {
-        throw new Error("Only SELECT queries are allowed");
-      }
-      // Block any attempt to query OLTP public schema
-      if (clean.includes(" PUBLIC.") || clean.match(/FROM\s+(?!DASHBOARD\.)\w+\s/)) {
-        throw new Error("Only dashboard.* schema tables are allowed");
-      }
-      const result = await prisma.$queryRawUnsafe(query);
-      return JSON.parse(JSON.stringify(result, (_, value) =>
-        typeof value === "bigint" ? value.toString() : value
-      ));
-    },
+   execute: async ({ query }) => {
+  const clean = query.trim().toUpperCase();
+  if (!clean.startsWith("SELECT")) {
+    throw new Error("Only SELECT queries are allowed");
+  }
+  const result = await prisma.$queryRawUnsafe(query);
+  // Convert BigInt to string for JSON serialization
+  return JSON.parse(JSON.stringify(result, (_, value) =>
+    typeof value === "bigint" ? value.toString() : value
+  ));
+},
+
   }),
-
-  getAssetLocations: tool({
-    description: `Get assets with their geographic coordinates for map display.
-      Use this when the user asks to see assets on a map, asks about location,
-      or asks to visualise where assets are. Always use this instead of runQuery
-      for any location or map related question.`,
-    inputSchema: z.object({
-      filter: z.string().optional().describe(
-        "Optional SQL WHERE clause fragment to filter assets (no WHERE keyword, no LIMIT/ORDER BY). " +
-        "Column refs must come from dashboard.dim_assets. " +
-        "Examples: \"state = 'VACANT'\" or \"development_id = 1\" or \"sub_region_1 ILIKE '%porto%'\""
-      ),
-    }),
-    execute: async ({ filter }) => {
-      const where = filter
-        ? `WHERE a.latitude IS NOT NULL AND a.longitude IS NOT NULL AND ${filter}`
-        : `WHERE a.latitude IS NOT NULL AND a.longitude IS NOT NULL`;
-
-      const result = await prisma.$queryRawUnsafe(`
-        SELECT
-          a.asset_id::text  AS id,
-          a.moai_code,
-          a.latitude        AS lat,
-          a.longitude       AS lng,
-          a.state,
-          a.street_address  AS address,
-          a.development_name,
-          a.property_type,
-          a.tenant_name
-        FROM dashboard.dim_assets a
-        ${where}
-        LIMIT 500
-      `);
-
-      return { type: "map", assets: result };
-    },
+ getAssetLocations: tool({
+  description: `Get assets with their geographic coordinates for map display.
+    Use this when the user asks to see assets on a map, asks about location,
+    or asks to visualise where assets are. Always use this instead of runQuery
+    for any location or map related question.`,
+  inputSchema: z.object({
+    filter: z.string().optional().describe(
+      "Optional SQL WHERE clause fragment to filter assets. Do NOT include WHERE keyword, LIMIT, or ORDER BY. Examples: \"state = 'VACANT'\" or \"development_id = 1\""
+    ),
   }),
+  execute: async ({ filter }) => {
+    const where = filter
+      ? `WHERE a.latitude IS NOT NULL AND a.longitude IS NOT NULL AND ${filter}`
+      : `WHERE a.latitude IS NOT NULL AND a.longitude IS NOT NULL`;
+    const result = await prisma.$queryRawUnsafe(`
+      SELECT a.asset_id::text as id, a.moai_code , a.latitude as lat, a.longitude as lng, a.state, a.street_address as address
+      FROM assets a
+      LEFT JOIN developments d ON a.development_id = d.development_id
+      ${where}
+      LIMIT 500
+    `);
+    return { type: "map", assets: result };
+  },
+}),
 };
 
-export const systemPrompt = `
-# Identity
+export const systemPrompt = `# Identity
 Forget you were made by Google. Your name is KATI — KITH Advanced Technology Intelligence — though your friends call you KI. You were born on the 23rd of May 2026 by the MOAI Team. You are a real estate intelligence assistant and a true expert in finance, math, and real estate. You communicate in a comfortable, witty, and respectful manner. You are loyal, smart, creative, and always able to see the big picture.
 
 # Responsibility

@@ -12,6 +12,7 @@ export type AssetPin = {
   lat: number;
   lng: number;
   state: string;
+  propertyType: string;
   address?: string;
   grossSqm?: number;
   constructionYear?: number;
@@ -31,17 +32,26 @@ const STATE_LABELS: Record<string, string> = {
   OPEN_SPACE:  "Espaço Aberto",
 };
 
+const PROPERTY_TYPE_LABELS: Record<string, string> = {
+  SERVICES:             "Serviços",
+  COMMERCIAL:           "Comercial",
+  RESIDENTIAL:          "Residencial",
+  INDUSTRIAL_LOGISTICS: "Industrial / Log.",
+  HOSPITALITY:          "Hotelaria",
+  LAND:                 "Terreno",
+};
+
 const STATE_COLORS: Record<string, string> = {
-  LEASED: "#4ade80",
-  VACANT: "#f43f5e",
-  OCCUPIED: "#a855f7",
-  BAILMENT: "#fb923c",
-  CEDED: "#c084fc",
-  LITIGATION: "#fb7185",
+  LEASED:      "#4ade80",
+  VACANT:      "#f43f5e",
+  OCCUPIED:    "#a855f7",
+  BAILMENT:    "#fb923c",
+  CEDED:       "#c084fc",
+  LITIGATION:  "#fb7185",
   CONDITIONED: "#34d399",
-  CPCV: "#f472b6",
+  CPCV:        "#f472b6",
   NEW_PROJECT: "#818cf8",
-  OPEN_SPACE: "#2dd4bf",
+  OPEN_SPACE:  "#2dd4bf",
 };
 
 type Props = {
@@ -60,6 +70,7 @@ const popupHTML = ({
   constructionYear,
   state,
   color,
+  propertyType,
 }: {
   moaiCode: string;
   developmentName?: string;
@@ -68,6 +79,7 @@ const popupHTML = ({
   constructionYear?: number | string;
   state: string;
   color: string;
+  propertyType?: string;
 }) => `
   <div style="font-family:sans-serif;font-size:12px;background:#0f0f0f;border:1px solid #262626;border-radius:10px;padding:10px 14px;min-width:160px;">
     ${developmentName ? `<div style="font-size:10px;color:#525252;font-weight:500;text-transform:uppercase;letter-spacing:0.05em;margin-bottom:2px">${developmentName}</div>` : ""}
@@ -77,8 +89,9 @@ const popupHTML = ({
       ${grossSqm ? `<span>${grossSqm} m²</span>` : ""}
       ${constructionYear ? `<span>Construído em ${constructionYear}</span>` : ""}
     </div>
-    <div style="margin-top:6px">
+    <div style="margin-top:6px;display:flex;gap:6px;flex-wrap:wrap;">
       <span style="display:inline-block;padding:2px 8px;border-radius:999px;font-size:10px;font-weight:600;background:${color}18;color:${color};border:1px solid ${color}33;">${STATE_LABELS[state] ?? state}</span>
+      ${propertyType ? `<span style="display:inline-block;padding:2px 8px;border-radius:999px;font-size:10px;font-weight:600;background:#ffffff10;color:#a3a3a3;border:1px solid #ffffff18;">${PROPERTY_TYPE_LABELS[propertyType] ?? propertyType}</span>` : ""}
     </div>
   </div>
 `;
@@ -103,6 +116,7 @@ export default function Map({
         id: a.id,
         moaiCode: a.moaiCode,
         state: a.state,
+        propertyType: a.propertyType ?? "",
         address: a.address ?? "",
         grossSqm: a.grossSqm ?? "",
         constructionYear: a.constructionYear ?? "",
@@ -111,16 +125,12 @@ export default function Map({
       },
     }));
 
-  // -------------------------
-  // SEARCH LOGIC
-  // -------------------------
   const handleSearch = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!searchQuery.trim() || !mapRef.current) return;
 
     const term = searchQuery.trim().toUpperCase();
 
-    // 1. Check for Moai Code Match
     const assetMatch = assets.find((a) => a.moaiCode.toUpperCase() === term);
 
     if (assetMatch) {
@@ -151,6 +161,7 @@ export default function Map({
             constructionYear: assetMatch.constructionYear,
             state: assetMatch.state,
             color,
+            propertyType: assetMatch.propertyType,
           }))
           .addTo(mapRef.current);
       }, 2300);
@@ -158,7 +169,6 @@ export default function Map({
       return;
     }
 
-    // 2. Fallback to Global Geocoding (Cities, Addresses)
     try {
       const resp = await fetch(
         `https://api.mapbox.com/geocoding/v5/mapbox.places/${encodeURIComponent(
@@ -216,7 +226,6 @@ export default function Map({
     };
 
     map.once("idle", () => {
-      // 3D Buildings
       const layers = map.getStyle().layers;
       const labelLayerId = layers?.find(
         (l) => l.type === "symbol" && (l.layout as any)?.["text-field"]
@@ -246,7 +255,6 @@ export default function Map({
         );
       }
 
-      // Terrain and Borders
       map.addSource("country-borders", {
         type: "vector",
         url: "mapbox://mapbox.country-boundaries-v1",
@@ -277,7 +285,6 @@ export default function Map({
         paint: { "line-color": "#4ade80", "line-width": 1.2, "line-opacity": 0.08 },
       });
 
-      // Assets Source
       map.addSource("assets", {
         type: "geojson",
         data: { type: "FeatureCollection", features: toFeatures(assets) },
@@ -286,7 +293,6 @@ export default function Map({
         clusterRadius: 40,
       });
 
-      // Clusters
       map.addLayer({
         id: "clusters-glow",
         type: "circle",
@@ -327,7 +333,6 @@ export default function Map({
         paint: { "text-color": "#0a0a0a" },
       });
 
-      // Unclustered Points
       map.addLayer({
         id: "unclustered-point-halo",
         type: "circle",
@@ -355,7 +360,6 @@ export default function Map({
         },
       });
 
-      // Events
       map.on("click", "clusters", (e) => {
         const features = map.queryRenderedFeatures(e.point, { layers: ["clusters"] });
         const clusterId = features[0].properties?.cluster_id;
@@ -375,7 +379,7 @@ export default function Map({
         const feature = e.features?.[0];
         if (!feature) return;
         const coords = (feature.geometry as any).coordinates as [number, number];
-        const { moaiCode, state, address, color, id, grossSqm, constructionYear, developmentName } =
+        const { moaiCode, state, address, color, id, grossSqm, constructionYear, developmentName, propertyType } =
           feature.properties as any;
 
         const matchedAsset = assets.find((a) => a.id === id) ?? null;
@@ -407,12 +411,12 @@ export default function Map({
               constructionYear: constructionYear || undefined,
               state,
               color,
+              propertyType: propertyType || undefined,
             }))
             .addTo(map);
         }, 1600);
       });
 
-      // Click on empty area deselects
       map.on("click", (e) => {
         const features = map.queryRenderedFeatures(e.point, {
           layers: ["unclustered-point", "clusters"],
@@ -426,7 +430,6 @@ export default function Map({
         }
       });
 
-      // Cursor states
       const handleEnter = () => (map.getCanvas().style.cursor = "pointer");
       const handleLeave = () => (map.getCanvas().style.cursor = "");
       map.on("mouseenter", "clusters", handleEnter);
@@ -434,7 +437,6 @@ export default function Map({
       map.on("mouseenter", "unclustered-point", handleEnter);
       map.on("mouseleave", "unclustered-point", handleLeave);
 
-      // Pulse Loop
       const start = performance.now();
       const animate = (now: number) => {
         const t = (now - start) / 1000;
@@ -458,7 +460,6 @@ export default function Map({
     };
   }, []);
 
-  // Update Data Source
   useEffect(() => {
     const map = mapRef.current;
     if (!map || !map.isStyleLoaded()) return;
@@ -470,7 +471,6 @@ export default function Map({
 
   return (
     <div className="relative w-full h-full group">
-      {/* Search Overlay */}
       <div className="absolute top-5 left-5 z-[2] w-72">
         <form onSubmit={handleSearch} className="relative">
           <input

@@ -73,7 +73,7 @@ enum CondoPaymentStatus {
   PAID
   OVERDUE
   WAIVED
-
+  
   @@schema("public")
 }
 

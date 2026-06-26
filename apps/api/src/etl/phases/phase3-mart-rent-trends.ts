@@ -78,7 +78,7 @@ const historicalRows = rows.filter(r =>
       contractCode:       first.contractCode,
       firstBillingMonth:  first.billingMonth,
       lastBillingMonth:   last.billingMonth,
-      billingMonthsCount: rows.length,
+      billingMonthsCount: historicalRows.length,
       slopeEurPerMonth:   slope,
       interceptEur:       intercept,
       rSquared,
@@ -107,3 +107,59 @@ const historicalRows = rows.filter(r =>
   log.info('=== Phase 3 complete ===')
   return { mart_rent_trends: count }
 }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+

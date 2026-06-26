@@ -13,6 +13,8 @@ export default async function MapPage() {
       latitude: true,
       longitude: true,
       state: true,
+        propertyType: true,  // ← novo
+
       streetAddress: true,
       grossFloorAreaSqm: true,
       constructionYear: true,
@@ -26,6 +28,8 @@ export default async function MapPage() {
     lat: Number(a.latitude!),
     lng: Number(a.longitude!),
     state: a.state,
+    propertyType: a.propertyType,  // ← novo
+
     address: a.streetAddress ?? undefined,
     grossSqm: a.grossFloorAreaSqm ? Number(a.grossFloorAreaSqm) : undefined,
     constructionYear: a.constructionYear ? Number(a.constructionYear) : undefined,

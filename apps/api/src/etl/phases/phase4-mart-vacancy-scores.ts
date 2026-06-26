@@ -259,17 +259,16 @@ export async function computeLeaseExpiry(db: DbClient): Promise<number> {
     })
 
     let projectedRemainingIncome: number | null = null
-    if (monthsRemaining && monthsRemaining > 0) {
+if (monthsRemaining !== null && Number(monthsRemaining) > 0) {
       if (trend) {
         let proj = 0
-        for (let i = 1; i <= monthsRemaining; i++) {
-          proj += Math.max(0, trend.interceptEur + trend.slopeEurPerMonth * (trend.billingMonthsCount + i))
+for (let i = 1; i <= Number(monthsRemaining); i++) {
+        proj += Math.max(0, Number(trend.interceptEur) + Number(trend.slopeEurPerMonth) * (Number(trend.billingMonthsCount) + i))
         }
         projectedRemainingIncome = proj
       } else {
         // No trend data — use flat current base rent
-        projectedRemainingIncome = lease.baseRent * monthsRemaining
-      }
+        projectedRemainingIncome = Number(lease.baseRent) * monthsRemaining      }
     }
 
     // Renewal likelihood heuristic
