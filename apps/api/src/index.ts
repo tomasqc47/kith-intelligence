@@ -25,7 +25,13 @@ app.route("/etl", etlRouter);
 
 
 const port = Number(process.env.PORT ?? 3000);
-serve({ fetch: app.fetch, port }, (info) => {
-  console.log(`API listening on http://localhost:${info.port}`);
-  console.log(`Import endpoint ready at http://localhost:${info.port}/import/xlsx`);
-});
+// On Vercel the Hono app runs as a serverless function via the default export below.
+// Only start the standalone Node server when running locally (e.g. `pnpm dev`).
+if (!process.env.VERCEL) {
+  serve({ fetch: app.fetch, port }, (info) => {
+    console.log(`API listening on http://localhost:${info.port}`);
+    console.log(`Import endpoint ready at http://localhost:${info.port}/import/xlsx`);
+  });
+}
+
+export default app;

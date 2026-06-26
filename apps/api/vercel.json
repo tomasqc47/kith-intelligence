@@ -1,6 +1,6 @@
 {
-  "buildCommand": "pnpm build --filter=@kith/api",
-  "outputDirectory": "apps/api/dist",
+  "buildCommand": "pnpm --filter=@kith/api build",
+  "outputDirectory": "dist",
   "crons": [
     {
       "path": "/etl/trigger",
