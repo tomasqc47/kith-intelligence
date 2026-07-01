@@ -405,6 +405,7 @@ for (const { year } of baseRentYearCols) {
   const colKey = `base_monthly_rent_${year}`
   const fromBaseRent = safeNumber(row[colKey])
   
+  
   if (fromBaseRent != null) {
     baseRentByYear.set(year, fromBaseRent)
   } else {
@@ -419,7 +420,7 @@ for (const { year } of baseRentYearCols) {
 const baseRent = [...baseRentYearCols].reverse()
   .map(({ year }) => baseRentByYear.get(year))
   .find(v => v != null)
-  
+
       if (tenantName && leaseStart && leaseTermType) {
 
         const normTermType = normaliseLeaseTermType(leaseTermType)
