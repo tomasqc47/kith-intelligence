@@ -330,7 +330,7 @@ model FactRentBilling {
   // Amounts — raw values kept; derived fields moved to DAX
   amountDue  Decimal @map("amount_due") @db.Decimal(12, 2)
   amountPaid Decimal @map("amount_paid") @db.Decimal(12, 2)
-  // DAX measures: amountLost = amountDue - amountPaid
+
   // amountLost    Decimal  @db.Decimal(12,2) @map("amount_lost")
 
   // Status — raw status kept; boolean flags derived in DAX from status value
@@ -456,7 +456,7 @@ model FactAssetMonthlySnapshot {
   // Revenue — raw values kept
   rentDue  Decimal @map("rent_due") @db.Decimal(12, 2)
   rentPaid Decimal @map("rent_paid") @db.Decimal(12, 2)
-  // DAX measures: rentLost = rentDue - rentPaid
+
   // rentLost        Decimal  @db.Decimal(12,2) @map("rent_lost")
 
   // Costs
@@ -591,10 +591,8 @@ model MartLeaseExpiry {
   currentBaseRent Decimal  @map("current_base_rent") @db.Decimal(12, 2)
   depositAmount   Decimal? @map("deposit_amount") @db.Decimal(12, 2)
 
-  // Kept — depends on regression output from MartRentTrend
   projectedRemainingIncome Decimal? @map("projected_remaining_income") @db.Decimal(14, 2)
 
-  // Kept — composite heuristic, not simple DAX
   renewalLikelihood String? @map("renewal_likelihood")
 
   computedAt DateTime @default(now()) @map("computed_at")
@@ -758,18 +756,6 @@ model MartTotalReturn {
   annualTotalCosts Decimal? @map("annual_total_costs") @db.Decimal(14, 2)
   annualImi        Decimal? @map("annual_imi") @db.Decimal(14, 2)
   annualNoi        Decimal? @map("annual_noi") @db.Decimal(14, 2)
-
-  // Simple yield ratios — MOVED TO POWER BI DAX
-  // DAX measures: yieldBrutoPct = annualRentDue / referenceValue * 100
-  // yieldBrutoPct           Decimal?  @db.Decimal(8,4) @map("yield_bruto_pct")
-  // DAX measures: yieldLiquidoPct = (annualRentDue - annualTotalCosts) / referenceValue * 100
-  // yieldLiquidoPct         Decimal?  @db.Decimal(8,4) @map("yield_liquido_pct")
-  // DAX measures: yieldLiquidoImiPct = (annualRentDue - annualImi) / referenceValue * 100
-  // yieldLiquidoImiPct      Decimal?  @db.Decimal(8,4) @map("yield_liquido_imi_pct")
-  // DAX measures: cashOnAssetReturn = annualNoi / referenceValue * 100
-  // cashOnAssetReturn       Decimal?  @db.Decimal(8,4) @map("cash_on_asset_return")
-  // incomeReturnPct is an alias for cashOnAssetReturn — redundant even in DB
-  // incomeReturnPct         Decimal?  @db.Decimal(8,4) @map("income_return_pct")
 
   // Capital appreciation — kept, CAGR is not DAX territory
   firstAppraisalValue    Decimal? @map("first_appraisal_value") @db.Decimal(14, 2)

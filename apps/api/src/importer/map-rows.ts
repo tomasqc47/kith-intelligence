@@ -335,7 +335,7 @@ if (appraisedValue && appraisalDate) {
         office:          safeBoolean(row['office']),
         laundry:         safeBoolean(row['laundry']),
         terrace:         safeBoolean(row['terrace']),
-        garage:          safeBoolean(row['garage ']),  // note: trailing space in header
+        garage:          safeBoolean(row['garage']),  
         parkingSpot:     safeBoolean(row['parking_spot']),
         suites:          safeNumber(row['suites']) ? Math.round(safeNumber(row['suites'])!) : undefined,
         condoRoom:       safeBoolean(row['condo_room']),
@@ -398,10 +398,23 @@ if (appraisedValue && appraisalDate) {
   : undefined
 
 
+const MONTH_KEYS = ['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec']
+
 const baseRentByYear = new Map<number, number>()
-for (const { colKey, year } of baseRentYearCols) {
-  const value = safeNumber(row[colKey]) ?? safeNumber(row[`jan_${year}`])
-  if (value != null) baseRentByYear.set(year, value)
+for (const { year } of baseRentYearCols) {
+  const colKey = `base_monthly_rent_${year}`
+  const fromBaseRent = safeNumber(row[colKey])
+  
+  
+  if (fromBaseRent != null) {
+    baseRentByYear.set(year, fromBaseRent)
+  } else {
+    // fallback: scan Jan → Dec until we find a value
+    const firstMonthValue = MONTH_KEYS
+      .map(m => safeNumber(row[`${m}_${year}`]))
+      .find(v => v != null)
+    if (firstMonthValue != null) baseRentByYear.set(year, firstMonthValue)
+  }
 }
 
 const baseRent = [...baseRentYearCols].reverse()
