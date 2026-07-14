@@ -2,6 +2,7 @@ import { serve } from "@hono/node-server";
 import { Hono } from "hono";
 import { cors } from "hono/cors";
 import { prisma } from "@kith/db";
+import { requireAuth } from "./auth.js";
 import { importRouter } from "./routes/import.js";
 import { etlRouter } from "./routes/etl.js";
 
@@ -19,7 +20,10 @@ app.use(
   })
 );
 
+// Public health check; everything else requires a bearer secret.
 app.get("/", (c) => c.json({ message: "hello world" }));
+
+app.use("*", requireAuth);
 app.route("/import", importRouter);
 app.route("/etl", etlRouter);
 

@@ -48,7 +48,9 @@ interface EtlRun {
 
 // ── Constants ─────────────────────────────────────────────────────────────────
 
-const API_URL = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:3000";
+// All API calls go through this app's server-side pass-through (see
+// app/api/backend/[...path]/route.ts) so the API secret never reaches the browser.
+const BACKEND = "/api/backend";
 
 const SUMMARY_ITEMS: {
   label: string;
@@ -127,10 +129,14 @@ export default function ImportPage() {
     formData.append("file", file);
 
     try {
-      const res = await fetch(`${API_URL}/import/xlsx`, {
+      const res = await fetch(`${BACKEND}/import/xlsx`, {
         method: "POST",
         body: formData,
       });
+      if (res.status === 401) {
+        window.location.href = "/login";
+        return;
+      }
       const data: ImportResult = await res.json();
       setResult(data);
     } catch (err) {
@@ -148,12 +154,13 @@ async function triggerEtl() {
     setEtlTriggered(false);
 
     try {
-      const res = await fetch(`${API_URL}/etl/trigger`, {
+      const res = await fetch(`${BACKEND}/etl/trigger`, {
         method: "POST",
-        headers: {
-          'Authorization': `Bearer ${process.env.NEXT_PUBLIC_ETL_SECRET}`
-        }
       });
+      if (res.status === 401) {
+        window.location.href = "/login";
+        return;
+      }
       if (!res.ok) {
         const data = await res.json().catch(() => ({}));
         throw new Error(data?.error ?? `HTTP ${res.status}`);
@@ -168,7 +175,11 @@ async function triggerEtl() {
   }
   async function fetchEtlStatus() {
     try {
-const res = await fetch(`${API_URL}/etl/status`);
+      const res = await fetch(`${BACKEND}/etl/status`);
+      if (res.status === 401) {
+        window.location.href = "/login";
+        return;
+      }
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
       const data: EtlRun = await res.json();
       setEtlStatus(data);
@@ -273,7 +284,7 @@ const res = await fetch(`${API_URL}/etl/status`);
               )}
             </button>
 
-            {networkError && <NetworkErrorCard message={networkError} apiUrl={API_URL} />}
+            {networkError && <NetworkErrorCard message={networkError} />}
             {result && <ResultCard result={result} />}
           </section>
 
@@ -327,7 +338,7 @@ const res = await fetch(`${API_URL}/etl/status`);
                 <div className="p-4">
                   <div className="flex items-start gap-2.5 px-3 py-2 bg-red-50 rounded-[6px]">
                     <span className="text-[12px] text-red-900 leading-relaxed">
-                      Make sure the API server is running on {API_URL}. {etlError}
+                      Make sure the API server is reachable. {etlError}
                     </span>
                   </div>
                 </div>
@@ -457,7 +468,7 @@ function ResultCard({ result }: { result: ImportResult }) {
   );
 }
 
-function NetworkErrorCard({ message, apiUrl }: { message: string; apiUrl: string }) {
+function NetworkErrorCard({ message }: { message: string }) {
   return (
     <div className="bg-white rounded-xl border border-neutral-200 overflow-hidden">
       <div className="flex items-center gap-2.5 px-4 py-3 bg-red-50 border-b border-neutral-100">
@@ -467,7 +478,7 @@ function NetworkErrorCard({ message, apiUrl }: { message: string; apiUrl: string
       <div className="p-4">
         <div className="flex items-start gap-2.5 px-3 py-2 bg-red-50 rounded-[6px]">
           <span className="text-[12px] text-red-900 leading-relaxed">
-            Make sure the API is running on {apiUrl}. {message}
+            Make sure the API is reachable. {message}
           </span>
         </div>
       </div>

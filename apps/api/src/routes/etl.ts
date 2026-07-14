@@ -4,17 +4,8 @@ import { prisma } from '@kith/reporting'
 
 export const etlRouter = new Hono()
 
-
-etlRouter.use('*', async (c, next) => {
-  const secret = process.env.ETL_SECRET
-  if (secret) {
-    const auth = c.req.header('Authorization')
-    if (auth !== `Bearer ${secret}`) {
-      return c.json({ error: 'Unauthorized' }, 401)
-    }
-  }
-  await next()
-})
+// Auth is enforced globally in src/index.ts (requireAuth) — the old
+// per-router ETL_SECRET check lived here and is superseded by it.
 
 etlRouter.post('/trigger', async (c) => {
   runEtl('MANUAL').catch(console.error)

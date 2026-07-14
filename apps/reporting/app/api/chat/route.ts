@@ -1,10 +1,18 @@
 import { google } from "@ai-sdk/google";
 import { streamText, UIMessage, convertToModelMessages, stepCountIs, smoothStream } from "ai";
+import { cookies } from "next/headers";
 import { dashboardTools, systemPrompt } from "@/lib/ai-tools";
+import { AUTH_COOKIE, verifySessionToken } from "@/lib/auth";
 
 export const maxDuration = 1000;
 
 export async function POST(req: Request) {
+  // The proxy already guards this route; keep a direct check as defense in depth.
+  const session = (await cookies()).get(AUTH_COOKIE)?.value;
+  if (!verifySessionToken(session)) {
+    return new Response(JSON.stringify({ error: "Unauthorized" }), { status: 401 });
+  }
+
   try {
     const { messages }: { messages: UIMessage[] } = await req.json();
 
