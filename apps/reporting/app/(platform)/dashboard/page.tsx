@@ -1,7 +1,7 @@
 "use client";
 import { useState } from "react";
 
-const BASE_URL = "https://app.powerbi.com/view?r=eyJrIjoiNDRlNGE0ODAtMzI4Ni00MzJkLThkNTgtOTZiMWUzOTEyY2JhIiwidCI6ImU4ZmYyOWJmLWI3OTYtNGIyNy05MWUxLTI4Nzg0ZGYxNjE1MSIsImMiOjh9";
+const BASE_URL = "https://app.powerbi.com/view?";
 
 const TABS = [
   { label: "Geral",         page: "6837bdce223d0c39e70c" },
