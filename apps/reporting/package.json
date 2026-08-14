@@ -3,8 +3,8 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
-"dev": "next dev -p 3001" ,  
- "build": "next build",
+    "dev": "next dev -p 3001",
+    "build": "next build",
     "start": "next start",
     "lint": "eslint"
   },
@@ -13,11 +13,12 @@
     "@ai-sdk/react": "^3.0.193",
     "@kith/db": "workspace:*",
     "@kith/reporting": "workspace:*",
-
     "@types/mapbox-gl": "^3.5.0",
     "ai": "^6.0.191",
     "mapbox-gl": "^3.24.0",
     "next": "16.2.6",
+    "node-sql-parser": "^5.4.0",
+    "pg": "^8.23.0",
     "react": "19.2.4",
     "react-dom": "19.2.4",
     "react-markdown": "^10.1.0",
@@ -26,6 +27,7 @@
   "devDependencies": {
     "@tailwindcss/postcss": "^4",
     "@types/node": "^20",
+    "@types/pg": "^8.21.0",
     "@types/react": "^19",
     "@types/react-dom": "^19",
     "eslint": "^9",

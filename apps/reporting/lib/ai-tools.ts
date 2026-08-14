@@ -1,6 +1,21 @@
 import { tool } from "ai";
 import { z } from "zod";
-import { prisma } from "./db";
+import { assertSafeSelect, SqlGuardError } from "./sql-guard";
+import { runReadonlyQuery, readonlyPool } from "./db-readonly";
+
+const ROW_LIMIT = 500;
+
+// Enforce a hard row cap server-side — never trust the LLM to add LIMIT itself.
+function withRowLimit(sql: string, limit: number): string {
+  const stripped = sql.trim().replace(/;\s*$/, "");
+  return `SELECT * FROM (${stripped}) AS capped_subquery LIMIT ${limit}`;
+}
+
+function serializeBigInts(value: unknown): unknown {
+  return JSON.parse(
+    JSON.stringify(value, (_, v) => (typeof v === "bigint" ? v.toString() : v))
+  );
+}
 
 export const dashboardTools = {
   runQuery: tool({
@@ -12,43 +27,92 @@ export const dashboardTools = {
       query: z.string().describe("A valid read-only SQL SELECT query"),
       explanation: z.string().describe("What this query does in plain English"),
     }),
-   execute: async ({ query }) => {
-  const clean = query.trim().toUpperCase();
-  if (!clean.startsWith("SELECT")) {
-    throw new Error("Only SELECT queries are allowed");
-  }
-  const result = await prisma.$queryRawUnsafe(query);
-  // Convert BigInt to string for JSON serialization
-  return JSON.parse(JSON.stringify(result, (_, value) =>
-    typeof value === "bigint" ? value.toString() : value
-  ));
-},
+    execute: async ({ query }) => {
+      try {
+        assertSafeSelect(query);
+      } catch (err) {
+        if (err instanceof SqlGuardError) {
+          throw new Error(`Query rejected: ${err.message}`);
+        }
+        throw err;
+      }
+      try {
+        const capped = withRowLimit(query, ROW_LIMIT);
+        const result = await runReadonlyQuery(capped);
+        return serializeBigInts(result);
+      } catch (err) {
+        console.error("[runQuery] failed:", err);
+        throw err;
+      }
+    },
+  }),
 
+  getAssetLocations: tool({
+    description: `Get assets with their geographic coordinates for map display.
+      Use this when the user asks to see assets on a map, asks about location,
+      or asks to visualise where assets are. Always use this instead of runQuery
+      for any location or map related question.`,
+    inputSchema: z.object({
+      state: z
+        .enum(["VACANT", "OCCUPIED", "LEASED", "NEW_PROJECT"])
+        .optional()
+        .describe("Optional: filter by asset state"),
+      developmentId: z
+        .number()
+        .int()
+        .optional()
+        .describe("Optional: filter by development_id"),
+      subRegion: z
+        .string()
+        .max(100)
+        .optional()
+        .describe("Optional: filter by sub-region name, e.g. 'Porto'"),
+    }),
+    execute: async ({ state, developmentId, subRegion }) => {
+      const conditions: string[] = [
+        "a.latitude IS NOT NULL",
+        "a.longitude IS NOT NULL",
+      ];
+      const params: unknown[] = [];
+
+      if (state) {
+        params.push(state);
+        conditions.push(`a.state = $${params.length}`);
+      }
+      if (developmentId !== undefined) {
+        params.push(developmentId);
+        conditions.push(`a.development_id = $${params.length}`);
+      }
+      if (subRegion) {
+        params.push(`%${subRegion}%`);
+        conditions.push(
+          `(d.sub_region_1 ILIKE $${params.length} OR d.sub_region_2 ILIKE $${params.length})`
+        );
+      }
+
+      const sql = `
+        SELECT a.asset_id::text as id, a.moai_code, a.latitude as lat,
+               a.longitude as lng, a.state, a.street_address as address
+        FROM dashboard.dim_assets a
+        LEFT JOIN dashboard.dim_developments d ON a.development_id = d.development_id
+        WHERE ${conditions.join(" AND ")}
+        LIMIT ${ROW_LIMIT}
+      `;
+
+      // Parameterized — no string interpolation of user/LLM-controlled values.
+      const client = await readonlyPool.connect();
+      try {
+        await client.query("SET TRANSACTION READ ONLY");
+        const result = await client.query(sql, params);
+        return { type: "map", assets: serializeBigInts(result.rows) };
+      } catch (err) {
+        console.error("[getAssetLocations] failed:", err);
+        throw err;
+      } finally {
+        client.release();
+      }
+    },
   }),
- getAssetLocations: tool({
-  description: `Get assets with their geographic coordinates for map display.
-    Use this when the user asks to see assets on a map, asks about location,
-    or asks to visualise where assets are. Always use this instead of runQuery
-    for any location or map related question.`,
-  inputSchema: z.object({
-    filter: z.string().optional().describe(
-      "Optional SQL WHERE clause fragment to filter assets. Do NOT include WHERE keyword, LIMIT, or ORDER BY. Examples: \"state = 'VACANT'\" or \"development_id = 1\""
-    ),
-  }),
-  execute: async ({ filter }) => {
-    const where = filter
-      ? `WHERE a.latitude IS NOT NULL AND a.longitude IS NOT NULL AND ${filter}`
-      : `WHERE a.latitude IS NOT NULL AND a.longitude IS NOT NULL`;
-    const result = await prisma.$queryRawUnsafe(`
-      SELECT a.asset_id::text as id, a.moai_code , a.latitude as lat, a.longitude as lng, a.state, a.street_address as address
-      FROM assets a
-      LEFT JOIN developments d ON a.development_id = d.development_id
-      ${where}
-      LIMIT 500
-    `);
-    return { type: "map", assets: result };
-  },
-}),
 };
 
 export const systemPrompt = `# Identity
