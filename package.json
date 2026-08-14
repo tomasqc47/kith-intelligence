@@ -1,5 +1,5 @@
 {
-  "name": "kith-real-estate",
+  "name": "meridian-real-estate",
   "version": "0.0.0",
   "private": true,
   "type": "module",
@@ -7,7 +7,7 @@
     "dev": "turbo run dev",
     "build": "turbo run build",
     "db:generate": "turbo run db:generate",
-    "db:migrate": "pnpm --filter @kith/db db:migrate"
+    "db:migrate": "pnpm --filter @meridian/db db:migrate"
   },
   "devDependencies": {
     "@types/node-cron": "^3.0.11",

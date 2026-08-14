@@ -1,5 +1,5 @@
 /**
- * Seed script for Kith Intelligence — OLTP schema (packages/db)
+ * Seed script for Meridian Intelligence — OLTP schema (packages/db)
  *
  * Populates: asset_classes, owners, cost_centers, developments, condominiums,
  * tenants, assets (+ owners, appraisals, energy certs, documents, amenities),
@@ -74,7 +74,7 @@ function addMonths(date: Date, months: number): Date {
 }
 
 async function main() {
-  console.log('Seeding Kith Intelligence OLTP schema...');
+  console.log('Seeding Meridian Intelligence OLTP schema...');
 
   // ─── ASSET CLASSES ──────────────────────────────────────────────────────
   await prisma.assetClass.createMany({

@@ -1,3 +1,3 @@
-import { prisma } from "@kith/reporting";
+import { prisma } from "@meridian/reporting";
 
 export { prisma};

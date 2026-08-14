@@ -150,7 +150,7 @@ export default function Map({
         popupRef.current = new mapboxgl.Popup({
           offset: 16,
           closeButton: false,
-          className: "kith-popup",
+          className: "meridian-popup",
         })
           .setLngLat([assetMatch.lng, assetMatch.lat])
           .setHTML(popupHTML({
@@ -400,7 +400,7 @@ export default function Map({
           popupRef.current = new mapboxgl.Popup({
             offset: 16,
             closeButton: false,
-            className: "kith-popup",
+            className: "meridian-popup",
           })
             .setLngLat(coords)
             .setHTML(popupHTML({

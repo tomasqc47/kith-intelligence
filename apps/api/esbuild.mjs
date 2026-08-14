@@ -1,14 +1,14 @@
 // Bundles the Hono API into a single ESM file for Vercel's serverless runtime.
 //
-// Why: the workspace packages (@kith/db, @kith/reporting) expose TypeScript
+// Why: the workspace packages (@meridian/db, @meridian/reporting) expose TypeScript
 // *source* as their entry points, which a plain `tsc` build leaves as bare
-// `import "@kith/db"` statements that Node cannot resolve at runtime. esbuild
+// `import "@meridian/db"` statements that Node cannot resolve at runtime. esbuild
 // inlines those wrappers instead.
 //
 // Prisma is kept external so its native query engine is loaded at runtime:
-//   - @prisma/client (the @kith/db client) resolves from node_modules; Vercel's
+//   - @prisma/client (the @meridian/db client) resolves from node_modules; Vercel's
 //     file tracing bundles its engine.
-//   - the @kith/reporting client lives at packages/reporting/src/generated/client
+//   - the @meridian/reporting client lives at packages/reporting/src/generated/client
 //     (regenerated with the Linux engine during install); we externalize it and
 //     copy it next to the bundle so its relative engine lookups keep working.
 import * as esbuild from 'esbuild';
@@ -36,7 +36,7 @@ await esbuild.build({
   logLevel: 'info',
   plugins: [
     {
-      // The @kith/reporting wrapper imports its generated client by relative
+      // The @meridian/reporting wrapper imports its generated client by relative
       // path. Externalize it to a stable path next to the output bundle.
       name: 'externalize-dashboard-client',
       setup(build) {

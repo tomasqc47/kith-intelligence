@@ -1,13 +1,13 @@
-interface KithLogoProps {
+interface MeridianLogoProps {
   size?: number;
   className?: string;
 }
 
-export default function KithLogo({ size = 28, className = "" }: KithLogoProps) {
+export default function MeridianLogo({ size = 28, className = "" }: MeridianLogoProps) {
   return (
     <img
-      src="/kith-logo2.png"
-      alt="Kith"
+      src="/meridian-logo2.png"
+      alt="Meridian"
       width={size}
       height={size}
       className={className}

@@ -1,7 +1,7 @@
 #!/bin/sh
 # Vercel install step for the reporting app.
 # Generates the Prisma clients and ensures the Linux query engine is placed
-# where the bundled @kith/reporting client looks for it at runtime
+# where the bundled @meridian/reporting client looks for it at runtime
 # (apps/reporting/src/generated/client — cwd-relative inside the function).
 set -e
 
@@ -9,8 +9,8 @@ set -e
 # so cd to the repo root (this script lives in <repo>/scripts).
 cd "$(dirname "$0")/.."
 
-pnpm --filter=@kith/db db:generate
-pnpm --filter=@kith/reporting db:generate
+pnpm --filter=@meridian/db db:generate
+pnpm --filter=@meridian/reporting db:generate
 
 mkdir -p apps/reporting/src/generated/client
 echo "RHEL_ENGINES_FOUND:"

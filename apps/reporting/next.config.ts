@@ -1,7 +1,7 @@
 import type { NextConfig } from "next";
 import path from "node:path";
 
-// The Prisma client used by this app (@kith/reporting) generates its query
+// The Prisma client used by this app (@meridian/reporting) generates its query
 // engine to packages/reporting/src/generated/client. Next.js traces the client
 // JS but not the dynamically-loaded native engine binary, so route handlers
 // that hit the DB at request time (e.g. /api/chat) fail on Vercel with

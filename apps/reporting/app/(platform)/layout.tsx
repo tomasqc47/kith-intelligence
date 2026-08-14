@@ -22,7 +22,7 @@ export default function PlatformLayout({
       <header className="relative flex items-center gap-2.5 px-5 py-3 bg-white shrink-0 border-b border-green-500/30">
         <div className="flex items-center gap-2">
           <span className="text-[13px] tracking-tight">
-            <span className="font-semibold text-neutral-900">Kith</span>{" "}
+            <span className="font-semibold text-neutral-900">Meridian</span>{" "}
             <span className="text-green-700 font-semibold">Intelligence</span>
           </span>
         </div>

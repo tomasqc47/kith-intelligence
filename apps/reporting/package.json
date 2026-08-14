@@ -1,5 +1,5 @@
 {
-  "name": "@kith/reporting-app",
+  "name": "@meridian/reporting-app",
   "version": "0.1.0",
   "private": true,
   "scripts": {
@@ -11,8 +11,8 @@
   "dependencies": {
     "@ai-sdk/google": "3.0.79",
     "@ai-sdk/react": "^3.0.193",
-    "@kith/db": "workspace:*",
-    "@kith/reporting": "workspace:*",
+    "@meridian/db": "workspace:*",
+    "@meridian/reporting": "workspace:*",
     "@types/mapbox-gl": "^3.5.0",
     "ai": "^6.0.191",
     "mapbox-gl": "^3.24.0",

@@ -38,7 +38,7 @@ log.info('ETL cron job registered. Waiting for next scheduled run...')
 // GET  /status   →  returns last ETL run status from DB
 
 import http from 'http'
-import { prisma as dashboardDb } from '@kith/reporting'
+import { prisma as dashboardDb } from '@meridian/reporting'
 
 const PORT = process.env.ETL_PORT ? parseInt(process.env.ETL_PORT) : 3003
 

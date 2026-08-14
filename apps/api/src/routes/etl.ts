@@ -1,6 +1,6 @@
 import { Hono } from 'hono'
 import { runEtl } from '../etl/index.js'
-import { prisma } from '@kith/reporting'
+import { prisma } from '@meridian/reporting'
 
 export const etlRouter = new Hono()
 

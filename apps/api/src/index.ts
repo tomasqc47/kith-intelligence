@@ -1,7 +1,7 @@
 import { serve } from "@hono/node-server";
 import { Hono } from "hono";
 import { cors } from "hono/cors";
-import { prisma } from "@kith/db";
+import { prisma } from "@meridian/db";
 import { requireAuth } from "./auth.js";
 import { importRouter } from "./routes/import.js";
 import { etlRouter } from "./routes/etl.js";

@@ -43,7 +43,7 @@ function LoginForm() {
       >
         <div className="flex flex-col gap-1">
           <span className="text-[15px] tracking-tight">
-            <span className="font-semibold text-neutral-900">Kith</span>{" "}
+            <span className="font-semibold text-neutral-900">Meridian</span>{" "}
             <span className="text-green-700 font-semibold">Intelligence</span>
           </span>
           <p className="text-[13px] text-neutral-500">

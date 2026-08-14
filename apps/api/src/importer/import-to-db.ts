@@ -1,5 +1,5 @@
-import { prisma } from '@kith/db'
-import { Prisma, type PropertyType, type AssetState, type AssetDocumentType, type LeaseDocumentType } from '@kith/db'
+import { prisma } from '@meridian/db'
+import { Prisma, type PropertyType, type AssetState, type AssetDocumentType, type LeaseDocumentType } from '@meridian/db'
 import type {
   MappedOwner,
   MappedCostCenter,

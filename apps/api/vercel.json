@@ -1,5 +1,5 @@
 {
-  "buildCommand": "pnpm --filter=@kith/api build",
+  "buildCommand": "pnpm --filter=@meridian/api build",
   "outputDirectory": "dist",
   "crons": [
     {

@@ -1,5 +1,5 @@
 {
-  "name": "@kith/api",
+  "name": "@meridian/api",
   "version": "0.0.0",
   "private": true,
   "type": "module",
@@ -12,8 +12,8 @@
   },
   "dependencies": {
     "@hono/node-server": "^1.13.0",
-    "@kith/db": "workspace:*",
-    "@kith/reporting": "workspace:*",
+    "@meridian/db": "workspace:*",
+    "@meridian/reporting": "workspace:*",
     "hono": "^4.6.0",
     "xlsx": "^0.18.5"
   },

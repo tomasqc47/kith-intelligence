@@ -4,9 +4,9 @@ import { createHash, createHmac, timingSafeEqual } from "node:crypto";
 // HMAC-signed, expiring session cookie. AUTH_SECRET signs the cookie so the
 // cookie value never reveals the password itself.
 
-export const AUTH_COOKIE = "kith_auth";
+export const AUTH_COOKIE = "meridian_auth";
 
-const TOKEN_SCOPE = "kith-auth-v1";
+const TOKEN_SCOPE = "meridian-auth-v1";
 const SESSION_TTL_MS = 30 * 24 * 60 * 60 * 1000; // 30 days
 
 function sign(expiresAtMs: number, secret: string): string {

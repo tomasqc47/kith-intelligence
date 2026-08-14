@@ -1,4 +1,4 @@
 {
-  "buildCommand": "pnpm --filter=@kith/reporting-app build",
+  "buildCommand": "pnpm --filter=@meridian/reporting-app build",
   "outputDirectory": ".next"
 }

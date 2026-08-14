@@ -4,7 +4,7 @@
 // Each function returns the number of rows upserted.
 
 
-import { prisma as oltpDb } from '@kith/db'
+import { prisma as oltpDb } from '@meridian/db'
 import type { DbClient } from '../utils/types.js'
 
 import { createLogger } from '../utils/logger.js'

@@ -1,7 +1,7 @@
 // etl/index.ts
 // Main ETL orchestrator. Called by the cron job.
 // Runs all 6 phases in order, logs to dashboard.etl_runs.
-import { prisma as db, PrismaClient as DashboardClient } from '@kith/reporting'
+import { prisma as db, PrismaClient as DashboardClient } from '@meridian/reporting'
 import { createLogger } from './utils/logger.js'
 import { emptyRowCounts } from './utils/types.js'
 import { runPhase1 } from './phases/phase1-dimensions.js'
